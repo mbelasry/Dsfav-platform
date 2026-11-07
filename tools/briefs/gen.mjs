@@ -34,6 +34,13 @@ function expand(p) {
   return m[2].split(',').flatMap((alt) => expand(m[1] + alt + m[3]));
 }
 const clean = (v) => { const left = v.split(/\s+(?:→|->)\s+/)[0].trim(); return /^(pnpm|node|npm|npx|bash)\s[^;&|<>`]*$/.test(left) ? '`' + left + '`' : left; }; // accept.mjs runs every backtick span that starts with pnpm/node/npm/npx/bash
+// accept.mjs needs at least one command it can run (node/npm/npx/pnpm/bash); add one per package in scope
+const gateLines = (scope) => [
+  scope.includes('apps/api-nestjs') && '`node .agent-hub/tools/heavy.mjs pnpm --filter @dsfav/api test` -> the API test suite passes',
+  scope.includes('apps/web-nextjs') && '`node .agent-hub/tools/heavy.mjs pnpm --filter @dsfav/web test` -> the web test suite passes',
+  scope.includes('apps/dsp-python') && '`node .agent-hub/tools/heavy.mjs pnpm --filter @dsfav/dsp test` -> the DSP test suite passes',
+  scope.includes('scripts/simulator') && '`bash -c "cd scripts/simulator && uv run pytest -q"` -> simulator tests pass',
+].filter(Boolean);
 const splitTop = (s) => s.split(/,\s+/).map((x) => x.trim()).filter(Boolean);
 
 const index = fs.readFileSync(path.join(SEC, 'index.md'), 'utf8');
@@ -91,6 +98,7 @@ ${stubs}
 ${tasks.map((t, i) => `### ${i + 1}. ${t.name} (${t.id})\nFiles: ${t.files}\n\n${t.action}`).join('\n\n')}
 
 ## Done when
+${gateLines(scope.join(',')).map((l) => '- ' + l).join('\n')}
 ${tasks.map((t) => `- ${t.id}: ${clean(t.verify)} -> ${t.done}`).join('\n')}
 - Typecheck and lint pass for every package you touched (run typecheck and lint scoped to that package, through the heavy lock).
 - \`git status --short\` shows nothing outside the allowed scope.
