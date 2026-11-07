@@ -20,3 +20,14 @@ context-pack/
 docs/academic/pdf/*.html
 # Raw source dump: contains a Wi-Fi credential (line ~2715). Normalized content lives in pre-dev/ and artifacts/.
 /Below is the unified Pre-Development Mas.txt
+
+# Runtime state (changes on every hub command; would break the clean-status gate)
+graphify-out/
+.agent-hub/events.jsonl
+.agent-hub/BOARD.md
+.agent-hub/CHANGELOG.md
+.agent-hub/runs/
+.agent-hub/skills-cache/
+.agent-hub/autoloop-*.json
+.agent-hub/accounts.json
+.agent-hub/.lock*

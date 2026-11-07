@@ -1,7 +1,7 @@
 {
   "baseBranch": "main",
   "backlogPath": "docs/BACKLOG.md",
-  "commitTrailer": null,
+  "commitTrailer": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
   "digestMinutes": 20,
   "opencodeModel": "opencode-go/glm-5.3-flash",
   "hubDir": ".agent-hub",
