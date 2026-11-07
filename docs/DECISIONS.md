@@ -18,6 +18,10 @@ Effect: every runner writes `reports/junit/<app>.xml`; the visual test matrix re
 Why: the kit's `ui-migration` pack targets site cloning, which does not fit a device + clinical app.
 Effect: `.claude/skills/dsfav-*` and `.claude/agents/dsfav-*` carry the project rules.
 
+## D-007 · 2026-11-07 · v1 runs without Redis, MinIO and Timescale features
+Why: the API calls the DSP synchronously in under 1.5 s and one API instance serves the demo; a raw session is about 180 KB, fine as Postgres bytea. Each extra service is setup and failure surface for a 3-day v1.
+Effect: compose keeps the services available, but v1 code does not use them. Upgrade path: Redis pub/sub when the API runs more than one instance; MinIO when raw storage outgrows the database.
+
 ## D-006 · 2026-11-07 · Visual language moved to "Soft Bento" (design v4, prompts V5)
 Why: the V4 output was correct but read as a dense technical form; the user's target references (Medicare, Medkit) are airy consumer-grade health dashboards.
 Effect: `artifacts/DSFAV_DESIGN.md` v4 and `DSFAV_GENERATION_PROMPTS_V5.md`; v3 design and V4 prompts in `artifacts/_superseded/`. PRODUCT.md anti-references updated (rounded cards, one decorative 3D ribbon and a 3D anatomical model are now allowed). Clinical content, numbers and rules unchanged.
