@@ -28,6 +28,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--junitxml=../../reports/junit/dsp.xml"
+markers = ["perf: performance budget tests"]
 
 [tool.mypy]
 strict = true
