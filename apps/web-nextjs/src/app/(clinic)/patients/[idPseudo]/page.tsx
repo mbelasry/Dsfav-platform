@@ -1,10 +1,82 @@
-import { Disclaimer } from "@/components/shared/disclaimer";
+import { connection } from "next/server";
+import Link from "next/link";
+import { Card } from "@/components/ui/card";
+import { HttpError } from "@/libs/http/fetcher";
+import {
+  getActiveClinicalConfig,
+  getPatientHistory,
+  getPatientNotes,
+  getSessionRole,
+} from "@/features/patients/data/patients-api";
+import { toPatientDetailView } from "@/features/patients/model/adapters";
+import type { ApiPatientHistory } from "@/features/patients/model/types";
+import { PatientDetail } from "@/features/patients/ui/patient-detail";
+import {
+  addPatientNoteAction,
+  rebaselinePatientAction,
+  recordFollowUpIntentAction,
+} from "./actions";
 
-export default function Page() {
+interface PatientDetailPageProps {
+  params: Promise<{ idPseudo: string }>;
+}
+
+export default async function PatientDetailPage({ params }: PatientDetailPageProps) {
+  await connection();
+  const { idPseudo } = await params;
+
+  const rolePromise = getSessionRole();
+  const configPromise = getActiveClinicalConfig();
+
+  let history: ApiPatientHistory | null = null;
+  let failure: "NOT_FOUND" | "ERROR" | null = null;
+
+  try {
+    history = await getPatientHistory(idPseudo);
+  } catch (error) {
+    failure = error instanceof HttpError && error.status === 404 ? "NOT_FOUND" : "ERROR";
+  }
+
+  const [role, config, notes] = await Promise.all([
+    rolePromise,
+    configPromise,
+    getPatientNotes(idPseudo),
+  ]);
+
+  if (failure || !history) {
+    return (
+      <div className="space-y-6">
+        <Card className="space-y-3">
+          <h1 className="text-2xl font-semibold text-text-primary">
+            {failure === "NOT_FOUND" ? "Dossier introuvable" : "Données indisponibles"}
+          </h1>
+          <p className="text-sm text-text-secondary">
+            {failure === "NOT_FOUND"
+              ? "Aucun dossier ne correspond à ce code pseudonymisé."
+              : "Le dossier n’a pas pu être chargé."}
+          </p>
+          <Link
+            href={failure === "NOT_FOUND" ? "/patients" : `/patients/${idPseudo}`}
+            className="text-sm font-medium text-primary underline underline-offset-4"
+          >
+            {failure === "NOT_FOUND" ? "Retour à la liste" : "Réessayer"}
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  const patient = toPatientDetailView(history);
+
   return (
-    <main className="p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Dossier patient</h1>
-      <Disclaimer />
-    </main>
+    <PatientDetail
+      patient={patient}
+      thresholdSigma={config?.values.thresholdSigma}
+      isNephrologist={role === "NEPHROLOGIST"}
+      notes={notes}
+      onRecordFollowUp={recordFollowUpIntentAction}
+      onAddNote={addPatientNoteAction}
+      onRebaseline={rebaselinePatientAction}
+    />
   );
 }
