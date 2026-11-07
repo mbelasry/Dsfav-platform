@@ -529,6 +529,11 @@ function tick(st) {
         if (/QUOTA|AUTH|DOWN/.test(b.status)) say(`QUOTA ${b.executor}: ${b.status} (build ${t.id})`);
         st.down[b.executor] = Date.now();
         const next = nextHealthy(BUILD_FALLBACK, b.executor);
+        // Never relaunch on an executor that just ran out of quota: with a single builder this loop drained a paid plan.
+        if (next === b.executor && /QUOTA|AUTH|DOWN/.test(b.status)) {
+          say(`HOLD ${t.id}: ${b.executor} is out (${b.status}) and no other builder is up; not relaunching`);
+          return;
+        }
         run([`${HUB}/dispatch.mjs`, 'run', next, b.lane, t.id]);
         say(`MOVED ${t.id}: ${b.executor} failed (${b.status}), now on ${next}`);
       });
