@@ -16,3 +16,26 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 - **T-s01** (review review-T-s01-mw6k4lvi): Required proof reruns were blocked by read-only permissions: `pseudo-scan` could not write Jest’s temp cache, and `pnpm contract` could not write the generated API file.
 
 - **T-s06** (review review-T-s06-mw6slc5a): [Likely] Scenario thresholds and frequencies are hardcoded in `scenarios.py`; AGENTS.md requires thresholds to come from configuration and be marked “à calibrer au banc.” The single-rework stop rule makes this non-blocking.
+
+- **T-s15** (review review-T-s15-mw6v1dr4): [Certain] The web suite has 4 failing assertions in the out-of-scope `patient-detail.test.tsx`, as reported in the changelog. They are unrelated to this rename; handle them in T-s10.
+
+- **T-s15** (review review-T-s15-mw6v1dr4): [Certain] The web suite has 4 failing assertions in the out-of-scope `patient-detail.test.tsx`, as reported in the changelog. They are unrelated to this rename; handle them in T-s10.
+
+- **T-s05** (review review-T-s05-mw6vc3gh): [Certain] `apps/api-nestjs/src/main.ts` does not load `apps/api-nestjs/.env`; local API startup requires `DATABASE_URL` and `JWT_SECRET` to be exported by the caller. Tests load `.env` separately. This is outside the blocking rework criteria.
+
+- **T-s05** (review review-T-s05-mw6vc3gh): [Certain] `apps/api-nestjs/src/main.ts` does not load `apps/api-nestjs/.env`; local API startup requires `DATABASE_URL` and `JWT_SECRET` to be exported by the caller. Tests load `.env` separately. This is outside the blocking rework criteria.
+- [api] app.module.ts holds placeholder controllers for devices, bench, config and audit that return fake success; T-s07/T-s11/T-s12 must replace them (review of T-s05, 2026-11-07)
+- [api] main.ts does not load apps/api-nestjs/.env: local start needs DATABASE_URL and JWT_SECRET exported (review of T-s05)
+- [web] dev login accepts password123 and example emails infirmiere@/nephrologue@dsfav.local, while the seed uses nurse@/nephro@dsfav.local and demo1234; make them one set before the demo
+- [ports] DSFAV API default port 3001 collides with the Morene UI dev server; run the API with PORT=3101 and API_URL=http://localhost:3101 for the web, or change the defaults
+
+- **T-s16** (review review-T-s16-mw6vlfwf): dsfav-tdd calls for a tagged UC test for behavior changes. This task only renames the Next.js route guard, keeps its rules unchanged, and explicitly excludes tests, so no test was added.
+
+- **T-s16** (review review-T-s16-mw6vlfwf): dsfav-tdd calls for a tagged UC test for behavior changes. This task only renames the Next.js route guard, keeps its rules unchanged, and explicitly excludes tests, so no test was added.
+
+- **T-s09** (review review-T-s09-mw6w3uz5): `quality-card.tsx` uses a hard-coded 12 s minimum, `capture-client.tsx` creates an unknown patient locally without an API call, and `use-capture-socket.ts` simulates sync retry in memory. These are outside the final rework’s blocking items.
+- [contract] DeviceSummary has no sync-failure or patient-continuity fields; extend openapi.yaml (T-s11 / M6) so the devices screen can show failed syncs and continuity (review of T-s13)
+- [contract] no GET for patient notes: openapi.yaml only has POST /patients/{idPseudo}/notes, so the detail page shows only notes saved in the current session; add a notes list to the history/detail response (T-s07/M3, review of T-s10)
+
+- **T-s10** (review review-T-s10-mw6wdx1v): [Certain] `apps/web-nextjs/src/features/patients/data/patients-api.ts:43` calls `GET /patients/{idPseudo}/notes`, absent from the frozen contract; remove the read or add it through a contract task. | [Certain] `apps/web-nextjs/src/features/patients/model/types.ts:33` and `adapters.ts:19` accept/map raw database rows despite the orchestrator’s rework decision to keep the adapter on the frozen contract shape; remove the raw-row fallback and leave backend alignment to T-s07. | [Certain] `apps/web-nextjs/src/features/queue/ui/dashboard-view.test.tsx:8` duplicates the disclaimer text in a fixture; import the shared disclaimer constant as required.
+- [web] dashboard/patients: Next.js warning 'uncached data during prerendering' (wrap data reads in Suspense or await connection())
