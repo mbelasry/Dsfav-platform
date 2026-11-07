@@ -31,3 +31,4 @@ graphify-out/
 .agent-hub/autoloop-*.json
 .agent-hub/accounts.json
 .agent-hub/.lock*
+.agent-hub/skills/
