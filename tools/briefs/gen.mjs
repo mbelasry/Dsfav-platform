@@ -33,6 +33,7 @@ function expand(p) {
   if (!m) return [p.replace(/\/\*\*$/, '')];
   return m[2].split(',').flatMap((alt) => expand(m[1] + alt + m[3]));
 }
+const clean = (v) => { const left = v.split(/\s+(?:→|->)\s+/)[0].trim(); return /^(pnpm|node|npm|npx|bash)\s[^;&|<>`]*$/.test(left) ? '`' + left + '`' : left; }; // accept.mjs runs every backtick span that starts with pnpm/node/npm/npx/bash
 const splitTop = (s) => s.split(/,\s+/).map((x) => x.trim()).filter(Boolean);
 
 const index = fs.readFileSync(path.join(SEC, 'index.md'), 'utf8');
@@ -90,8 +91,8 @@ ${stubs}
 ${tasks.map((t, i) => `### ${i + 1}. ${t.name} (${t.id})\nFiles: ${t.files}\n\n${t.action}`).join('\n\n')}
 
 ## Done when
-${tasks.map((t) => `- ${t.id}: \`${t.verify}\` -> ${t.done}`).join('\n')}
-- Typecheck and lint pass for every package you touched (\`pnpm --filter <pkg> typecheck\` and \`lint\`), through \`node .agent-hub/tools/heavy.mjs\`.
+${tasks.map((t) => `- ${t.id}: ${clean(t.verify)} -> ${t.done}`).join('\n')}
+- Typecheck and lint pass for every package you touched (run typecheck and lint scoped to that package, through the heavy lock).
 - \`git status --short\` shows nothing outside the allowed scope.
 
 ## Report back
