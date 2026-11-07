@@ -5,7 +5,7 @@ import {
   signWsToken,
   verifySessionToken,
 } from "@/libs/auth/session";
-import { proxyToBackend } from "@/proxy";
+import { proxyToBackend } from "@/libs/http/backend-proxy";
 
 export async function GET() {
   const cookieStore = await cookies();

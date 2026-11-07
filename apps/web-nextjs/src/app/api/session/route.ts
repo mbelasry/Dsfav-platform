@@ -9,7 +9,7 @@ import {
   verifySessionToken,
   type SessionUser,
 } from "@/libs/auth/session";
-import { proxyToBackend } from "@/proxy";
+import { proxyToBackend } from "@/libs/http/backend-proxy";
 
 export async function POST(request: Request) {
   try {

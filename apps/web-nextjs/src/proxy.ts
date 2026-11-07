@@ -1,29 +1,72 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import {
+  SESSION_COOKIE_NAME,
+  decodeSessionToken,
+  getRoleHome,
+  isRouteAllowedForRole,
+} from "@/libs/auth/session";
 
-export function getApiBaseUrl(): string {
-  return process.env.API_URL ?? "http://localhost:3001";
-}
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/capture",
+  "/patients",
+  "/training-bench",
+  "/devices",
+  "/settings",
+];
 
-export async function proxyToBackend(
-  path: string,
-  init?: RequestInit,
-): Promise<Response> {
-  const baseUrl = getApiBaseUrl();
-  const targetUrl = `${baseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const user = token ? decodeSessionToken(token) : null;
 
-  try {
-    return await fetch(targetUrl, {
-      ...init,
-      headers: {
-        Accept: "application/json",
-        ...(init?.body ? { "Content-Type": "application/json" } : {}),
-        ...init?.headers,
-      },
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "Impossible de joindre le serveur de la clinique. Aucun accès n'a été accordé." },
-      { status: 503 },
-    );
+  // Root path routing
+  if (pathname === "/") {
+    if (!user) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    return NextResponse.redirect(new URL(getRoleHome(user.role), request.url));
   }
+
+  // Already logged in visiting login page
+  if (pathname === "/login") {
+    if (user) {
+      return NextResponse.redirect(new URL(getRoleHome(user.role), request.url));
+    }
+    return NextResponse.next();
+  }
+
+  // Check protected clinic routes
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+  if (isProtected) {
+    if (!user) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("from", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // Role-based restrictions (e.g. Interns cannot access patient data)
+    if (!isRouteAllowedForRole(pathname, user.role)) {
+      return NextResponse.redirect(new URL(getRoleHome(user.role), request.url));
+    }
+  }
+
+  return NextResponse.next();
 }
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+  ],
+};
