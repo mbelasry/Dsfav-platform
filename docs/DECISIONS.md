@@ -29,3 +29,7 @@ Effect: `artifacts/DSFAV_DESIGN.md` v4 and `DSFAV_GENERATION_PROMPTS_V5.md`; v3 
 ## D-005 · 2026-11-07 · Knowledge graph excludes kit plumbing and the raw source dump
 Why: `.agent-hub/`, kit docs and the unified source `.txt` duplicate or drown the DSFAV content.
 Effect: see `.graphifyignore`. Re-run `/graphify . --update` after doc changes; code changes are picked up by the post-commit hook.
+
+## D-008 · 2026-11-07 · Dev ports and database image for the v1 stack
+Why: other stacks on the dev machine hold 5432, 6379, 9000 and 8000, and the v1 code uses neither Redis nor MinIO nor Timescale features (D-007).
+Effect: dev Postgres on host port 5433 and DSP on 8010 (container ports unchanged); compose uses `postgres:16` (swap back to the Timescale image when hypertables are needed); Redis and MinIO stay defined but are not published.

@@ -10,4 +10,4 @@
 
 **Risks:** [red] schedule · [red] contract churn · [red] DSP math · [yellow] agent output quality · [yellow] no hardware yet.
 
-**Execute:** orchestrator turns each `sections/section-NN-*.md` into hub task `T-Snn` and dispatches by batch (`sections/index.md`).
+**Execute:** orchestrator turns each `sections/section-NN-*.md` into hub task `T-snn` and dispatches by batch (`sections/index.md`).

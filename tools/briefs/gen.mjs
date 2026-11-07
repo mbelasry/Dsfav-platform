@@ -46,9 +46,9 @@ for (const n of nums) {
   const row = rows[n];
   if (!file || !row) { console.error(`section ${n}: not found`); continue; }
   const text = fs.readFileSync(path.join(SEC, file), 'utf8');
-  const id = `T-S${n}`;
-  const deps = row.deps === 'none' ? [] : row.deps === 'all' ? Array.from({ length: 13 }, (_, i) => `T-S${String(i + 1).padStart(2, '0')}`)
-    : row.deps.split(',').map((d) => `T-S${d.trim().padStart(2, '0')}`);
+  const id = `T-s${n}`;
+  const deps = row.deps === 'none' ? [] : row.deps === 'all' ? Array.from({ length: 13 }, (_, i) => `T-s${String(i + 1).padStart(2, '0')}`)
+    : row.deps.split(',').map((d) => `T-s${d.trim().padStart(2, '0')}`);
   const scope = splitTop(row.owns).flatMap(expand);
   const overview = text.match(/## Overview\n([\s\S]*?)\n## /)?.[1].trim() ?? '';
   const stubs = text.match(/## TDD Test Stubs\n([\s\S]*?)\n## /)?.[1].trim() ?? '';

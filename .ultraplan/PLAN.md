@@ -6,8 +6,8 @@ Goal: the demo script (`pre-dev/10-build-plan.md` §8) + offline + bench running
 Simulator ⇄ WebSocket ⇄ NestJS API ⇄ HTTP ⇄ Python DSP; API ⇄ Postgres (Prisma); Next.js web ⇄ REST + WebSocket ⇄ API. Raw sessions in Postgres (bytea). No Redis, MinIO or Timescale features in v1 (D-007).
 
 ## How work flows
-1. Each section → hub task `T-Snn` with a brief generated from its section file (goal, constraints, ordered plan, mandatory skills, allowed scope = "Owns" column, done-when = verify lines).
-2. `dispatch.mjs run <executor> auto T-Snn`; autoloop reviews with codex (low effort, dsfav-verifier contract), accepts, commits on branch `v1`.
+1. Each section → hub task `T-snn` with a brief generated from its section file (goal, constraints, ordered plan, mandatory skills, allowed scope = "Owns" column, done-when = verify lines).
+2. `dispatch.mjs run <executor> auto T-snn`; autoloop reviews with codex (low effort, dsfav-verifier contract), accepts, commits on branch `v1`.
 3. Orchestrator re-runs the full suite after each batch, merges blockers, writes the academic report of the closed milestone (S15).
 
 ## Schedule
