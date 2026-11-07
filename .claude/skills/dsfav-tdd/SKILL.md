@@ -15,7 +15,7 @@ description: Test-driven workflow for DSFAV. Red-green-refactor tied to the use-
 
 ## Tag convention (the dashboard matches on these)
 
-Put the tag in square brackets in the test name: `[UC7] baseline locks after the third valid session`. Tags: `[UC1]`..`[UC13]`, `[G1]`..`[G9]`, `[DISCLAIMER]`, `[NO-LOSS]`, `[PSEUDO-SCAN]`, `[AUTHZ-MATRIX]`, `[HEALTH]`. One test may carry several tags.
+Python (pytest) function names cannot contain brackets: write the tag as a whole snake_case token instead, e.g. `test_g3_uc4_two_second_burst`. The dashboard matches both forms on whole tokens. In TypeScript put the tag in square brackets in the test name: `[UC7] baseline locks after the third valid session`. Tags: `[UC1]`..`[UC13]`, `[G1]`..`[G9]`, `[DISCLAIMER]`, `[NO-LOSS]`, `[PSEUDO-SCAN]`, `[AUTHZ-MATRIX]`, `[HEALTH]`. One test may carry several tags.
 
 ## Runners
 

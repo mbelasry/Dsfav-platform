@@ -57,8 +57,11 @@ export function readJunit(dir) {
 
 export function buildRows(config, cases) {
   const rows = config.rows.map((row) => {
-    const tag = `[${row.id}]`;
-    const matched = cases.filter((c) => c.name.includes(tag));
+    // A case counts when its name carries the tag as "[UC7]" (TypeScript tests) or as a whole token in
+    // snake_case ("test_g3_uc4_burst", pytest function names cannot contain brackets). Matching on whole
+    // tokens keeps uc1 from matching uc10.
+    const token = new RegExp(`(^|_)${row.id.toLowerCase().replace(/[^a-z0-9]+/g, '_')}(_|$)`);
+    const matched = cases.filter((c) => token.test(c.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')));
     const passed = matched.filter((c) => c.result === 'passed').length;
     const failed = matched.filter((c) => c.result === 'failed').length;
     const skipped = matched.filter((c) => c.result === 'skipped').length;
