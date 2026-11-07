@@ -1,0 +1,16 @@
+**/node_modules
+**/.venv
+**/.next
+**/dist
+**/coverage
+**/reports
+**/__pycache__
+pre-dev
+artifacts
+graphify-out
+.agent-hub
+.opencode
+.git
+.env
+.env.*
+!.env.example

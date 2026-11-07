@@ -1,0 +1,22 @@
+node_modules/
+.next*/
+dist/
+coverage/
+.env
+.env.*.local
+!.env.example
+__pycache__/
+.venv/
+.pytest_cache/
+reports/
+packages/shared-types/src/generated/
+graphify-out/cache/
+*.tsbuildinfo
+firmware/**/.pio/
+
+# Local tool output
+.playwright-mcp/
+context-pack/
+docs/academic/pdf/*.html
+# Raw source dump: contains a Wi-Fi credential (line ~2715). Normalized content lives in pre-dev/ and artifacts/.
+/Below is the unified Pre-Development Mas.txt

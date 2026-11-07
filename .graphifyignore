@@ -1,0 +1,14 @@
+# Kit plumbing, not DSFAV knowledge
+.agent-hub/
+.opencode/
+.claude/
+.agents/
+graphify-out/
+node_modules/
+# Superseded design prompts and the raw source dump (already normalized into pre-dev/)
+artifacts/_superseded/
+Below is the unified Pre-Development Mas.txt
+# Kit boilerplate (generic templates, not project content yet)
+AGENTS.md
+CLAUDE.md
+docs/

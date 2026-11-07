@@ -1,0 +1,49 @@
+// Views. Open them in the LikeC4 preview (pnpm --filter @dsfav/visual dev, then the Architecture tab).
+views {
+
+  view index {
+    title 'Context: who uses DSFAV'
+    description 'C4 level 1. Actors, the DSFAV platform and the peer units. Source: pre-dev/03-C4-diagrams.md.'
+    include *
+  }
+
+  view containers {
+    title 'Containers: device, web, API, DSP and data stores'
+    description 'C4 level 2. Source: pre-dev/03-C4-diagrams.md.'
+    include nurse, nephro, intern, admin, patient, otherUnits
+    include dsfav.handheld.*, dsfav.clinic.*
+  }
+
+  view api-components of dsfav.clinic.api {
+    title 'NestJS API components'
+    description 'C4 level 3 for the NestJS gateway. Source: pre-dev/03-C4-component.md.'
+    include *
+    include dsfav.handheld.firmware, dsfav.clinic.web, dsfav.clinic.dsp, dsfav.clinic.pg, dsfav.clinic.redis
+  }
+
+  view dsp-components of dsfav.clinic.dsp {
+    title 'Python DSP components'
+    description 'C4 level 3 for the DSP engine. Source: pre-dev/03-C4-component.md.'
+    include *
+    include dsfav.clinic.api.measCtrl, dsfav.clinic.api.prismaSvc, dsfav.clinic.minio
+  }
+
+  dynamic view capture-flow {
+    title 'Capture flow: UC1 to UC9'
+    description 'One capture from patient selection to the result. Source: pre-dev/03-architecture-overview.md, section 2.'
+
+    nurse -> dsfav.clinic.web 'Selects patient pseudonym (UC5) and starts the session'
+    dsfav.clinic.web -> dsfav.clinic.api 'POST /sessions/init'
+    dsfav.clinic.api -> dsfav.handheld.firmware 'START_PRESSURE_CHECK (UC2)'
+    dsfav.handheld.firmware -> dsfav.clinic.api 'Streams contact pressure and battery (UC2, UC13)'
+    dsfav.clinic.api -> dsfav.clinic.web 'Pressure gate state (UC3 if out of bounds)'
+    dsfav.handheld.adxl355 -> dsfav.handheld.firmware 'Samples thrill at 1 kHz (UC1)'
+    dsfav.handheld.firmware -> dsfav.clinic.api 'Streams chunked raw frames for 20 to 30 s (UC1)'
+    dsfav.clinic.api -> dsfav.clinic.web 'Forwards downsampled live preview'
+    dsfav.clinic.api -> dsfav.clinic.dsp 'Dispatches the raw buffers (UC4, UC6, UC7)'
+    dsfav.clinic.dsp -> dsfav.clinic.minio 'Stores raw waveform and spectrogram'
+    dsfav.clinic.dsp -> dsfav.clinic.api 'Returns quality gate, features, deviation score (UC9 flag)'
+    dsfav.clinic.api -> dsfav.clinic.pg 'Persists measurement and updates history (UC12 sync)'
+    dsfav.clinic.web -> nurse 'Shows "Mesure correcte" or "Évolution inhabituelle" (UC9)'
+  }
+}

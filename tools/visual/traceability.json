@@ -1,0 +1,224 @@
+{
+  "source": "pre-dev/10-build-plan.md, section 4 (use case to test traceability) and section 5 (DSP golden tests).",
+  "tagConvention": "A test counts toward a row when its name contains the row id in square brackets, e.g. [UC7] or [G3]. See docs/visual/README.md.",
+  "rows": [
+    {
+      "id": "UC1",
+      "kind": "use-case",
+      "title": "Mesurer le thrill",
+      "provenBy": "G1, E2E capture normale with simulator",
+      "level": "DSP + e2e",
+      "milestone": "M2, M5"
+    },
+    {
+      "id": "UC2",
+      "kind": "use-case",
+      "title": "Vérifier l'appui",
+      "provenBy": "Unit test of gate table (every zone and boundary), E2E low/high pressure",
+      "level": "unit + e2e",
+      "milestone": "M2, M5"
+    },
+    {
+      "id": "UC3",
+      "kind": "use-case",
+      "title": "Repositionnement",
+      "provenBy": "E2E retry loop, 3 failures end as non exploitable",
+      "level": "e2e",
+      "milestone": "M5"
+    },
+    {
+      "id": "UC4",
+      "kind": "use-case",
+      "title": "Mouvement du bras",
+      "provenBy": "G3, G4",
+      "level": "DSP golden",
+      "milestone": "M2"
+    },
+    {
+      "id": "UC5",
+      "kind": "use-case",
+      "title": "ID pseudonymisé",
+      "provenBy": "API test: unknown ID asks confirmation; DB scan finds no PII columns",
+      "level": "integration",
+      "milestone": "M3"
+    },
+    {
+      "id": "UC6",
+      "kind": "use-case",
+      "title": "Caractéristiques",
+      "provenBy": "G1, G2, G8",
+      "level": "DSP golden",
+      "milestone": "M2"
+    },
+    {
+      "id": "UC7",
+      "kind": "use-case",
+      "title": "Baseline",
+      "provenBy": "G6, G7, lifecycle tests (build plan section 6)",
+      "level": "unit + integration",
+      "milestone": "M2, M3"
+    },
+    {
+      "id": "UC8",
+      "kind": "use-case",
+      "title": "Historique",
+      "provenBy": "API history test, E2E patient page, empty history",
+      "level": "integration + e2e",
+      "milestone": "M3, M5"
+    },
+    {
+      "id": "UC9",
+      "kind": "use-case",
+      "title": "Évolution inhabituelle",
+      "provenBy": "G7, E2E unusual evolution",
+      "level": "golden + e2e",
+      "milestone": "M2, M5"
+    },
+    {
+      "id": "UC10",
+      "kind": "use-case",
+      "title": "Banc",
+      "provenBy": "Bench session API tests",
+      "level": "integration",
+      "milestone": "M7"
+    },
+    {
+      "id": "UC11",
+      "kind": "use-case",
+      "title": "Palpation vs mesure",
+      "provenBy": "Reveal-refused test, concordance unit tests",
+      "level": "integration",
+      "milestone": "M7"
+    },
+    {
+      "id": "UC12",
+      "kind": "use-case",
+      "title": "Échange multi-appareils",
+      "provenBy": "Sync idempotency, cross-device baseline continuity, fault injection",
+      "level": "integration",
+      "milestone": "M6"
+    },
+    {
+      "id": "UC13",
+      "kind": "use-case",
+      "title": "Batterie",
+      "provenBy": "Simulator low battery, firmware ADC check",
+      "level": "e2e + hardware",
+      "milestone": "M5, M8"
+    },
+    {
+      "id": "NO-LOSS",
+      "kind": "cross-cutting",
+      "title": "No-loss property (NFR-02)",
+      "provenBy": "Under random connection drops and duplicate sends, stored sessions equal accepted captures",
+      "level": "integration / property",
+      "milestone": "M6"
+    },
+    {
+      "id": "PSEUDO-SCAN",
+      "kind": "cross-cutting",
+      "title": "Pseudonymization scan (FC1)",
+      "provenBy": "Schema and API responses contain no name, CIN or birth-date fields",
+      "level": "integration",
+      "milestone": "M3"
+    },
+    {
+      "id": "DISCLAIMER",
+      "kind": "cross-cutting",
+      "title": "Medical disclaimer on every clinical response and page",
+      "provenBy": "Every clinical API response and every page with a measurement contains the exact disclaimer string",
+      "level": "integration + e2e",
+      "milestone": "M3, M5"
+    },
+    {
+      "id": "AUTHZ-MATRIX",
+      "kind": "cross-cutting",
+      "title": "Authorization matrix (roles table)",
+      "provenBy": "One test per row of the roles table",
+      "level": "integration",
+      "milestone": "M3"
+    },
+    {
+      "id": "G1",
+      "kind": "golden",
+      "title": "Normal, matches baseline",
+      "provenBy": "RMS 0.145 +/-5%, ratio 0.32 +/-10%, dominant 68 Hz +/-2, not unusual",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC1", "UC6"]
+    },
+    {
+      "id": "G2",
+      "kind": "golden",
+      "title": "Stenotic shift",
+      "provenBy": "Dominant 184 Hz +/-3, ratio 1.44 +/-10%, deviation above threshold",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC6"]
+    },
+    {
+      "id": "G3",
+      "kind": "golden",
+      "title": "Short motion burst",
+      "provenBy": "Artifact epochs 10 and 11 only (+/-1), clean 23 s, accepted",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC4"]
+    },
+    {
+      "id": "G4",
+      "kind": "golden",
+      "title": "Heavy motion",
+      "provenBy": "Clean under 12 s, rejected, reason ARTIFACT",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC4"]
+    },
+    {
+      "id": "G5",
+      "kind": "golden",
+      "title": "Pressure out of range",
+      "provenBy": "Rejected, reason PRESSURE, message distinguishes low and high",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC2"]
+    },
+    {
+      "id": "G6",
+      "kind": "golden",
+      "title": "No baseline",
+      "provenBy": "Accepted, status baseline-building, no deviation, no alert",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC7"]
+    },
+    {
+      "id": "G7",
+      "kind": "golden",
+      "title": "Threshold boundary",
+      "provenBy": "Status flips only above the threshold; equality is not unusual",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC7", "UC9"]
+    },
+    {
+      "id": "G8",
+      "kind": "golden",
+      "title": "Too short",
+      "provenBy": "8 s payload refused with the signal trop court message",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC6"]
+    },
+    {
+      "id": "G9",
+      "kind": "golden",
+      "title": "Determinism",
+      "provenBy": "G1 run twice gives identical output",
+      "level": "DSP golden",
+      "milestone": "M2",
+      "linkedTo": ["UC6"],
+      "note": "Not listed in build plan section 4. Linked to UC6 by inference; change here if the team links it elsewhere."
+    }
+  ]
+}

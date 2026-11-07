@@ -1,0 +1,27 @@
+# Decisions log
+
+One entry per deviation from the pre-dev documents or the kit defaults. Format: `D-NNN · date · decision`, then Why and Effect. Clinical decisions belong in `pre-dev/09-canonical-spec.md`, not here.
+
+## D-001 · 2026-11-07 · Next.js 16 instead of 15
+Why: the pre-dev stack names Next.js 15; 16 is the current stable at bootstrap and the App Router model is the same.
+Effect: `agentRules: false` set in `next.config.ts` so `next dev` never rewrites agent files.
+
+## D-002 · 2026-11-07 · Python 3.12 instead of 3.11, managed by uv
+Why: 3.12 is installed on the dev machine; numpy/scipy support it. The bare `python` command is the Microsoft Store alias, so everything runs through `uv run`.
+Effect: `apps/dsp-python` pins `requires-python >=3.12`; Docker image `python:3.12-slim`.
+
+## D-003 · 2026-11-07 · Each app keeps its native test runner; JUnit unifies the reports
+Why: Nest ships with Jest, the web uses Vitest, the DSP uses pytest. Forcing one runner costs setup time and adds risk for no gain.
+Effect: every runner writes `reports/junit/<app>.xml`; the visual test matrix reads them via the `[TAG]` convention (`dsfav-tdd` skill).
+
+## D-004 · 2026-11-07 · Generic hub pack, DSFAV skills and agents written for the project
+Why: the kit's `ui-migration` pack targets site cloning, which does not fit a device + clinical app.
+Effect: `.claude/skills/dsfav-*` and `.claude/agents/dsfav-*` carry the project rules.
+
+## D-006 · 2026-11-07 · Visual language moved to "Soft Bento" (design v4, prompts V5)
+Why: the V4 output was correct but read as a dense technical form; the user's target references (Medicare, Medkit) are airy consumer-grade health dashboards.
+Effect: `artifacts/DSFAV_DESIGN.md` v4 and `DSFAV_GENERATION_PROMPTS_V5.md`; v3 design and V4 prompts in `artifacts/_superseded/`. PRODUCT.md anti-references updated (rounded cards, one decorative 3D ribbon and a 3D anatomical model are now allowed). Clinical content, numbers and rules unchanged.
+
+## D-005 · 2026-11-07 · Knowledge graph excludes kit plumbing and the raw source dump
+Why: `.agent-hub/`, kit docs and the unified source `.txt` duplicate or drown the DSFAV content.
+Effect: see `.graphifyignore`. Re-run `/graphify . --update` after doc changes; code changes are picked up by the post-commit hook.

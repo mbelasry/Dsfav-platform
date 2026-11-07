@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSFAV Visual Control Room</title>
+  <style>
+    /* Tokens from artifacts/DSFAV_DESIGN.md. Light is the default; dark follows the system or data-theme. */
+    :root {
+      color-scheme: light;
+      --bg-canvas: #F3F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --shadow-bento: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-label: #64748B;
+      --accent: #4F46E5;
+      --accent-tint: #EEF2FF;
+      --teal-flow: #0D9488;
+      --normal: #10B981;
+      --normal-tint: #ECFDF5;
+      --normal-text: #047857;
+      --warning: #F59E0B;
+      --warning-tint: #FFFBEB;
+      --warning-text: #92400E;
+      --critical: #EF4444;
+      --critical-tint: #FEF2F2;
+      --critical-text: #B91C1C;
+      --artifact: #8B5CF6;
+      --artifact-tint: #F5F3FF;
+      --artifact-text: #6D28D9;
+      --radius-bento: 20px;
+      --radius-control: 12px;
+      --radius-pill: 9999px;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg-canvas: #0B1220;
+        --bg-surface: #111A2B;
+        --bg-subtle: #0E1727;
+        --border: #26324A;
+        --shadow-bento: none;
+        --text-primary: #E2E8F0;
+        --text-secondary: #CBD5E1;
+        --text-label: #94A3B8;
+        --accent: #818CF8;
+        --accent-tint: #1E1B4B;
+        --teal-flow: #2DD4BF;
+        --normal: #34D399;
+        --normal-tint: #052E24;
+        --normal-text: #6EE7B7;
+        --warning: #FBBF24;
+        --warning-tint: #2B1F05;
+        --warning-text: #FCD34D;
+        --critical: #F87171;
+        --critical-tint: #2C1012;
+        --critical-text: #FCA5A5;
+        --artifact: #A78BFA;
+        --artifact-tint: #1E1538;
+        --artifact-text: #C4B5FD;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0B1220;
+      --bg-surface: #111A2B;
+      --bg-subtle: #0E1727;
+      --border: #26324A;
+      --shadow-bento: none;
+      --text-primary: #E2E8F0;
+      --text-secondary: #CBD5E1;
+      --text-label: #94A3B8;
+      --accent: #818CF8;
+      --accent-tint: #1E1B4B;
+      --teal-flow: #2DD4BF;
+      --normal: #34D399;
+      --normal-tint: #052E24;
+      --normal-text: #6EE7B7;
+      --warning: #FBBF24;
+      --warning-tint: #2B1F05;
+      --warning-text: #FCD34D;
+      --critical: #F87171;
+      --critical-tint: #2C1012;
+      --critical-text: #FCA5A5;
+      --artifact: #A78BFA;
+      --artifact-tint: #1E1538;
+      --artifact-text: #C4B5FD;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+    header.app {
+      display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between;
+      padding: 8px 0 12px;
+    }
+    header.app h1 { font-size: 22px; margin: 4px 0 2px; font-weight: 650; letter-spacing: -0.01em; }
+    header.app p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+    .live {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--radius-pill);
+      background: var(--bg-surface); border: 1px solid var(--border); font-size: 13px; color: var(--text-secondary);
+      max-width: 100%;
+    }
+    .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--normal); flex: none; }
+    .live.is-paused .dot { background: var(--warning); }
+
+    nav.tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px; margin: 8px 0 16px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-pill);
+      scrollbar-width: thin;
+    }
+    nav.tabs button {
+      appearance: none; border: 0; background: transparent; color: var(--text-secondary);
+      font: inherit; font-size: 14px; font-weight: 550; padding: 8px 14px; border-radius: var(--radius-pill);
+      cursor: pointer; white-space: nowrap;
+    }
+    nav.tabs button:hover { color: var(--text-primary); background: var(--bg-subtle); }
+    nav.tabs button[aria-selected="true"] { background: var(--accent); color: #FFFFFF; }
+    nav.tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-bento);
+      box-shadow: var(--shadow-bento); padding: 16px;
+    }
+    .panel[hidden] { display: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+    .toolbar .grow { flex: 1 1 200px; color: var(--text-secondary); font-size: 14px; }
+    .note { color: var(--text-secondary); font-size: 14px; margin: 0 0 12px; }
+    .label { color: var(--text-label); font-size: 13px; }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary);
+      font: inherit; font-size: 14px; font-weight: 550; padding: 8px 14px; border-radius: var(--radius-control);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .btn.primary:hover { filter: brightness(1.05); background: var(--accent); }
+    .btn[hidden] { display: none; }
+
+    select.field {
+      font: inherit; font-size: 14px; padding: 8px 10px; border-radius: var(--radius-control);
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary);
+    }
+
+    .callout {
+      border-radius: var(--radius-inner, 16px); border: 1px solid var(--warning); background: var(--warning-tint);
+      color: var(--warning-text); padding: 12px 14px; font-size: 14px; margin-bottom: 12px;
+    }
+    .callout[hidden] { display: none; }
+    .callout code { color: inherit; }
+
+    iframe.live-frame {
+      width: 100%; height: min(78vh, 900px); min-height: 480px; border: 1px solid var(--border);
+      border-radius: var(--radius-inner, 16px); background: var(--bg-subtle);
+    }
+    iframe.live-frame[hidden] { display: none; }
+
+    .zoom-wrap {
+      position: relative; overflow: hidden; height: min(72vh, 820px); min-height: 360px;
+      border: 1px solid var(--border); border-radius: var(--radius-inner, 16px); background: var(--bg-subtle);
+      touch-action: none; cursor: grab; outline-offset: -3px;
+    }
+    .zoom-wrap.is-grabbing { cursor: grabbing; }
+    .zoom-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .zoom-canvas svg { display: block; max-width: none; }
+    .diagram-msg { padding: 16px; color: var(--text-secondary); font-size: 14px; }
+
+    .totals { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--radius-pill);
+      border: 1px solid; font-size: 12.5px; font-weight: 650; letter-spacing: 0.03em; white-space: nowrap;
+      font-family: var(--font-ui);
+    }
+    .chip-pass { background: var(--normal-tint); color: var(--normal-text); border-color: var(--normal); }
+    .chip-fail { background: var(--critical-tint); color: var(--critical-text); border-color: var(--critical); }
+    .chip-missing { background: var(--warning-tint); color: var(--warning-text); border-color: var(--warning); }
+    .stat { font-size: 13px; color: var(--text-secondary); margin-right: 10px; }
+    .stat b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-inner, 16px); }
+    table.trace { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.trace th, table.trace td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+    table.trace thead th { background: var(--bg-subtle); color: var(--text-label); font-weight: 600; font-size: 13px; position: sticky; top: 0; }
+    table.trace td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.trace tr.group th { background: var(--accent-tint); color: var(--accent); font-size: 13px; }
+    table.trace details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+    table.trace details ul { margin: 6px 0 0 16px; padding: 0; color: var(--text-secondary); font-size: 13px; }
+
+    .api-host { min-height: 240px; }
+    footer { color: var(--text-label); font-size: 12.5px; margin: 20px 0 8px; }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 16px; }
+      header.app h1 { font-size: 19px; }
+      iframe.live-frame { min-height: 380px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app">
+      <div>
+        <h1>DSFAV Visual Control Room</h1>
+        <p>Architecture, API, data model, code dependencies and test status. Updates as the files change.</p>
+      </div>
+      <div class="live" id="live" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="live-text">Connecting to live updates</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-arch" data-tab="arch" aria-controls="panel-arch" aria-selected="false" tabindex="-1">Architecture</button>
+      <button role="tab" id="tab-api" data-tab="api" aria-controls="panel-api" aria-selected="false" tabindex="-1">API</button>
+      <button role="tab" id="tab-erd" data-tab="erd" aria-controls="panel-erd" aria-selected="false" tabindex="-1">Data model</button>
+      <button role="tab" id="tab-deps" data-tab="deps" aria-controls="panel-deps" aria-selected="false" tabindex="-1">Code dependencies</button>
+      <button role="tab" id="tab-tests" data-tab="tests" aria-controls="panel-tests" aria-selected="false" tabindex="-1">Tests</button>
+      <button role="tab" id="tab-graph" data-tab="graph" aria-controls="panel-graph" aria-selected="false" tabindex="-1">Knowledge graph</button>
+    </nav>
+
+    <!-- Architecture -->
+    <section class="panel card" role="tabpanel" id="panel-arch" aria-labelledby="tab-arch" hidden>
+      <div class="toolbar">
+        <p class="grow note" id="arch-status">Checking the live architecture server.</p>
+        <a class="btn" id="arch-open" href="http://localhost:4610" target="_blank" rel="noopener">Open in a new window</a>
+        <a class="btn" id="arch-static" href="/c4/" hidden>Static build</a>
+      </div>
+      <div class="callout" id="arch-missing" hidden>
+        The live architecture server is not running. Start it with <code>pnpm visual:c4</code>, or start the whole control room with <code>pnpm visual</code>.
+      </div>
+      <iframe class="live-frame" id="arch-frame" title="Live C4 architecture diagrams (LikeC4)" hidden></iframe>
+    </section>
+
+    <!-- API -->
+    <section class="panel card" role="tabpanel" id="panel-api" aria-labelledby="tab-api" hidden>
+      <div class="toolbar">
+        <p class="grow note">Reference rendered from <code>pre-dev/05-api-contracts/openapi.yaml</code>. Mock server base URL: <code>http://localhost:4010</code> <span id="mock-status"></span></p>
+      </div>
+      <div class="api-host" id="api-host"></div>
+    </section>
+
+    <!-- Data model -->
+    <section class="panel card" role="tabpanel" id="panel-erd" aria-labelledby="tab-erd" hidden>
+      <div class="toolbar">
+        <p class="grow note" id="erd-note">Tables, fields and relations from the Prisma schema. Drag to pan, scroll to zoom.</p>
+        <button class="btn" id="erd-out" type="button" aria-label="Zoom out">-</button>
+        <button class="btn" id="erd-in" type="button" aria-label="Zoom in">+</button>
+        <button class="btn" id="erd-reset" type="button">Fit</button>
+        <a class="btn" href="/visual/erd.mmd" target="_blank" rel="noopener">Source (.mmd)</a>
+      </div>
+      <div class="zoom-wrap" id="erd-wrap" tabindex="0" aria-label="Data model diagram. Arrow keys pan, plus and minus zoom.">
+        <div class="zoom-canvas" id="erd-canvas"></div>
+      </div>
+    </section>
+
+    <!-- Code dependencies -->
+    <section class="panel card" role="tabpanel" id="panel-deps" aria-labelledby="tab-deps" hidden>
+      <div class="toolbar">
+        <label class="label" for="deps-select">Scope</label>
+        <select class="field" id="deps-select">
+          <option value="deps-web.mmd">Web app (apps/web-nextjs/src)</option>
+          <option value="deps-api.mmd">API (apps/api-nestjs/src)</option>
+          <option value="deps-shared.mmd">Shared types (packages/shared-types/src)</option>
+        </select>
+        <p class="grow note" id="deps-note">Arrows point from the importing file to the file it uses. Rules live in tools/visual/.dependency-cruiser.cjs.</p>
+        <button class="btn" id="deps-out" type="button" aria-label="Zoom out">-</button>
+        <button class="btn" id="deps-in" type="button" aria-label="Zoom in">+</button>
+        <button class="btn" id="deps-reset" type="button">Fit</button>
+      </div>
+      <div class="zoom-wrap" id="deps-wrap" tabindex="0" aria-label="Code dependency diagram. Arrow keys pan, plus and minus zoom.">
+        <div class="zoom-canvas" id="deps-canvas"></div>
+      </div>
+    </section>
+
+    <!-- Tests -->
+    <section class="panel card" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests" hidden>
+      <div class="toolbar">
+        <p class="grow note" id="tests-status">Loading test status.</p>
+        <button class="btn primary" id="tests-refresh" type="button">Refresh</button>
+      </div>
+      <div class="totals" id="tests-totals" role="group" aria-label="Totals"></div>
+      <div class="table-scroll">
+        <table class="trace" id="tests-table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Use case or test</th>
+              <th scope="col">Status</th>
+              <th scope="col">Passed</th>
+              <th scope="col">Failed</th>
+              <th scope="col">Skipped</th>
+              <th scope="col">Level</th>
+              <th scope="col">Milestone</th>
+            </tr>
+          </thead>
+          <tbody id="tests-body"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">A row is <b>PASS</b> when every test tagged with its ID passes, <b>FAIL</b> when any fails, and <b>MISSING</b> when no passing test is tagged yet. Tag convention: <code>docs/visual/README.md</code>.</p>
+    </section>
+
+    <!-- Knowledge graph -->
+    <section class="panel card" role="tabpanel" id="panel-graph" aria-labelledby="tab-graph" hidden>
+      <div class="toolbar">
+        <p class="grow note">The project knowledge graph from graphify (<code>graphify-out/graph.html</code>).</p>
+      </div>
+      <div class="callout" id="graph-missing" hidden>
+        No knowledge graph yet. Run <code>/graphify</code> in Claude Code. It writes <code>graphify-out/graph.html</code>, and this tab picks it up on the next visit.
+      </div>
+      <iframe class="live-frame" id="graph-frame" title="Knowledge graph" hidden></iframe>
+    </section>
+
+    <footer>Hub on port 4600. Architecture on 4610, API mock on 4010. Pinned CDN libraries: Scalar 1.76.0, Mermaid 12.2.0.</footer>
+  </div>
+
+  <script type="module">
+    const TABS = ['arch', 'api', 'erd', 'deps', 'tests', 'graph'];
+    const TAB_LABELS = { arch: 'architecture', api: 'API', erd: 'data model', deps: 'code dependencies', tests: 'tests', graph: 'knowledge graph' };
+    const MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs';
+    const SCALAR_URL = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.76.0/dist/browser/standalone.js';
+    const C4_URL = 'http://localhost:4610';
+
+    const state = { active: null, loaded: new Set(), apiLoaded: false, mermaid: null, renderId: 0 };
+    const $ = (sel) => document.querySelector(sel);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isDark = () => {
+      const t = document.documentElement.dataset.theme;
+      if (t === 'dark') return true;
+      if (t === 'light') return false;
+      return matchMedia('(prefers-color-scheme: dark)').matches;
+    };
+
+    async function getStatus() {
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        return await r.json();
+      } catch {
+        return { c4: { live: false, built: false }, mock: { live: false }, graph: { built: false } };
+      }
+    }
+
+    // ---- tabs ------------------------------------------------------------
+    const tabEls = [...document.querySelectorAll('[role="tab"]')];
+
+    function show(id, { focus = false } = {}) {
+      if (!TABS.includes(id)) id = 'arch';
+      for (const t of tabEls) {
+        const on = t.dataset.tab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        $('#panel-' + t.dataset.tab).hidden = !on;
+      }
+      state.active = id;
+      if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+      if (focus) $('#tab-' + id).focus();
+      if (!state.loaded.has(id)) {
+        state.loaded.add(id);
+        runLoader(id);
+      }
+    }
+
+    tabEls.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+    $('[role="tablist"]').addEventListener('keydown', (e) => {
+      const i = tabEls.indexOf(document.activeElement);
+      if (i < 0) return;
+      let n = null;
+      if (e.key === 'ArrowRight') n = (i + 1) % tabEls.length;
+      else if (e.key === 'ArrowLeft') n = (i - 1 + tabEls.length) % tabEls.length;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = tabEls.length - 1;
+      if (n !== null) {
+        e.preventDefault();
+        show(tabEls[n].dataset.tab, { focus: true });
+      }
+    });
+    window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+    function runLoader(id) {
+      const fn = { arch: loadArch, api: loadApi, erd: loadErd, deps: loadDeps, tests: loadTests, graph: loadGraph }[id];
+      if (fn) fn().catch((err) => console.error(err));
+    }
+
+    // ---- architecture ----------------------------------------------------
+    async function loadArch() {
+      const st = await getStatus();
+      const note = $('#arch-status');
+      const frame = $('#arch-frame');
+      if (st.c4.live) {
+        note.textContent = 'Live model connected at http://localhost:4610. Saving a .c4 file updates this view.';
+        $('#arch-missing').hidden = true;
+        frame.hidden = false;
+        frame.src = C4_URL + '/?t=' + Date.now();
+      } else {
+        note.textContent = 'Live model not running.';
+        $('#arch-missing').hidden = false;
+        frame.hidden = true;
+        frame.removeAttribute('src');
+      }
+      $('#arch-static').hidden = !st.c4.built;
+    }
+
+    // ---- API -------------------------------------------------------------
+    async function loadApi() {
+      const st = await getStatus();
+      $('#mock-status').textContent = st.mock.live
+        ? '(running)'
+        : '(not running. Start the whole control room with pnpm visual to run it.)';
+      if (state.apiLoaded) return;
+      state.apiLoaded = true;
+      const host = $('#api-host');
+      const spec = document.createElement('script');
+      spec.id = 'api-reference';
+      spec.dataset.url = '/openapi.yaml';
+      host.appendChild(spec);
+      const cdn = document.createElement('script');
+      cdn.src = SCALAR_URL;
+      cdn.onerror = () => {
+        const msg = document.createElement('p');
+        msg.className = 'diagram-msg';
+        msg.textContent = 'Could not load the API viewer from the CDN (it needs internet). The spec is still available at /openapi.yaml.';
+        host.appendChild(msg);
+      };
+      document.body.appendChild(cdn);
+    }
+
+    // ---- diagrams (Mermaid, shared by data model and dependencies) --------
+    function mermaidConfig() {
+      return { startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'neutral', fontFamily: 'system-ui, sans-serif' };
+    }
+
+    function getMermaid() {
+      if (!state.mermaid) {
+        state.mermaid = import(MERMAID_URL).then((m) => m.default);
+      }
+      return state.mermaid;
+    }
+
+    function makePanZoom(wrap, canvas) {
+      const view = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+      const apply = () => { canvas.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`; };
+      const zoomAt = (px, py, factor) => {
+        const ns = Math.min(4, Math.max(0.2, view.s * factor));
+        const k = ns / view.s;
+        view.x = px - (px - view.x) * k;
+        view.y = py - (py - view.y) * k;
+        view.s = ns;
+        apply();
+      };
+      const fit = () => {
+        const W = wrap.clientWidth;
+        const H = wrap.clientHeight;
+        if (!view.w || !view.h) {
+          view.s = 1;
+          view.x = 12;
+          view.y = 12;
+        } else {
+          view.s = Math.min(1, (W - 24) / view.w, (H - 24) / view.h);
+          view.x = (W - view.w * view.s) / 2;
+          view.y = (H - view.h * view.s) / 2;
+        }
+        apply();
+      };
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const r = wrap.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+      }, { passive: false });
+      let drag = null;
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        drag = { dx: e.clientX - view.x, dy: e.clientY - view.y };
+        wrap.setPointerCapture(e.pointerId);
+        wrap.classList.add('is-grabbing');
+      });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        view.x = e.clientX - drag.dx;
+        view.y = e.clientY - drag.dy;
+        apply();
+      });
+      const end = () => { drag = null; wrap.classList.remove('is-grabbing'); };
+      wrap.addEventListener('pointerup', end);
+      wrap.addEventListener('pointercancel', end);
+      wrap.addEventListener('keydown', (e) => {
+        const step = 40;
+        const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+        if (moves[e.key]) {
+          e.preventDefault();
+          view.x += moves[e.key][0];
+          view.y += moves[e.key][1];
+          apply();
+        } else if (e.key === '+' || e.key === '=') {
+          zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, 1.2);
+        } else if (e.key === '-') {
+          zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, 1 / 1.2);
+        } else if (e.key === '0') {
+          fit();
+        }
+      });
+      return {
+        zoomIn: () => zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, 1.25),
+        zoomOut: () => zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, 1 / 1.25),
+        fit,
+        setSize(w, h) { view.w = w; view.h = h; },
+      };
+    }
+
+    const zoom = {
+      erd: makePanZoom($('#erd-wrap'), $('#erd-canvas')),
+      deps: makePanZoom($('#deps-wrap'), $('#deps-canvas')),
+    };
+    for (const id of ['erd', 'deps']) {
+      $('#' + id + '-in').addEventListener('click', () => zoom[id].zoomIn());
+      $('#' + id + '-out').addEventListener('click', () => zoom[id].zoomOut());
+      $('#' + id + '-reset').addEventListener('click', () => zoom[id].fit());
+    }
+
+    async function drawDiagram(which, file, noteEl, hint) {
+      const canvas = $('#' + which + '-canvas');
+      const wrap = $('#' + which + '-wrap');
+      let text;
+      try {
+        const r = await fetch('/visual/' + file, { cache: 'no-store' });
+        if (!r.ok) throw new Error('missing');
+        text = await r.text();
+      } catch {
+        canvas.innerHTML = `<p class="diagram-msg">${esc(hint)}</p>`;
+        zoom[which].setSize(0, 0);
+        zoom[which].fit();
+        return;
+      }
+      let mermaid;
+      try {
+        mermaid = await getMermaid();
+      } catch {
+        canvas.innerHTML = '<p class="diagram-msg">Could not load Mermaid from the CDN (it needs internet). The source is still available as a .mmd file.</p>';
+        return;
+      }
+      try {
+        mermaid.initialize(mermaidConfig());
+        const { svg } = await mermaid.render('mmd-' + (++state.renderId), text);
+        canvas.innerHTML = svg;
+        const el = canvas.querySelector('svg');
+        const vb = el && el.viewBox && el.viewBox.baseVal;
+        if (el && vb && vb.width) {
+          el.setAttribute('width', String(vb.width));
+          el.setAttribute('height', String(vb.height));
+          zoom[which].setSize(vb.width, vb.height);
+        }
+        zoom[which].fit();
+      } catch (err) {
+        canvas.innerHTML = `<p class="diagram-msg">This diagram could not be drawn: ${esc(err.message || err)}. Open the .mmd source to see the text.</p>`;
+        zoom[which].setSize(0, 0);
+      }
+      if (noteEl) noteEl.dataset.loadedAt = new Date().toLocaleTimeString();
+    }
+
+    function loadErd() {
+      return drawDiagram('erd', 'erd.mmd', $('#erd-note'), 'No data model yet. Run pnpm visual:gen to create docs/visual/erd.mmd.');
+    }
+
+    function loadDeps() {
+      return drawDiagram('deps', $('#deps-select').value, $('#deps-note'), 'No dependency diagram yet. Run pnpm visual:gen.');
+    }
+    $('#deps-select').addEventListener('change', () => loadDeps());
+
+    // ---- tests -----------------------------------------------------------
+    const CHIP = { PASS: 'chip-pass', FAIL: 'chip-fail', MISSING: 'chip-missing' };
+    const GROUP = { 'use-case': 'Use cases', 'cross-cutting': 'Cross-cutting tests', golden: 'DSP golden tests' };
+
+    async function loadTests() {
+      const status = $('#tests-status');
+      let data;
+      try {
+        const r = await fetch('/visual/traceability.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('missing');
+        data = await r.json();
+      } catch {
+        status.textContent = 'No test status yet. Run pnpm visual:gen after the tests write reports/junit/*.xml.';
+        $('#tests-totals').innerHTML = '';
+        $('#tests-body').innerHTML = '';
+        return;
+      }
+      const t = data.totals;
+      $('#tests-totals').innerHTML = [
+        `<span class="chip chip-pass">PASS ${t.PASS}</span>`,
+        `<span class="chip chip-fail">FAIL ${t.FAIL}</span>`,
+        `<span class="chip chip-missing">MISSING ${t.MISSING}</span>`,
+        `<span class="stat">of <b>${t.rows}</b> rows</span>`,
+        `<span class="stat">Testcases <b>${t.testcases.passed}</b> passed, <b>${t.testcases.failed}</b> failed, <b>${t.testcases.skipped}</b> skipped, <b>${t.testcases.untagged}</b> untagged</span>`,
+      ].join('');
+
+      let html = '';
+      let lastKind = null;
+      for (const row of data.rows) {
+        if (row.kind !== lastKind) {
+          html += `<tr class="group"><th scope="rowgroup" colspan="8">${esc(GROUP[row.kind] || row.kind)}</th></tr>`;
+          lastKind = row.kind;
+        }
+        const tests = (row.tests || []).map((x) => `<li>${esc(x.result)}: ${esc(x.name)}</li>`).join('');
+        const detail = row.tests && row.tests.length
+          ? `<details><summary>${row.tests.length} tagged test${row.tests.length > 1 ? 's' : ''}</summary><ul>${tests}</ul></details>`
+          : '<span class="label">No tagged test yet</span>';
+        const golden = row.goldenTests && row.goldenTests.length ? `<div class="label">Golden: ${esc(row.goldenTests.join(', '))}</div>` : '';
+        html += `<tr>
+          <th scope="row">${esc(row.id)}</th>
+          <td><div>${esc(row.title)}</div>${golden}${detail}</td>
+          <td><span class="chip ${CHIP[row.status] || ''}">${esc(row.status)}</span></td>
+          <td class="num">${row.passed}</td>
+          <td class="num">${row.failed}</td>
+          <td class="num">${row.skipped}</td>
+          <td>${esc(row.level)}</td>
+          <td>${esc(row.milestone)}</td>
+        </tr>`;
+      }
+      $('#tests-body').innerHTML = html;
+      const files = data.junitFiles && data.junitFiles.length ? data.junitFiles.join(', ') : 'none yet';
+      status.textContent = `Last generated ${new Date(data.generatedAt).toLocaleString()}. JUnit files: ${files}.`;
+    }
+    $('#tests-refresh').addEventListener('click', () => loadTests());
+
+    // ---- knowledge graph -------------------------------------------------
+    async function loadGraph() {
+      const st = await getStatus();
+      const frame = $('#graph-frame');
+      if (st.graph.built) {
+        $('#graph-missing').hidden = true;
+        frame.hidden = false;
+        frame.src = '/graph?t=' + Date.now();
+      } else {
+        $('#graph-missing').hidden = false;
+        frame.hidden = true;
+        frame.removeAttribute('src');
+      }
+    }
+
+    // ---- live updates ----------------------------------------------------
+    const liveEl = $('#live');
+    const setLive = (text, paused = false) => {
+      $('#live-text').textContent = text;
+      liveEl.classList.toggle('is-paused', paused);
+    };
+
+    function onReload(p) {
+      const tabs = p.tabs || [];
+      if (tabs.includes('api') && state.apiLoaded) {
+        location.reload(); // Scalar cannot re-read the spec in place; the hash keeps the active tab
+        return;
+      }
+      for (const t of tabs) {
+        if (t === 'api') continue;
+        if (t === state.active) {
+          state.loaded.add(t);
+          runLoader(t);
+        } else {
+          state.loaded.delete(t); // reloads the next time the tab is opened
+        }
+      }
+      const names = tabs.map((t) => TAB_LABELS[t] || t).join(', ');
+      setLive(`Updated ${new Date(p.at).toLocaleTimeString()}${names ? ': ' + names : ''}`);
+    }
+
+    function connectLive() {
+      let es;
+      try {
+        es = new EventSource('/events');
+      } catch {
+        setLive('Live updates unavailable. Reload the page to see changes.', true);
+        return;
+      }
+      es.addEventListener('open', () => setLive('Live: the page updates when files change'));
+      es.addEventListener('error', () => setLive('Live updates paused, retrying', true));
+      es.addEventListener('reload', (ev) => {
+        try {
+          onReload(JSON.parse(ev.data));
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    }
+
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (state.active === 'erd' || state.active === 'deps') runLoader(state.active);
+    });
+
+    connectLive();
+    show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'arch');
+  </script>
+</body>
+</html>

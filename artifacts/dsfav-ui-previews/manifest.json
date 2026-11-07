@@ -1,0 +1,692 @@
+{
+  "project": "DSFAV",
+  "generatedAt": "2026-11-07T12:55:19.336Z",
+  "mode": "dry-run",
+  "provider": "kie",
+  "model": "gpt-image-2-image-to-image",
+  "aspectRatio": "16:9",
+  "resolution": "1K",
+  "warnings": [],
+  "items": [
+    {
+      "id": "01-capture",
+      "kind": "screen",
+      "screen": "01",
+      "route": "/capture",
+      "state": null,
+      "promptChars": 6358,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-pressure-1-8-kpa",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Pressure 1,8 kPa: knob in the coral zone, pill coral « Appui insuffisant · repositionnez le capteur », the start pill greyed with the text « S’active à partir de 2,5 kPa »",
+      "promptChars": 6571,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-pressure-10-2-kpa",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Pressure 10,2 kPa: knob in the coral zone at right, pill « Risque de compression · relâchez la pression », coral pill « Acquisition bloquée »",
+      "promptChars": 6541,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-paused-at-14-0-s",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Paused at 14,0 s, pressure lost: traces frozen and dimmed, amber pill « Appui perdu · tentative 1 sur 3 »",
+      "promptChars": 6505,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-result-normal",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Result normal: row 2 becomes a result card: green pill « Mesure correcte », three big metrics « RMS 0,142 g », « Fréquence 68 Hz », « Écart 0,2 », a small pill-bar chart baseline (hatched) vs today (solid green) for RMS, quality line « Durée propre 22,9 s · artéfacts 8,2 % · appui moyen 4,6 kPa », pills « Mesure suivante » (primary) and « Voir le dossier »",
+      "promptChars": 6758,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-result-unusual",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Result unusual: amber pill « Évolution inhabituelle », big « Écart 3,8 » with dotted threshold chip « Seuil 3,4 », RMS 0,089 g (−38 %), fréquence 184 Hz, one sentence citing the numbers",
+      "promptChars": 6585,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-result-building-baseline",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Result building baseline: neutral pill « Référence 2/3 » with three dots (two filled), text « Cette mesure construit la baseline du patient. Aucune comparaison avant 3 mesures valides. »",
+      "promptChars": 6586,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-rejected",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Rejected: coral pill « Mesure à refaire », « Durée propre 9,8 s, minimum 12 s. Cause : mouvement du bras. », primary pill « Recommencer la mesure »",
+      "promptChars": 6547,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-uploading",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Uploading: « Analyse du signal en cours… » with soft shimmer skeleton tiles",
+      "promptChars": 6475,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-offline",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Offline: amber card « Connexion perdue · mesure gardée sur cette tablette · en attente : 3 » with pill « Réessayer l’envoi »",
+      "promptChars": 6524,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-battery-17",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Battery 17 %: amber pill banner on the device card « Rechargez avant le prochain patient »",
+      "promptChars": 6490,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-battery-12",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Battery 12 %: coral banner, capture blocked « Rechargez l’appareil pour continuer »",
+      "promptChars": 6483,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-device-not-found",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Device not found: empty card with a soft illustration of the handheld device and pill « Réessayer »",
+      "promptChars": 6499,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "01-capture-unknown-id",
+      "kind": "state",
+      "screen": "01",
+      "route": "/capture",
+      "state": "Unknown ID: centered white modal « Ce code n’a pas d’historique. Créer un nouvel historique pour PT-CAS-9277 ? » with pills « Créer » and « Annuler »",
+      "promptChars": 6549,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail",
+      "kind": "screen",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": null,
+      "promptChars": 6716,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-baseline-building",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Baseline building « Référence 1/3 »: neutral pill with three dots, the deviation card shows « Comparaison après 3 mesures valides », chart shows only session bars, no threshold line",
+      "promptChars": 6939,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-no-history",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "No history: forearm without glow or callouts, card « Aucun historique · réalisez une première mesure pour démarrer la baseline »",
+      "promptChars": 6886,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-to-confirm",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "To confirm: mustard pill « À confirmer à la prochaine séance », deviation 3,6 above threshold once",
+      "promptChars": 6856,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-stable",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Stable: green pill « Mesure stable », last bar green, deviation 0,6",
+      "promptChars": 6825,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-loading",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Loading: soft shimmer skeletons in the same card shapes",
+      "promptChars": 6813,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-error",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Error: card « Données indisponibles » with pill « Réessayer »",
+      "promptChars": 6819,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-data-drawer-open-from",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Data drawer open from the right with a clean table of the 8 sessions",
+      "promptChars": 6826,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "02-patients-detail-re-baseline-modal",
+      "kind": "state",
+      "screen": "02",
+      "route": "/patients/[idPseudo]",
+      "state": "Re-baseline modal: required reason field, text « La baseline actuelle sera archivée, pas supprimée. », pills « Confirmer » and « Annuler »",
+      "promptChars": 6896,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard",
+      "kind": "screen",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": null,
+      "promptChars": 5607,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-loading-skeletons-in-the",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "Loading skeletons in the same shapes",
+      "promptChars": 5685,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-empty-day",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "Empty day: friendly empty card « Aucune mesure aujourd’hui. Les patients apparaissent ici dès la première mesure. »",
+      "promptChars": 5764,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-no-alerts",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "No alerts: the quick-action cards show « Aucune évolution à examiner » with a green check",
+      "promptChars": 5738,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-error",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "Error: « Le tableau n’a pas pu être chargé · dernières données 07:52 » with pill « Réessayer »",
+      "promptChars": 5743,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-nurse-variant",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "Nurse variant: greeting « Bonjour, Infirmière N. », quick actions « Nouvelle mesure », « Mesures à refaire », no review actions",
+      "promptChars": 5776,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "03-dashboard-filters-active",
+      "kind": "state",
+      "screen": "03",
+      "route": "/dashboard",
+      "state": "Filters active: removable pill chips « Statut : à revoir ✕ », « Appareil : UNIT-01 ✕ »",
+      "promptChars": 5735,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "04-patients",
+      "kind": "screen",
+      "screen": "04",
+      "route": "/patients",
+      "state": null,
+      "promptChars": 4683,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "04-patients-empty-search-result",
+      "kind": "state",
+      "screen": "04",
+      "route": "/patients",
+      "state": "Empty search result: « Aucun code ne correspond » with pill « Effacer la recherche »",
+      "promptChars": 4809,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "04-patients-empty-clinic",
+      "kind": "state",
+      "screen": "04",
+      "route": "/patients",
+      "state": "Empty clinic: « Un patient est créé à sa première mesure. » with pill « Aller à l’acquisition »",
+      "promptChars": 4820,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "04-patients-loading-skeleton-rows",
+      "kind": "state",
+      "screen": "04",
+      "route": "/patients",
+      "state": "Loading skeleton rows",
+      "promptChars": 4746,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "04-patients-error-with-pill",
+      "kind": "state",
+      "screen": "04",
+      "route": "/patients",
+      "state": "Error with pill « Réessayer »",
+      "promptChars": 4754,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench",
+      "kind": "screen",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": null,
+      "promptChars": 5659,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-step-1-only",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "Step 1 only: rows 1 right cards replaced by a soft placeholder « Configurez le banc pour commencer »",
+      "promptChars": 5801,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-step-2-blind",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "Step 2 blind: the objective card is blurred with a lock pill « Signaux masqués jusqu’à la validation de votre palpation », the validate pill disabled with « Choisissez une sensation et une intensité »",
+      "promptChars": 5901,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-reveal",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "Reveal: as above",
+      "promptChars": 5717,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-capture-rejected",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "Capture rejected: coral pill « Mesure inutilisable · mouvement trop important » with « Recommencer la capture »",
+      "promptChars": 5812,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-low-concordance-38",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "Low concordance 38 %: amber ring and text « Écart important entre votre sensation et la mesure. Refaites la palpation puis la mesure. »",
+      "promptChars": 5836,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-history-drawer-with-past",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "History drawer with past sessions as a timeline",
+      "promptChars": 5748,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "05-training-bench-75-setting-with",
+      "kind": "state",
+      "screen": "05",
+      "route": "/training-bench",
+      "state": "75 % setting with the 75 % values from the fixture",
+      "promptChars": 5751,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices",
+      "kind": "screen",
+      "screen": "06",
+      "route": "/devices",
+      "state": null,
+      "promptChars": 5101,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-failed-sync",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Failed sync: coral card « Échec de l’envoi de 3 sessions. Elles restent sur l’appareil et ne sont pas perdues. » with pill « Réessayer »",
+      "promptChars": 5279,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-buffer-full",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Buffer full: amber pill « Mémoire pleine 8/8 · synchronisez avant la prochaine mesure »",
+      "promptChars": 5230,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-calibration-running",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Calibration running: dark card with a cyan ring progress and pill « Annuler »",
+      "promptChars": 5220,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-calibration-failed",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Calibration failed: pill « Revenir au réglage précédent »",
+      "promptChars": 5200,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-nurse-view",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Nurse view: action pills hidden, quiet note « Réservé à l’administration »",
+      "promptChars": 5217,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-loading-skeleton",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Loading skeleton",
+      "promptChars": 5159,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "06-devices-empty-fleet",
+      "kind": "state",
+      "screen": "06",
+      "route": "/devices",
+      "state": "Empty fleet: « Aucun appareil enregistré » with pill « Ajouter un appareil »",
+      "promptChars": 5219,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login",
+      "kind": "screen",
+      "screen": "07",
+      "route": "/login",
+      "state": null,
+      "promptChars": 4636,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login-loading",
+      "kind": "state",
+      "screen": "07",
+      "route": "/login",
+      "state": "Loading: the teal pill shows a small spinner « Connexion en cours… »",
+      "promptChars": 4746,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login-wrong-credentials",
+      "kind": "state",
+      "screen": "07",
+      "route": "/login",
+      "state": "Wrong credentials: coral pill under the fields « Identifiant ou mot de passe incorrect. Vérifiez et réessayez. »",
+      "promptChars": 4790,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login-network-down",
+      "kind": "state",
+      "screen": "07",
+      "route": "/login",
+      "state": "Network down: amber card « Impossible de joindre le serveur de la clinique. Aucun accès n’a été accordé. » with « Réessayer »",
+      "promptChars": 4803,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login-session-expired",
+      "kind": "state",
+      "screen": "07",
+      "route": "/login",
+      "state": "Session expired: amber pill banner « Votre session a expiré après 15 minutes d’inactivité. »",
+      "promptChars": 4770,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "07-login-demo-role-picker",
+      "kind": "state",
+      "screen": "07",
+      "route": "/login",
+      "state": "Demo role picker: four large white option cards with icon chips (Infirmier → Acquisition, Néphrologue → Tableau de bord, Interne → Banc d’essai, Administrateur → Flotte), Néphrologue selected with a teal ring, pill « Continuer en tant que Néphrologue »",
+      "promptChars": 4930,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical",
+      "kind": "screen",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": null,
+      "promptChars": 5110,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-invalid-value",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Invalid value: the tile turns coral « 7,0 est hors plage (2,0 à 5,0). Impossible d’enregistrer. »",
+      "promptChars": 5249,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-waiting-review",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Waiting review: mustard pill « En relecture · Dr A.B. »",
+      "promptChars": 5207,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-publish-modal",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Publish modal: diff list, required « Motif de la modification », checkbox « J’ai relu les changements », pills « Publier » and « Annuler »",
+      "promptChars": 5290,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-restore-confirmation-modal",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Restore confirmation modal",
+      "promptChars": 5178,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-admin-read-only",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Admin read-only: tiles disabled, note « Seul un néphrologue peut publier une configuration clinique »",
+      "promptChars": 5253,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "08-settings-clinical-audit-log",
+      "kind": "state",
+      "screen": "08",
+      "route": "/settings/clinical",
+      "state": "Audit log: airy table with initials, action, before → after, date",
+      "promptChars": 5217,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "asset-a-3d-forearm",
+      "kind": "asset",
+      "screen": "assets",
+      "route": null,
+      "state": null,
+      "promptChars": 440,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "asset-b-3d-pulse-ribbon",
+      "kind": "asset",
+      "screen": "assets",
+      "route": null,
+      "state": null,
+      "promptChars": 227,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "asset-c-bench-tube",
+      "kind": "asset",
+      "screen": "assets",
+      "route": null,
+      "state": null,
+      "promptChars": 168,
+      "imagePath": null,
+      "status": "pending"
+    },
+    {
+      "id": "asset-d-handheld-device",
+      "kind": "asset",
+      "screen": "assets",
+      "route": null,
+      "state": null,
+      "promptChars": 183,
+      "imagePath": null,
+      "status": "pending"
+    }
+  ]
+}

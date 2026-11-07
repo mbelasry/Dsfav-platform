@@ -1,0 +1,239 @@
+// DSFAV model: actors, systems, containers and components.
+// Each element links to the pre-dev file it is taken from.
+model {
+
+  // ---- Actors -----------------------------------------------------------
+
+  nurse = actor 'Infirmier' {
+    description 'Dialysis nurse. Runs the 20 to 30 s routine thrill capture before dialysis (UC1) and checks contact pressure (UC2).'
+    link ../pre-dev/03-C4-diagrams.md
+  }
+
+  nephro = actor 'Néphrologue' {
+    description 'Nephrologist. Reviews longitudinal FAV history, spectrograms and baseline deviations (UC8, UC9).'
+    link ../pre-dev/03-C4-diagrams.md
+  }
+
+  intern = actor 'Interne' {
+    description 'Medical intern. Trains on the phantom flow bench, comparing palpation with objective DSP results (UC10, UC11).'
+    link ../pre-dev/03-C4-diagrams.md
+  }
+
+  admin = actor 'Admin' {
+    description 'Role ADMIN in the Prisma schema (UserRole). The scope of admin screens is not confirmed (build plan section 10).'
+    link ../pre-dev/appendices/prisma-schema-reference.md
+  }
+
+  patient = actor 'Patient (FAV)' {
+    description 'Physical subject whose arteriovenous fistula thrill is measured non-invasively.'
+    link ../pre-dev/03-C4-diagrams.md
+  }
+
+  // ---- DSFAV platform ---------------------------------------------------
+
+  dsfav = system 'DSFAV Platform' {
+    description 'Low-cost handheld vibration sensor plus Next.js, NestJS and Python clinical monitoring and training suite.'
+    link ../pre-dev/03-C4-diagrams.md
+
+    handheld = system 'DSFAV Handheld Hardware' {
+      description 'Battery-powered handheld device that captures the cutaneous thrill and the contact pressure.'
+      link ../pre-dev/03-architecture-overview.md
+
+      firmware = container 'ESP32-C3 Firmware' {
+        technology 'C++ / ESP-IDF'
+        description 'Samples the ADXL355 at 1 kHz and the LIS2DW12 at 200 Hz, reads pressure and battery, and streams over Wi-Fi (BLE as an alternative).'
+        link ../pre-dev/03-C4-diagrams.md
+      }
+
+      adxl355 = device 'ADXL355 accelerometer' {
+        technology 'SPI, 1 kHz'
+        description 'Primary 3-axis thrill sensor (micro-vibrations).'
+        link ../pre-dev/03-architecture-overview.md
+      }
+
+      lis2dw12 = device 'LIS2DW12 accelerometer' {
+        technology 'I2C, 200 Hz'
+        description 'Reference motion sensor used to reject arm-motion artifacts.'
+        link ../pre-dev/03-architecture-overview.md
+      }
+
+      fsr = device 'Force sensor (FSR)' {
+        technology 'ADC'
+        description 'Contact pressure gate read by the firmware (UC2).'
+        link ../pre-dev/03-architecture-overview.md
+      }
+
+      battery = device 'Battery' {
+        technology 'ADC'
+        description 'Battery level, shown in the web app and in alerts (UC13).'
+        link ../pre-dev/03-architecture-overview.md
+      }
+    }
+
+    clinic = system 'DSFAV Central Clinic Server' {
+      description 'Clinic-side services that store, analyse and display the measurements.'
+      link ../pre-dev/03-C4-diagrams.md
+
+      web = container 'Next.js 15 Web Application' {
+        technology 'TypeScript, Tailwind, ECharts, Framer Motion'
+        description 'Multi-role responsive UI for nurse capture, nephrologist analytics and intern bench training.'
+        link ../pre-dev/03-C4-diagrams.md
+      }
+
+      api = container 'NestJS Core Backend & Gateway' {
+        technology 'Node.js, TypeScript, Socket.io, Prisma'
+        description 'Handles auth, RBAC, pseudonymization (UC5), device fleet sync (UC12) and orchestrates DSP jobs.'
+        link ../pre-dev/03-C4-diagrams.md
+
+        wsGateway = component 'DsfavWebSocketGateway' {
+          technology 'Socket.io / WSS'
+          description 'Streams real-time preview chunks at 60 fps, pressure gate state (UC2, UC3) and battery alerts (UC13).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        measCtrl = component 'MeasurementsController' {
+          technology 'REST controller'
+          description 'Handles session init, raw binary upload and patient history queries (UC1, UC8).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        fleetSync = component 'FleetSyncService' {
+          technology 'NestJS service'
+          description 'Reconciles offline-cached sessions and inter-device calibration offsets (UC12, FP5).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        benchSvc = component 'TrainingBenchService' {
+          technology 'NestJS service'
+          description 'Computes concordance between intern palpation and objective DSP features (UC10, UC11).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        prismaSvc = component 'PrismaDataService' {
+          technology 'ORM layer (Prisma)'
+          description 'Enforces strict pseudonymization (UC5, FC1) and persists time-series records.'
+          link ../pre-dev/03-C4-component.md
+        }
+      }
+
+      dsp = container 'Python DSP & AI Engine' {
+        technology 'Python 3.11, FastAPI, SciPy, NumPy, Scikit-Learn'
+        description 'Runs artifact rejection (UC4), RMS, FFT and STFT extraction (UC6) and baseline scoring (UC7).'
+        link ../pre-dev/03-C4-diagrams.md
+
+        bandpass = component 'BandpassFilterStage' {
+          technology 'SciPy SOS Butterworth'
+          description 'Zero-phase 4th-order 15 to 450 Hz filter that removes gravity and high-frequency noise.'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        artifactGate = component 'MotionArtifactGate' {
+          technology 'NumPy epoch correlator'
+          description 'Cross-checks LIS2DW12 movement against ADXL355 epochs and strips corrupted windows (UC4).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        spectral = component 'SpectralFeatureExtractor' {
+          technology 'SciPy Welch FFT and STFT'
+          description 'Extracts RMS, peak-to-peak, the 20 to 80 Hz vs 100 to 350 Hz energy ratio and the 2D STFT spectrogram (UC6).'
+          link ../pre-dev/03-C4-component.md
+        }
+
+        baselineScorer = component 'BaselineDeviationScorer' {
+          technology 'Statistical / anomaly engine'
+          description 'Computes the patient-specific deviation score against the baseline (UC7) and raises UC9 alerts.'
+          link ../pre-dev/03-C4-component.md
+        }
+      }
+
+      pg = datastore 'PostgreSQL + TimescaleDB' {
+        technology 'Relational and time-series DB'
+        description 'Stores pseudonymized patients, baselines, feature vectors and audit logs.'
+        link ../pre-dev/03-C4-diagrams.md
+      }
+
+      minio = datastore 'MinIO / S3 Object Storage' {
+        technology 'Blob storage'
+        description 'Stores raw 30 s accelerometer waveforms (.bin / .npz) and STFT spectrogram tensors.'
+        link ../pre-dev/03-C4-diagrams.md
+      }
+
+      redis = datastore 'Redis & BullMQ' {
+        technology 'In-memory queue and PubSub'
+        description 'Holds real-time WebSocket state and the asynchronous Python DSP job queue.'
+        link ../pre-dev/03-C4-diagrams.md
+      }
+    }
+  }
+
+  otherUnits = system 'Autre DSFAV Units' {
+    description 'Peer handheld devices in the clinic, synchronizing patient history over Wi-Fi (UC12).'
+    link ../pre-dev/03-C4-diagrams.md
+  }
+
+  // ---- Relationships: context -------------------------------------------
+
+  nurse -> dsfav.clinic.web 'Operates live capture and pressure gate' {
+    technology 'HTTPS / WSS'
+  }
+  nurse -> dsfav.handheld 'Places sensor, verifies pressure, triggers capture' {
+    technology 'Touch / web UI'
+  }
+  nephro -> dsfav.clinic.web 'Analyzes longitudinal FAV evolution' {
+    technology 'HTTPS'
+  }
+  intern -> dsfav.clinic.web 'Logs palpation and views bench concordance' {
+    technology 'HTTPS'
+  }
+  admin -> dsfav.clinic.web 'Administers accounts and roles (planned, not confirmed)' {
+    technology 'HTTPS'
+  }
+  dsfav.handheld -> patient 'Reads cutaneous vibration and contact pressure' {
+    technology 'ADXL355 / force sensor'
+  }
+  otherUnits -> dsfav.clinic.api 'Exchanges and reconciles pseudonymized patient records (UC12)' {
+    technology 'HTTPS / REST / WS'
+  }
+
+  // ---- Relationships: containers ----------------------------------------
+
+  dsfav.handheld.firmware -> dsfav.clinic.api 'Streams telemetry and uploads 30 s raw buffers' {
+    technology 'Wi-Fi WebSocket (WSS, TLS 1.3); BLE as alternative'
+  }
+  dsfav.handheld.adxl355 -> dsfav.handheld.firmware 'Sends 3-axis thrill samples at 1 kHz'
+  dsfav.handheld.lis2dw12 -> dsfav.handheld.firmware 'Sends arm-motion samples at 200 Hz'
+  dsfav.handheld.fsr -> dsfav.handheld.firmware 'Sends contact pressure'
+  dsfav.handheld.battery -> dsfav.handheld.firmware 'Sends battery level'
+
+  dsfav.clinic.web -> dsfav.clinic.api 'REST API calls and live WebSocket subscriptions' {
+    technology 'JSON / WSS'
+  }
+  dsfav.clinic.api -> dsfav.clinic.dsp 'Dispatches raw signal buffers for analysis' {
+    technology 'Internal HTTP / Redis queue (BullMQ)'
+  }
+  dsfav.clinic.api -> dsfav.clinic.pg 'Reads and writes patient history and baselines' {
+    technology 'Prisma TCP'
+  }
+  dsfav.clinic.api -> dsfav.clinic.redis 'Real-time WebSocket state and DSP job queue' {
+    technology 'Redis'
+  }
+  dsfav.clinic.dsp -> dsfav.clinic.minio 'Reads and writes raw waveforms and STFT matrices' {
+    technology 'S3 API'
+  }
+
+  // ---- Relationships: components ----------------------------------------
+
+  dsfav.clinic.api.wsGateway -> dsfav.clinic.api.measCtrl 'Forwards completed 30 s buffers'
+  dsfav.clinic.api.measCtrl -> dsfav.clinic.dsp.bandpass 'POST /internal/v1/process-thrill' {
+    technology 'Internal HTTP'
+  }
+  dsfav.clinic.dsp.bandpass -> dsfav.clinic.dsp.artifactGate 'Passes filtered thrill and LIS2DW12 array'
+  dsfav.clinic.dsp.artifactGate -> dsfav.clinic.dsp.spectral 'Passes clean concatenated epochs'
+  dsfav.clinic.dsp.spectral -> dsfav.clinic.dsp.baselineScorer 'Passes extracted feature vector'
+  dsfav.clinic.dsp.baselineScorer -> dsfav.clinic.api.prismaSvc 'Returns JSON features and alert status'
+  dsfav.clinic.api.prismaSvc -> dsfav.clinic.pg 'Reads and writes records' {
+    technology 'Prisma TCP'
+  }
+  dsfav.clinic.api.fleetSync -> dsfav.clinic.api.prismaSvc 'Persists reconciled sessions'
+  dsfav.clinic.api.benchSvc -> dsfav.clinic.api.prismaSvc 'Persists bench sessions'
+}

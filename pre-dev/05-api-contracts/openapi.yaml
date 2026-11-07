@@ -1,0 +1,205 @@
+openapi: 3.1.0
+info:
+  title: DSFAV Clinical Vascular Monitoring API
+  version: 1.0.0
+  description: >
+    Multi-platform REST & WebSocket API for the ENSAM Casablanca DSFAV system.
+    Supports ESP32-C3 hardware ingestion, Next.js Web UI, and Mobile clients.
+    Aide à la décision uniquement : la décision d'un examen écho-Doppler reste médicale.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Clinic Development Server
+security:
+  - bearerAuth: []
+
+paths:
+  /patients/{idPseudo}/history:
+    get:
+      summary: Get longitudinal FAV history & baseline comparison (UC8)
+      operationId: getPatientHistory
+      parameters:
+        - name: idPseudo
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "PT-CAS-8841"
+      responses:
+        "200":
+          description: Chronological measurements and personal baseline vector
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientHistoryResponse"
+
+  /measurements/process:
+    post:
+      summary: Upload 20-30s dual-accelerometer capture & run Python DSP (UC1..UC9)
+      operationId: processMeasurement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeasurementUploadDto"
+      responses:
+        "201":
+          description: Measurement processed and compared to personal baseline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeasurementResultDto"
+        "422":
+          description: Non-compliant contact pressure or excessive arm motion (UC3)
+
+  /devices/sync:
+    post:
+      summary: Synchronize offline measurements across multiple DSFAV units (UC12 / FP5)
+      operationId: syncDeviceFleet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceSerial, batteryPct, cachedMeasurements]
+              properties:
+                deviceSerial:
+                  type: string
+                  example: "DSFAV-UNIT-02"
+                batteryPct:
+                  type: integer
+                  example: 78
+                cachedMeasurements:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/MeasurementUploadDto"
+      responses:
+        "200":
+          description: Fleet synchronized and updated patient baselines returned
+
+  /bench/evaluate:
+    post:
+      summary: Submit Intern training bench palpation vs objective DSP (UC10, UC11 / FP4)
+      operationId: evaluateInternBench
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [internName, pumpFlowMlMin, clampStenosisPct, perceivedThrill, measurementId]
+              properties:
+                internName:
+                  type: string
+                  example: "M. Belasry"
+                pumpFlowMlMin:
+                  type: number
+                  example: 450
+                clampStenosisPct:
+                  type: integer
+                  enum: [0, 30, 50, 75]
+                perceivedThrill:
+                  type: string
+                  enum: [NORMAL_CONTINUOUS, SYSTOLIC_ROUGH_REINFORCEMENT, WEAK_DAMPENED, ABSENT]
+                measurementId:
+                  type: string
+      responses:
+        "201":
+          description: Concordance score and turbulence pedagogical breakdown
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    MeasurementUploadDto:
+      type: object
+      required: [idPseudo, deviceSerial, operatorId, adxl355_xyz, lis2dw12_xyz, pressure_kpa]
+      properties:
+        idPseudo:
+          type: string
+          example: "PT-CAS-8841"
+        deviceSerial:
+          type: string
+          example: "DSFAV-UNIT-01"
+        operatorId:
+          type: string
+        adxl355_xyz:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        lis2dw12_xyz:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        pressure_kpa:
+          type: array
+          items:
+            type: number
+
+    MeasurementResultDto:
+      type: object
+      properties:
+        measurementId:
+          type: string
+        quality_gate:
+          type: object
+          properties:
+            passed:
+              type: boolean
+            clean_duration_sec:
+              type: number
+            artifact_ratio_pct:
+              type: number
+            avg_pressure_kpa:
+              type: number
+            message:
+              type: string
+        features:
+          type: object
+          properties:
+            rms:
+              type: number
+            peak_to_peak:
+              type: number
+            dominant_freq_hz:
+              type: number
+            stenosis_ratio:
+              type: number
+        baseline_comparison:
+          type: object
+          properties:
+            deviation_score:
+              type: number
+            is_unusual_evolution:
+              type: boolean
+            alert_label:
+              type: string
+            clinical_explanation:
+              type: string
+            disclaimer:
+              type: string
+
+    PatientHistoryResponse:
+      type: object
+      properties:
+        idPseudo:
+          type: string
+        fistulaType:
+          type: string
+        baselineLocked:
+          type: boolean
+        measurements:
+          type: array
+          items:
+            $ref: "#/components/schemas/MeasurementResultDto"
+
+

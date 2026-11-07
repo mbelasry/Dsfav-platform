@@ -1,0 +1,26 @@
+{
+  "name": "dsfav",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "dev": "pnpm -r --parallel --filter @dsfav/web --filter @dsfav/api --filter @dsfav/dsp dev",
+    "e2e": "pnpm --filter ./e2e test",
+    "contract": "pnpm --filter @dsfav/shared-types gen && pnpm --filter @dsfav/shared-types lint:openapi",
+    "visual": "pnpm --filter @dsfav/visual dev",
+    "visual:c4": "pnpm --filter @dsfav/visual c4",
+    "visual:c4:build": "pnpm --filter @dsfav/visual c4:build",
+    "visual:mock": "pnpm --filter @dsfav/visual mock",
+    "visual:hub": "pnpm --filter @dsfav/visual hub",
+    "visual:gen": "pnpm --filter @dsfav/visual gen",
+    "previews": "node tools/previews/generateDsfavPreviews.ts",
+    "context-pack": "node tools/context-pack/build.mjs",
+    "academic": "node tools/academic/build.mjs"
+  }
+}

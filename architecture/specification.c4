@@ -1,0 +1,23 @@
+// Element kinds and tags for the DSFAV architecture model.
+// Content source: pre-dev/03-C4-diagrams.md and pre-dev/03-C4-component.md.
+specification {
+  element actor {
+    style {
+      shape person
+    }
+  }
+  element device {
+    style {
+      shape mobile
+    }
+  }
+  element system
+  element container
+  element component
+  element datastore {
+    style {
+      shape cylinder
+    }
+  }
+
+}

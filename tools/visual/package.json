@@ -1,0 +1,21 @@
+{
+  "name": "@dsfav/visual",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DSFAV visual control room: live C4 architecture, API reference, data model, code dependencies and test status.",
+  "scripts": {
+    "c4": "likec4 start ../../architecture --port 4610",
+    "c4:build": "likec4 build ../../architecture -o dist/c4",
+    "mock": "prism mock ../../pre-dev/05-api-contracts/openapi.yaml -p 4010",
+    "hub": "node server.mjs",
+    "gen": "node gen/all.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "5.16.0",
+    "dependency-cruiser": "18.7.0",
+    "fast-xml-parser": "5.11.2",
+    "likec4": "1.60.0"
+  }
+}
