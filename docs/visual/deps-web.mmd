@@ -6,25 +6,47 @@ subgraph 1["components"]
 subgraph 2["shared"]
 3["disclaimer"]
 end
+subgraph 4["shell"]
+5["sidebar"]
 end
-subgraph 4["libs"]
-subgraph 5["clinical"]
-6["disclaimer"]
-end
-end
-7["providers"]
-end
-subgraph 8["apps"]
-subgraph 9["web-nextjs"]
-subgraph A["src"]
-B["app"]
-C["components"]
-D["features"]
-E["libs"]
-F["providers"]
+subgraph 6["ui"]
+7["pill-button"]
 end
 end
+subgraph 8["libs"]
+subgraph 9["auth"]
+A["session"]
 end
-B-->3
-B-->7
-C-->6
+subgraph B["clinical"]
+C["disclaimer"]
+end
+end
+D["providers"]
+E["proxy"]
+end
+subgraph F["@dsfav"]
+G["shared-types"]
+end
+subgraph H["apps"]
+subgraph I["web-nextjs"]
+subgraph J["src"]
+K["app"]
+L["components"]
+M["features"]
+N["libs"]
+O["middleware.ts"]
+P["providers"]
+Q["proxy.ts"]
+end
+end
+end
+K-->3
+K-->7
+K-->A
+K-->5
+K-->E
+K-->D
+L-->C
+L-->A
+N-->G
+O-->A

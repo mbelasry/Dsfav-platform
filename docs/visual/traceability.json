@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07T13:23:40.478Z",
+  "generatedAt": "2026-11-07T15:13:57.577Z",
   "junitFiles": [
     "reports/junit/api.xml",
     "reports/junit/dsp.xml",
@@ -8,15 +8,15 @@
   ],
   "totals": {
     "rows": 26,
-    "PASS": 1,
+    "PASS": 8,
     "FAIL": 0,
-    "MISSING": 25,
+    "MISSING": 18,
     "testcases": {
-      "total": 5,
-      "passed": 4,
-      "failed": 0,
+      "total": 33,
+      "passed": 29,
+      "failed": 3,
       "skipped": 1,
-      "untagged": 2
+      "untagged": 13
     }
   },
   "rows": [
@@ -43,11 +43,32 @@
       "level": "unit + e2e",
       "milestone": "M2, M5",
       "provenBy": "Unit test of gate table (every zone and boundary), E2E low/high pressure",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] PressureGauge places the knob in the right zone for 1.8, 2.7, 4.8, 8.7, 10.2 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] PressureGauge reads pressure zones from props (config), not constants",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket hook > [UC2] refuses to start capture when pressure is < 2.5 kPa or > 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC2] start button disabled with reason text below 2.5 kPa and above 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G5"
       ]
@@ -59,11 +80,17 @@
       "level": "e2e",
       "milestone": "M5",
       "provenBy": "E2E retry loop, 3 failures end as non exploitable",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC3] rejected result shows « Mesure à refaire » and the cause; after 3 rejections « non exploitable »",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -90,11 +117,22 @@
       "level": "integration",
       "milestone": "M3",
       "provenBy": "API test: unknown ID asks confirmation; DB scan finds no PII columns",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC5] unknown code opens the confirmation modal",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -123,11 +161,22 @@
       "level": "unit + integration",
       "milestone": "M2, M3",
       "provenBy": "G6, G7, lifecycle tests (build plan section 6)",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/components/ui/status-pill.test.tsx StatusPill component > [UC7] asserts that BASELINE_BUILDING produces no alert or warning styling",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC7] BASELINE_BUILDING result shows « Référence n/3 » and no comparison",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G6",
         "G7"
@@ -154,11 +203,17 @@
       "level": "golden + e2e",
       "milestone": "M2, M5",
       "provenBy": "G7, E2E unusual evolution",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/components/ui/status-pill.test.tsx StatusPill component > [UC9] StatusPill renders icon + French word for each of the 5 statuses (never color only)",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G7"
       ]
@@ -239,11 +294,37 @@
       "level": "integration",
       "milestone": "M3",
       "provenBy": "Schema and API responses contain no name, CIN or birth-date fields",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma schema contains no forbidden field name [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma schema contains no forbidden field name",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma DMMF contains no forbidden field name [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma DMMF contains no forbidden field name",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] OpenAPI yaml contains no forbidden field name [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] OpenAPI yaml contains no forbidden field name",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory OpenAPI schema containing properties: { name: { type: string } } [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory OpenAPI schema containing properties: { name: { type: string } }",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory Prisma schema with forbidden field name firstName [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory Prisma schema with forbidden field name firstName",
+          "file": "api.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "DISCLAIMER",
@@ -253,12 +334,17 @@
       "milestone": "M3, M5",
       "provenBy": "Every clinical API response and every page with a measurement contains the exact disclaimer string",
       "status": "PASS",
-      "passed": 1,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
           "name": "src/components/shared/disclaimer.test.tsx [DISCLAIMER] renders the exact clinical disclaimer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [DISCLAIMER] visible on the result card",
           "file": "web.xml",
           "result": "passed"
         }
@@ -271,11 +357,27 @@
       "level": "integration",
       "milestone": "M3",
       "provenBy": "One test per row of the roles table",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/auth/session.test.ts Session & Role Routing > [AUTHZ-MATRIX] maps each role to its dedicated home route",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/auth/session.test.ts Session & Role Routing > [AUTHZ-MATRIX] enforces intern role cannot access patient routes",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G1",

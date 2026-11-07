@@ -1,0 +1,104 @@
+[
+  {
+    "id": "ag2-gemini",
+    "command": "claude-ag2",
+    "model": "gemini-3-flash",
+    "family": "claude",
+    "roles": [
+      "orchestrator",
+      "builder",
+      "reviewer",
+      "responder"
+    ],
+    "cost": "free",
+    "owner": "fleet",
+    "enabled": true,
+    "quotaKey": "antigravity",
+    "quotaModel": "Gemini"
+  },
+  {
+    "id": "codex",
+    "command": "codex",
+    "model": null,
+    "family": "codex",
+    "roles": [
+      "orchestrator",
+      "builder",
+      "reviewer"
+    ],
+    "cost": "plan",
+    "owner": "fleet",
+    "enabled": true,
+    "quotaKey": "codex"
+  },
+  {
+    "id": "ag2-sonnet",
+    "command": "claude-ag2",
+    "model": "claude-sonnet-4-6",
+    "family": "claude",
+    "roles": [
+      "orchestrator",
+      "responder"
+    ],
+    "cost": "plan",
+    "owner": "fleet",
+    "enabled": true,
+    "quotaKey": "antigravity",
+    "quotaModel": "Claude and GPT models"
+  },
+  {
+    "id": "claude-user",
+    "command": "claude",
+    "model": "sonnet",
+    "family": "claude",
+    "roles": [
+      "orchestrator",
+      "responder"
+    ],
+    "cost": "plan",
+    "owner": "user",
+    "enabled": true,
+    "quotaKey": "claude"
+  },
+  {
+    "id": "cursor",
+    "command": "cursor-agent",
+    "model": null,
+    "family": "cursor",
+    "roles": [
+      "builder"
+    ],
+    "cost": "plan",
+    "owner": "fleet",
+    "enabled": false,
+    "quotaKey": null
+  },
+  {
+    "id": "ds1",
+    "command": "claude-ds1",
+    "model": null,
+    "family": "claude",
+    "roles": [
+      "builder",
+      "reviewer"
+    ],
+    "cost": "paid",
+    "owner": "fleet",
+    "enabled": false,
+    "quotaKey": null
+  },
+  {
+    "id": "openrouter",
+    "command": "claude-or",
+    "model": null,
+    "family": "claude",
+    "roles": [
+      "builder",
+      "reviewer"
+    ],
+    "cost": "paid",
+    "owner": "fleet",
+    "enabled": false,
+    "quotaKey": null
+  }
+]

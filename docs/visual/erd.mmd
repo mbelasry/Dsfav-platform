@@ -4,62 +4,158 @@ erDiagram
     String id PK
     String email UK
     String passwordHash
-    String fullName
     UserRole role
     DateTime createdAt
   }
   PatientPseudo {
     String id PK
-    String idPseudo UK "e.g., PT-CAS-8841 (FC1 Pseudonymization)"
+    String idPseudo UK
     FistulaType fistulaType
     String armSide
-    Json baselineVector "{ rms_mean, rms_std, stenosis_ratio_mean, stenosis_ratio_std, threshold_sigma }"
+    Json baselineVector
     Boolean baselineLocked
     DateTime createdAt
   }
   Device {
     String id PK
-    String serialNumber UK "e.g., DSFAV-UNIT-01"
+    String serialNumber UK
     String macAddress UK
-    Float calibrationOffsetRms "FP5 Inter-device consistency"
-    Int lastBatteryPct "FC3 / UC13"
+    String deviceTokenHash
+    Float calibrationOffsetRms
+    Float calibrationGain
+    Int lastBatteryPct
     DateTime lastSeenAt
+    DateTime createdAt
+  }
+  BaselineVersion {
+    String id PK
+    String patientId FK
+    Float rmsMean
+    Float rmsStd
+    Float ratioMean
+    Float ratioStd
+    Float fpeakMean
+    Float fpeakStd
+    DateTime lockedAt
+    String lockedById FK
+    DateTime archivedAt
+    String reason
+    Boolean active
+    DateTime createdAt
+  }
+  ConfigVersion {
+    String id PK
+    Int version UK
+    ConfigStatus status
+    Json values
+    String authorId FK
+    String reviewerId FK
+    String reason
+    DateTime publishedAt
+    DateTime createdAt
   }
   Measurement {
     String id PK
+    MeasurementSource source
     String patientId FK
-    String deviceSerial FK
+    String deviceId FK
     String operatorId FK
-    Float durationSec "20 to 30s (FP1)"
-    Float avgPressureKpa "UC2 Contact Pressure"
+    AlertStatus status
+    RejectReason rejectReason
+    Float captureDurationSec
+    Float cleanDurationSec
+    Float deviceGain
+    String configVersionId FK
+    String idempotencyKey UK
+    Bytes raw
+    Float avgPressureKpa
     Boolean pressureCompliant
-    Float artifactRatioPct "UC4 LIS2DW12 Arm Motion %"
-    Float rmsValue "UC6 Time-domain energy"
-    Float peakAmplitude "UC6 Amplitude"
-    Float dominantFreqHz "UC6 Welch FFT peak"
-    Float highLowEnergyRatio "UC6 100-350Hz / 20-80Hz ratio"
-    Float baselineDeviationScore "UC7 Ecart vs personal baseline"
-    AlertStatus alertStatus "UC9"
+    Float artifactRatioPct
+    Float rmsValue
+    Float peakAmplitude
+    Float dominantFreqHz
+    Float highLowEnergyRatio
+    Float baselineDeviationScore
     String rawSignalUri
     Json spectrogramJson
     DateTime recordedAt
+    DateTime createdAt
+  }
+  ClinicalNote {
+    String id PK
+    String patientId FK
+    String measurementId FK
+    String authorId FK
+    String text
+    DateTime createdAt
+  }
+  FollowUpIntent {
+    String id PK
+    String patientId FK
+    String measurementId FK
+    String authorId FK
+    String reason
+    DateTime createdAt
+  }
+  AuditEvent {
+    String id PK
+    String actorId FK
+    String action
+    String entity
+    String entityId
+    Json before
+    Json after
+    DateTime at
+  }
+  SyncQueueItem {
+    String id PK
+    String deviceId FK
+    String idempotencyKey UK
+    SyncState state
+    Int attempts
+    Json payload
+    String lastError
+    DateTime createdAt
+    DateTime updatedAt
   }
   BenchSession {
     String id PK
     String internId FK
     String measurementId FK, UK
-    Float pumpFlowMlMin "UC10 e.g., 450 mL/min"
-    Int clampStenosisPct "UC10: 0, 30, 50, 75%"
-    String perceivedThrill "UC11 Intern palpation note"
-    Float concordanceScore "UC11 0-100% agreement"
+    Float pumpFlowMlMin
+    Int clampStenosisPct
+    PerceivedThrill perceivedThrill
+    Int perceivedIntensity
+    String expectedProfile
+    Float concordanceScore
+    Json concordanceBreakdown
     String internNotes
+    DateTime palpationLockedAt
     DateTime createdAt
   }
   %% enum UserRole: NURSE, NEPHROLOGIST, INTERN, ADMIN
   %% enum FistulaType: RADIO_CEPHALIC, BRACHIO_CEPHALIC, BRACHIO_BASILIC
-  %% enum AlertStatus: NORMAL, UNUSUAL_EVOLUTION, REJECTED_QUALITY
-  PatientPseudo ||--o{ Measurement : "patient"
+  %% enum AlertStatus: NORMAL, TO_CONFIRM, UNUSUAL_EVOLUTION, REJECTED_QUALITY, BASELINE_BUILDING
+  %% enum RejectReason: ARTIFACT, PRESSURE, NONE
+  %% enum PerceivedThrill: CONTINUOUS_SOFT, SYSTOLIC_ROUGH, WEAK_DAMPENED, HYPERPULSATILE, ABSENT
+  %% enum MeasurementSource: PATIENT, BENCH
+  %% enum SyncState: SYNCED, SYNCING, QUEUED_OFFLINE, FAILED
+  %% enum ConfigStatus: DRAFT, IN_REVIEW, ACTIVE, ARCHIVED
+  PatientPseudo ||--o{ BaselineVersion : "patient"
+  User |o--o{ BaselineVersion : "lockedBy"
+  User ||--o{ ConfigVersion : "author"
+  User |o--o{ ConfigVersion : "reviewer"
+  PatientPseudo |o--o{ Measurement : "patient"
   Device ||--o{ Measurement : "device"
   User ||--o{ Measurement : "operator"
+  ConfigVersion |o--o{ Measurement : "configVersion"
+  PatientPseudo ||--o{ ClinicalNote : "patient"
+  Measurement |o--o{ ClinicalNote : "measurement"
+  User ||--o{ ClinicalNote : "author"
+  PatientPseudo ||--o{ FollowUpIntent : "patient"
+  Measurement ||--o{ FollowUpIntent : "measurement"
+  User ||--o{ FollowUpIntent : "author"
+  User ||--o{ AuditEvent : "actor"
+  Device ||--o{ SyncQueueItem : "device"
   User ||--o{ BenchSession : "intern"
-  Measurement ||--o| BenchSession : "measurement"
+  Measurement |o--o| BenchSession : "measurement"
