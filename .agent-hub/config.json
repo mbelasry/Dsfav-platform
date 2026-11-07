@@ -21,8 +21,8 @@
   "checkHealthBeforeDispatch": false,
   "dailyJobLimit": {},
   "resources": {
-    "buildMinFreeMB": 1800,
-    "reviewMinFreeMB": 1500,
+    "buildMinFreeMB": 800,
+    "reviewMinFreeMB": 700,
     "maxJobMinutes": 90,
     "maxSilenceMinutes": 20
   },
@@ -73,9 +73,10 @@
   "manualAccept": [],
   "slowJobFloorMinutes": 90,
   "herdr": {
-    "enabled": false,
-    "interactive": false,
+    "enabled": true,
+    "interactive": true,
     "workspaceLabel": "",
     "maxTabs": 14
-  }
+  },
+  "acceptGate": "warn"
 }

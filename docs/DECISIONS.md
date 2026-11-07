@@ -33,3 +33,7 @@ Effect: see `.graphifyignore`. Re-run `/graphify . --update` after doc changes; 
 ## D-008 · 2026-11-07 · Dev ports and database image for the v1 stack
 Why: other stacks on the dev machine hold 5432, 6379, 9000 and 8000, and the v1 code uses neither Redis nor MinIO nor Timescale features (D-007).
 Effect: dev Postgres on host port 5433 and DSP on 8010 (container ports unchanged); compose uses `postgres:16` (swap back to the Timescale image when hypertables are needed); Redis and MinIO stay defined but are not published.
+
+## D-009 · 2026-11-07 · Acceptance gate in warn mode while four lanes share one tree
+Why: the gate ran package-wide lint and tests, so one lane's unfinished files failed another lane's task (T-s02 was rejected for T-s04's ruff errors), producing rework loops and idle agents.
+Effect: `acceptGate: "warn"` in `.agent-hub/config.json`. Failures are logged in `.agent-hub/runs/<task>.gate.log` and the task is still accepted after an independent review passes. The orchestrator re-runs the full suites (`pnpm -r test`, typecheck, lint) after every batch and before any milestone is called closed. Switch back to `enforce` once only one lane is active.
