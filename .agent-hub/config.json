@@ -21,8 +21,8 @@
   "checkHealthBeforeDispatch": false,
   "dailyJobLimit": {},
   "resources": {
-    "buildMinFreeMB": 2500,
-    "reviewMinFreeMB": 2000,
+    "buildMinFreeMB": 1800,
+    "reviewMinFreeMB": 1500,
     "maxJobMinutes": 90,
     "maxSilenceMinutes": 20
   },

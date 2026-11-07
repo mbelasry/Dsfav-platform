@@ -1,22 +1,16 @@
 {
   "buildOrder": [
-    "cursor",
     "opencode",
     "opencode-ds",
     "agy",
-    "claude-ag2-gemini",
     "codex"
   ],
   "reviewOrder": [
-    "cursor",
-    "claude-ag2-gemini",
     "codex",
+    "agy",
     "opencode"
   ],
-  "sharedReviewers": [
-    "cursor",
-    "claude-ag2-gemini"
-  ],
+  "sharedReviewers": [],
   "executors": [
     {
       "name": "agy",
@@ -186,8 +180,9 @@
       ],
       "watch": "claude-ag2-sonnet --resume {sid}",
       "restore": "Check the Antigravity Claude weekly quota (node .agent-hub/quota.mjs); the launcher starts its proxy on 8080.",
-      "disabled": false,
-      "maxReviews": 2
+      "disabled": true,
+      "maxReviews": 2,
+      "note": "disabled by user 2026-11-07: use agy directly"
     },
     {
       "name": "claude-ds2",
@@ -324,8 +319,9 @@
       ],
       "watch": "claude-ag2-gemini --resume {sid}",
       "restore": "The launcher auto-starts its proxy on 8080; Gemini rejects some Claude Code tool schemas, so it runs with --strict-mcp-config and 6 tools. The first call after a cold start can take minutes; if it fails, run the launcher once by hand.",
-      "disabled": false,
-      "maxReviews": 2
+      "disabled": true,
+      "maxReviews": 2,
+      "note": "disabled by user 2026-11-07: use agy directly"
     },
     {
       "name": "claude",
@@ -418,9 +414,10 @@
       ],
       "watch": null,
       "restore": "Run `cursor agent` once interactively to install and log in.",
-      "disabled": false,
+      "disabled": true,
       "maxReviews": 2,
-      "healthTimeoutSec": 240
+      "healthTimeoutSec": 240,
+      "note": "weekly usage limit reached 2026-11-07, resets in ~4 days"
     },
     {
       "name": "oc-glm",
