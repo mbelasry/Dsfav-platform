@@ -112,7 +112,7 @@ export class MeasurementsService {
           dominant_hz: baselineRow.fpeakMean, dominant_hz_std: baselineRow.fpeakStd,
         }
       : this.baselineFromPatient(existing.patient?.baselineVector ?? null);
-    const dsp = await this.dspClient.process(raw, header, config, baseline, existing.device.calibrationGain);
+    const dsp = await this.dspClient.process(raw, header, config, baseline, existing.device.calibrationGain, baselineRow !== null);
     const status = this.toStatus(dsp.status);
     const rejectReason = dsp.reject_reason ? this.toRejectReason(dsp.reject_reason) : RejectReason.NONE;
     const totalEpochs = Math.max(1, Math.ceil(header.durationSec));
@@ -133,6 +133,7 @@ export class MeasurementsService {
         highLowEnergyRatio: dsp.ratio,
         baselineDeviationScore: dsp.deviation,
         spectrogramJson: dsp.stft as Prisma.InputJsonValue,
+        aiOpinion: dsp.aiOpinion as Prisma.InputJsonValue | undefined,
       },
     });
     await this.baselineService.finalizeMeasurement(measurementId, user.sub, status, config.consecutiveAlerts);

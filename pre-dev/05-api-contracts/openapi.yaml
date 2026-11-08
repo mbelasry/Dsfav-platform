@@ -1168,9 +1168,47 @@ components:
               type: number
         baseline_comparison:
           $ref: "#/components/schemas/BaselineComparison"
+        aiOpinion:
+          $ref: "#/components/schemas/AiOpinion"
         disclaimer:
           type: string
           example: "Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale."
+
+    AiOpinion:
+      type: object
+      required: [level, evidence, modelVersion, dataLabel]
+      properties:
+        level:
+          type: string
+        evidence:
+          type: object
+          required: [features, baselineValues, topContributors]
+          properties:
+            features:
+              type: array
+              items:
+                $ref: "#/components/schemas/AiEvidenceValue"
+            baselineValues:
+              type: array
+              items:
+                $ref: "#/components/schemas/AiEvidenceValue"
+            topContributors:
+              type: array
+              items:
+                type: string
+        modelVersion:
+          type: string
+        dataLabel:
+          type: string
+
+    AiEvidenceValue:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          type: string
+        value:
+          type: number
 
     MeasurementDetailDto:
       type: object

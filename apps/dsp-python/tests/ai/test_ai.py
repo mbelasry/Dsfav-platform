@@ -15,6 +15,28 @@ from dsfav_dsp.ai.classifier import (
 )
 from dsfav_dsp.ai.features import FEATURE_NAMES, extract_features
 from dsfav_dsp.ai.normality import compare_to_baseline
+from dsfav_dsp.baseline import Baseline, Config
+from dsfav_dsp.pipeline import process
+from dsfav_dsp.synth import pressure_trace
+
+
+def test_uc7_uc9_pipeline_rule_fields_match_with_ai_on_and_off():
+    rows = np.array([[0.8, 90, 0.8, 12], [1.2, 120, 1.5, 18], [2.2, 190, 3.5, 32], [3.0, 260, 5.5, 48]], dtype=float)
+    model = train_classifier(rows, np.array([0, 30, 50, 75]), seed=1)
+    seconds = np.arange(25_000) / 1000
+    adxl = np.column_stack([0.1 * np.sin(2 * np.pi * 45 * seconds), np.zeros_like(seconds), np.zeros_like(seconds)])
+    lis = np.zeros((5_000, 3))
+    pressure = pressure_trace(5.0)
+    baseline = Baseline(rms=0.07, ratio=0.1, dominant_hz=45)
+    plain = process(adxl, lis, pressure, 1000, 200, baseline, Config())
+    enabled = process(adxl, lis, pressure, 1000, 200, baseline, Config(), ai_model=model)
+    assert (plain.status, plain.deviation, plain.explanation) == (enabled.status, enabled.deviation, enabled.explanation)
+    assert enabled.ai_opinion is not None
+    assert set(enabled.ai_opinion["evidence"]) == {"features", "baselineValues", "topContributors"}
+    assert plain.ai_opinion is None
+    building = process(adxl, lis, pressure, 1000, 200, None, Config(), ai_model=model)
+    assert building.status == "BASELINE_BUILDING"
+    assert building.ai_opinion is None
 
 
 def test_uc7_ai_features_include_spectral_width_and_evidence():

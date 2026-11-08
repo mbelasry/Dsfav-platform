@@ -1,10 +1,12 @@
 """Main DSP pipeline orchestrating quality gate, filtering, feature extraction and scoring."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from numpy.typing import NDArray
 
+from dsfav_dsp.ai.classifier import LogisticModel, predict
+from dsfav_dsp.ai.features import extract_features as extract_ai_features
 from dsfav_dsp.baseline import Baseline, Config, score_against_baseline
 from dsfav_dsp.features import extract_features
 from dsfav_dsp.filters import bandpass_filter
@@ -31,6 +33,7 @@ class Result:
     stft: NDArray[np.float64]
     explanation: str
     disclaimer: str
+    ai_opinion: dict[str, object] | None = None
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Result):
@@ -76,6 +79,7 @@ def process(
     baseline: Baseline | None,
     config: Config,
     gain: float = 1.0,
+    ai_model: LogisticModel | None = None,
 ) -> Result:
     """Run the DSP pipeline; gain multiplies features by reference/device correction.
 
@@ -167,7 +171,7 @@ def process(
         config=config,
     )
 
-    return Result(
+    result = Result(
         status=status,
         reject_reason=None,
         clean_seconds=gate_result.clean_seconds,
@@ -183,3 +187,26 @@ def process(
         explanation=explanation,
         disclaimer=CLINICAL_DISCLAIMER,
     )
+    if ai_model is None or status == "BASELINE_BUILDING":
+        return result
+    ai_features = extract_ai_features(clean_filtered, fs_adxl)
+    opinion = predict(ai_model, ai_features)
+    if opinion is None:
+        return result
+    baseline_values = {
+        "rms": baseline.rms,
+        "ratio": baseline.ratio,
+        "dominant_hz": baseline.dominant_hz,
+    } if baseline is not None else {}
+    contributors = [top_feature] if top_feature else []
+    ai_opinion: dict[str, object] = {
+        "level": opinion.level,
+        "evidence": {
+            "features": [{"name": name, "value": value} for name, value in opinion.evidence.items()],
+            "baselineValues": [{"name": name, "value": value} for name, value in baseline_values.items()],
+            "topContributors": contributors,
+        },
+        "modelVersion": opinion.model_version,
+        "dataLabel": opinion.training_data_label,
+    }
+    return replace(result, ai_opinion=ai_opinion)

@@ -25,6 +25,12 @@ export interface DspResult {
   stft: number[][];
   explanation: string;
   disclaimer: string;
+  aiOpinion?: {
+    level: string;
+    evidence: { features: { name: string; value: number }[]; baselineValues: { name: string; value: number }[]; topContributors: string[] };
+    modelVersion: string;
+    dataLabel: string;
+  };
 }
 
 const HEADER_SIZE = 18;
@@ -64,7 +70,7 @@ export function parseCaptureHeader(raw: Buffer): CaptureHeader {
 
 @Injectable()
 export class DspClient {
-  async process(raw: Buffer, header: CaptureHeader, config: Record<string, number>, baseline: Record<string, number> | null, gain: number): Promise<DspResult> {
+  async process(raw: Buffer, header: CaptureHeader, config: Record<string, number>, baseline: Record<string, number> | null, gain: number, baselineLocked = baseline !== null): Promise<DspResult> {
     const baseUrl = process.env.DSP_URL;
     if (!baseUrl) throw this.unavailable();
     const dspConfig = {
@@ -82,6 +88,7 @@ export class DspClient {
         body: JSON.stringify({
           header: { gain: 1 / gain },
           baseline,
+          ai_enabled: baselineLocked,
           config: dspConfig,
           raw_b64: raw.toString('base64'),
         }),

@@ -1,6 +1,7 @@
 """FastAPI wrapper: parse the binary protocol payload, run the pipeline, serialize."""
 
 import base64
+import os
 import struct
 from dataclasses import fields
 from typing import Any
@@ -12,6 +13,7 @@ from fastapi.responses import JSONResponse
 from numpy.typing import NDArray
 from pydantic import BaseModel, Field
 
+from dsfav_dsp.ai.classifier import load_model
 from dsfav_dsp.baseline import Baseline, Config
 from dsfav_dsp.pipeline import Result, process
 
@@ -57,6 +59,7 @@ class ProcessThrillRequest(BaseModel):
     baseline: dict[str, Any] | None = None
     config: dict[str, Any] = Field(default_factory=dict)
     raw_b64: str
+    ai_enabled: bool = False
 
 
 def _build_config(values: dict[str, Any]) -> Config:
@@ -139,7 +142,7 @@ def _decode_payload(
 
 
 def _serialize(result: Result) -> dict[str, Any]:
-    return {
+    payload = {
         "status": result.status,
         "reject_reason": result.reject_reason,
         "clean_seconds": result.clean_seconds,
@@ -155,6 +158,9 @@ def _serialize(result: Result) -> dict[str, Any]:
         "explanation": result.explanation,
         "disclaimer": result.disclaimer,
     }
+    if result.ai_opinion is not None:
+        payload["aiOpinion"] = result.ai_opinion
+    return payload
 
 
 @app.get("/health")
@@ -201,5 +207,6 @@ def process_thrill(request: ProcessThrillRequest) -> dict[str, Any] | JSONRespon
         baseline,
         config,
         gain=1.0 / device_gain,
+        ai_model=load_model(os.environ["DSFAV_AI_MODEL_PATH"]) if request.ai_enabled and os.getenv("DSFAV_AI_MODEL_PATH") else None,
     )
     return _serialize(result)

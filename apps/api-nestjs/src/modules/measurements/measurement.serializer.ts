@@ -16,6 +16,7 @@ export function serializeMeasurementResult(row: {
   highLowEnergyRatio: number | null;
   baselineDeviationScore: number | null;
   spectrogramJson?: Prisma.JsonValue;
+  aiOpinion?: Prisma.JsonValue | null;
 }, dsp?: DspResult) {
   const rejected = row.status === AlertStatus.REJECTED_QUALITY;
   const labels: Record<AlertStatus, string> = {
@@ -54,6 +55,7 @@ export function serializeMeasurementResult(row: {
       clinical_explanation: dsp?.explanation ?? (row.status ? 'Référence en cours de constitution, aucune alerte.' : 'Analyse non réalisée.'),
       disclaimer: CLINICAL_DISCLAIMER,
     },
+    ...(dsp?.aiOpinion ? { aiOpinion: dsp.aiOpinion } : row.aiOpinion ? { aiOpinion: row.aiOpinion } : {}),
     disclaimer: CLINICAL_DISCLAIMER,
   };
 }

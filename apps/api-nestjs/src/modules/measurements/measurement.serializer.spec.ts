@@ -50,4 +50,15 @@ describe('measurement result contract', () => {
       stft_preview: [[1, 2]],
     });
   });
+
+  it('[UC7] returns optional AI opinion unchanged when present', () => {
+    const aiOpinion = { level: '50', evidence: { features: [{ name: 'rms', value: 0.14 }], baselineValues: [], topContributors: ['rms'] }, modelVersion: 'v1', dataLabel: 'Données synthétiques, non cliniques' };
+    const result = serializeMeasurementResult({
+      id: 'measurement-ai', state: MeasurementState.ANALYSED, status: AlertStatus.NORMAL,
+      rejectReason: RejectReason.NONE, cleanDurationSec: 24, artifactRatioPct: 0,
+      avgPressureKpa: 5, rmsValue: 0.14, peakAmplitude: 0.2, dominantFreqHz: 45,
+      highLowEnergyRatio: 0.4, baselineDeviationScore: 0, aiOpinion,
+    });
+    expect((result as { aiOpinion?: unknown }).aiOpinion).toEqual(aiOpinion);
+  });
 });

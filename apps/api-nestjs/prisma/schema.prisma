@@ -182,6 +182,7 @@ model Measurement {
   dominantFreqHz         Float?
   highLowEnergyRatio     Float?
   baselineDeviationScore Float?
+  aiOpinion              Json?
   rawSignalUri           String?
   spectrogramJson        Json?
   clinicalNotes          ClinicalNote[]
