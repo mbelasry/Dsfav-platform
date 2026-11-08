@@ -37,6 +37,28 @@ describe("Session & Role Routing", () => {
     expect(isRouteAllowedForRole("/capture", "NURSE")).toBe(true);
   });
 
+  it("[AUTHZ-MATRIX] applies the same route policy to every role", () => {
+    const routes: ReadonlyArray<readonly [string, readonly UserRole[]]> = [
+      ["/capture", ["NURSE"]],
+      ["/dashboard", ["NURSE", "NEPHROLOGIST"]],
+      ["/patients", ["NURSE", "NEPHROLOGIST"]],
+      ["/training-bench", ["INTERN"]],
+      ["/devices", ["NURSE", "NEPHROLOGIST", "ADMIN"]],
+      ["/settings/clinical", ["NEPHROLOGIST", "ADMIN"]],
+      ["/admin/audit", ["NEPHROLOGIST", "ADMIN"]],
+      ["/admin/users", ["ADMIN"]],
+      ["/notes", ["NEPHROLOGIST"]],
+      ["/baseline-history", ["NEPHROLOGIST"]],
+      ["/bench-history", ["NEPHROLOGIST", "INTERN"]],
+    ];
+
+    for (const [route, allowedRoles] of routes) {
+      for (const role of ["NURSE", "NEPHROLOGIST", "INTERN", "ADMIN"] as const) {
+        expect(isRouteAllowedForRole(route, role), `${role} -> ${route}`).toBe(allowedRoles.includes(role));
+      }
+    }
+  });
+
   it("returns French role labels correctly", () => {
     expect(getRoleLabel("NURSE")).toBe("Infirmière");
     expect(getRoleLabel("NEPHROLOGIST")).toBe("Néphrologue");

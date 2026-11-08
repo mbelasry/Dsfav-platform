@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { getRoleLabel, type UserRole } from "@/libs/auth/session";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { getRoleLabel, isRouteAllowedForRole, type UserRole } from "@/libs/auth/session";
 
 export interface NavItemConfig {
   href: string;
@@ -22,7 +22,7 @@ const MENU_ITEMS: NavItemConfig[] = [
   {
     href: "/dashboard",
     label: "Tableau de bord",
-    roles: ["NEPHROLOGIST", "NURSE"],
+    roles: ["NURSE", "NEPHROLOGIST"],
     icon: (active) => (
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="7" height="9" rx="2" />
@@ -35,7 +35,7 @@ const MENU_ITEMS: NavItemConfig[] = [
   {
     href: "/capture",
     label: "Acquisition",
-    roles: ["NURSE", "NEPHROLOGIST"],
+    roles: ["NURSE"],
     icon: (active) => (
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
@@ -58,7 +58,7 @@ const MENU_ITEMS: NavItemConfig[] = [
   {
     href: "/training-bench",
     label: "Banc d'essai",
-    roles: ["INTERN", "NEPHROLOGIST", "NURSE", "ADMIN"],
+    roles: ["INTERN"],
     icon: (active) => (
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -71,9 +71,27 @@ const MENU_ITEMS: NavItemConfig[] = [
 
 const AUTRES_ITEMS: NavItemConfig[] = [
   {
+    href: "/notes",
+    label: "Notes et suivis",
+    roles: ["NEPHROLOGIST"],
+    icon: () => <span aria-hidden="true">N</span>,
+  },
+  {
+    href: "/baseline-history",
+    label: "Historique des références",
+    roles: ["NEPHROLOGIST"],
+    icon: () => <span aria-hidden="true">H</span>,
+  },
+  {
+    href: "/bench-history",
+    label: "Historique du banc",
+    roles: ["NEPHROLOGIST", "INTERN"],
+    icon: () => <span aria-hidden="true">H</span>,
+  },
+  {
     href: "/devices",
     label: "Appareils",
-    roles: ["ADMIN", "NEPHROLOGIST"],
+    roles: ["NURSE", "NEPHROLOGIST", "ADMIN"],
     icon: (active) => (
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="5" y="2" width="14" height="20" rx="2" />
@@ -99,18 +117,58 @@ const AUTRES_ITEMS: NavItemConfig[] = [
       </svg>
     ),
   },
+  {
+    href: "/admin/audit",
+    label: "Journal d’audit",
+    roles: ["NEPHROLOGIST", "ADMIN"],
+    icon: () => <span aria-hidden="true">A</span>,
+  },
+  {
+    href: "/admin/users",
+    label: "Utilisateurs",
+    roles: ["ADMIN"],
+    icon: () => <span aria-hidden="true">U</span>,
+  },
 ];
 
 export interface SidebarProps {
   user?: SidebarUser;
 }
 
+function useForbiddenRedirect() {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("popstate", onChange);
+      return () => window.removeEventListener("popstate", onChange);
+    },
+    () => new URLSearchParams(window.location.search).get("forbidden") === "1",
+    () => false,
+  );
+}
+
 export function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
-  const currentRole = user?.role ?? "NEPHROLOGIST";
+  const router = useRouter();
+  const [sessionUser, setSessionUser] = useState<SidebarUser>();
+  const currentRole = user?.role ?? sessionUser?.role;
+  const forbiddenRedirect = useForbiddenRedirect();
+
+  useEffect(() => {
+    void fetch("/api/session").then(async (response) => {
+      if (response.ok) {
+        const data = await response.json();
+        setSessionUser(data.user);
+      }
+    });
+  }, []);
+
+  const logout = async () => {
+    await fetch("/api/session", { method: "DELETE" });
+    router.push("/login");
+  };
 
   const filterItems = (items: NavItemConfig[]) =>
-    items.filter((item) => !item.roles || item.roles.includes(currentRole));
+    items.filter((item) => currentRole !== undefined && isRouteAllowedForRole(item.href, currentRole));
 
   const menu = filterItems(MENU_ITEMS);
   const autres = filterItems(AUTRES_ITEMS);
@@ -121,6 +179,7 @@ export function Sidebar({ user }: SidebarProps) {
       className="w-20 lg:w-[248px] bg-sidebar border-r border-hairline flex flex-col justify-between shrink-0 transition-all p-3 lg:p-4 select-none min-h-screen"
     >
       <div className="space-y-6">
+        {forbiddenRedirect ? <p role="alert" className="text-xs text-critical-text">Accès refusé pour ce profil. Vous êtes redirigé vers votre accueil.</p> : null}
         {/* Logo */}
         <div className="flex items-center gap-3 px-1 py-2">
           <div className="w-9 h-9 rounded-[14px] bg-primary flex items-center justify-center text-white shrink-0 shadow-sm">
@@ -218,23 +277,21 @@ export function Sidebar({ user }: SidebarProps) {
 
       {/* User Card (strictly pseudonymous per AGENTS.md §4) */}
       <div className="border-t border-hairline pt-3 mt-4">
-        <div className="flex items-center justify-center lg:justify-between p-2 rounded-[14px] hover:bg-well transition cursor-pointer">
+        <div className="flex items-center justify-center lg:justify-between p-2 rounded-[14px]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-primary-tint text-primary font-bold text-xs flex items-center justify-center shrink-0">
-              {user?.role === "NURSE" ? "INF" : user?.role === "INTERN" ? "INT" : user?.role === "ADMIN" ? "ADM" : "NEP"}
+              {currentRole === "NURSE" ? "INF" : currentRole === "INTERN" ? "INT" : currentRole === "ADMIN" ? "ADM" : currentRole === "NEPHROLOGIST" ? "NEP" : "…"}
             </div>
             <div className="hidden lg:flex flex-col min-w-0 leading-tight">
               <span className="text-sm font-semibold text-text-primary truncate">
-                {user?.roleLabel ?? (user?.role ? getRoleLabel(user.role) : "Néphrologue")}
+                {user?.roleLabel ?? (user?.role ? getRoleLabel(user.role) : sessionUser?.role ? getRoleLabel(sessionUser.role) : "Chargement du profil")}
               </span>
               <span className="text-xs text-text-secondary truncate">
-                {user?.id ?? "usr-nephro-01"}
+                {user?.id ?? sessionUser?.id ?? ""}
               </span>
             </div>
           </div>
-          <svg className="hidden lg:block w-4 h-4 text-text-muted ml-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          <button type="button" onClick={logout} className="text-xs text-text-secondary underline underline-offset-2">Déconnexion</button>
         </div>
       </div>
     </aside>

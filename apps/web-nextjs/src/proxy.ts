@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
   SESSION_COOKIE_NAME,
-  decodeSessionToken,
   getRoleHome,
   isRouteAllowedForRole,
+  verifySessionToken,
 } from "@/libs/auth/session";
 
 const PROTECTED_PREFIXES = [
@@ -14,12 +14,16 @@ const PROTECTED_PREFIXES = [
   "/training-bench",
   "/devices",
   "/settings",
+  "/notes",
+  "/baseline-history",
+  "/bench-history",
+  "/admin",
 ];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const user = token ? decodeSessionToken(token) : null;
+  const user = token ? verifySessionToken(token) : null;
 
   // Root path routing
   if (pathname === "/") {
@@ -46,12 +50,15 @@ export function proxy(request: NextRequest) {
     if (!user) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("from", pathname);
+      if (token) loginUrl.searchParams.set("expired", "1");
       return NextResponse.redirect(loginUrl);
     }
 
     // Role-based restrictions (e.g. Interns cannot access patient data)
     if (!isRouteAllowedForRole(pathname, user.role)) {
-      return NextResponse.redirect(new URL(getRoleHome(user.role), request.url));
+      const homeUrl = new URL(getRoleHome(user.role), request.url);
+      homeUrl.searchParams.set("forbidden", "1");
+      return NextResponse.redirect(homeUrl);
     }
   }
 

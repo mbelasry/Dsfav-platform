@@ -845,6 +845,10 @@ paths:
           in: query
           schema:
             type: string
+        - name: entityId
+          in: query
+          schema:
+            type: string
         - name: from
           in: query
           schema:
@@ -969,15 +973,25 @@ components:
 
     AuditEventSummary:
       type: object
-      required: [action, entity, at]
+      required: [id, action, entity, entityId, actorRole, at, after]
       properties:
+        id:
+          type: string
         action:
           type: string
         entity:
           type: string
+        entityId:
+          type: [string, "null"]
+        actorRole:
+          $ref: "#/components/schemas/UserRole"
         at:
           type: string
           format: date-time
+        after:
+          type: [object, "null"]
+          additionalProperties: true
+          description: Sanitized event changes. DEVICE_CALIBRATED includes calibrationGain and reason.
 
     AdminUserSummary:
       type: object

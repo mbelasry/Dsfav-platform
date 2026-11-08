@@ -11,6 +11,7 @@ import { DevicesModule } from './modules/devices/devices.module.js';
 import { MeasurementsModule } from './modules/measurements/measurements.module.js';
 import { PatientsModule } from './modules/patients/patients.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { RealtimeModule } from './realtime/realtime.module.js';
     DevicesModule,
     BenchModule,
     RealtimeModule,
+    UsersModule,
   ],
   controllers: [HealthController],
   providers: [RolesGuard],

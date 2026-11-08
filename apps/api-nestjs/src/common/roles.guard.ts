@@ -2,6 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@
 import { Reflector } from '@nestjs/core';
 import { UserRole } from '@prisma/client';
 import { ROLES_KEY } from './roles.decorator.js';
+import { isRoleAllowedForApiPath, type AuthorizationRole } from './authorization.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -28,7 +29,9 @@ export class RolesGuard implements CanActivate {
       });
     }
 
-    const hasRole = requiredRoles.includes(user.role as UserRole);
+    const role = user.role as UserRole;
+    const routePolicy = isRoleAllowedForApiPath(request.path ?? request.route?.path ?? '', role as AuthorizationRole, request.method);
+    const hasRole = requiredRoles.includes(role) && routePolicy !== false;
     if (!hasRole) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',

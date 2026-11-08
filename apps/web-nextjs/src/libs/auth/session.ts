@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { isRoleAllowedForRoute } from "../../../../api-nestjs/src/common/authorization";
 
 export type UserRole = "NURSE" | "NEPHROLOGIST" | "INTERN" | "ADMIN";
 
@@ -42,15 +43,8 @@ export function getRoleLabel(role: UserRole): string {
 }
 
 export function isRouteAllowedForRole(pathname: string, role: UserRole): boolean {
-  if (role === "INTERN") {
-    // Interne only allowed on training bench (phantom), never patient data
-    return (
-      pathname === "/training-bench" ||
-      pathname.startsWith("/training-bench/") ||
-      pathname === "/login"
-    );
-  }
-  return true;
+  if (pathname === "/login") return true;
+  return isRoleAllowedForRoute(pathname, role);
 }
 
 /**
