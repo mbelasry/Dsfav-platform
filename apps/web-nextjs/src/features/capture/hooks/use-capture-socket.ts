@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { operations } from "@dsfav/shared-types";
 import {
   type ClinicalPressureThresholds,
@@ -8,6 +8,12 @@ import {
 } from "@/components/ui/pressure-gauge";
 import { clientEnv } from "@/libs/env/client";
 import { fetchJson } from "@/libs/http/fetcher";
+import {
+  clearCaptureSession,
+  readCaptureSession,
+  saveCaptureSession,
+  subscribeCaptureSession,
+} from "../lib/session-resume";
 import type {
   CaptureFrame,
   CaptureResult,
@@ -23,6 +29,9 @@ type CreateMeasurementResponse =
   operations["createMeasurement"]["responses"][201]["content"]["application/json"];
 
 export const CAPTURE_START_ERROR = "Impossible de démarrer la mesure. Réessayez.";
+export const CAPTURE_SESSION_EXPIRED_ERROR = "Session expirée. Reconnectez-vous, puis revenez à la capture pour reprendre la séance enregistrée.";
+
+const noCaptureSession = () => null;
 
 export interface UseCaptureSocketOptions {
   url?: string;
@@ -71,6 +80,7 @@ export interface UseCaptureSocketReturn {
   attemptsCount: number;
   result: CaptureResult | null;
   startError: string | null;
+  resumeMeasurementId: string | null;
   isFrozen: boolean;
   setIsFrozen: (frozen: boolean | ((prev: boolean) => boolean)) => void;
   startCapture: () => void;
@@ -79,8 +89,6 @@ export interface UseCaptureSocketReturn {
   resetCapture: () => void;
   setSimulatedPressure: (kpa: number) => void;
   isOnline: boolean;
-  offlineQueueCount: number;
-  retrySync: () => void;
 }
 
 export function useCaptureSocket({
@@ -93,6 +101,7 @@ export function useCaptureSocket({
   useFixture = false,
   pressureThresholds,
 }: UseCaptureSocketOptions = {}): UseCaptureSocketReturn {
+  const savedSession = useSyncExternalStore(subscribeCaptureSession, readCaptureSession, noCaptureSession);
   const [status, setStatus] = useState<CaptureStreamStatus>("idle");
   const [pressureKpa, setPressureKpa] = useState<number>(initialPressure);
   const [stablePressureSec, setStablePressureSec] = useState<number>(0);
@@ -104,10 +113,28 @@ export function useCaptureSocket({
   const [createdMeasurementId, setCreatedMeasurementId] = useState<string | null>(null);
   const [isFrozen, setIsFrozen] = useState<boolean>(false);
   const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [offlineQueueCount, setOfflineQueueCount] = useState<number>(0);
-  const activeMeasurementId = measurementId ?? createdMeasurementId ?? null;
-  const activeMeasurementIdRef = useRef<string | null>(activeMeasurementId);
+  const activeMeasurementId = measurementId ?? createdMeasurementId ?? savedSession?.measurementId ?? null;
+  const resumeMeasurementId = savedSession?.measurementId ?? null;
+  const displayStatus = savedSession && status === "idle" && startError !== CAPTURE_SESSION_EXPIRED_ERROR
+    ? savedSession.lastState === "analyzing" ? "analyzing" : "capturing"
+    : status;
+  const activeMeasurementIdRef = useRef<string | null>(measurementId ?? createdMeasurementId ?? null);
   const pendingStartIdRef = useRef<string | null>(null);
+  const authExpiredRef = useRef(false);
+
+  useEffect(() => {
+    if (!savedSession || savedSession.measurementId === activeMeasurementIdRef.current) return;
+    const saved = savedSession;
+    authExpiredRef.current = false;
+    activeMeasurementIdRef.current = saved.measurementId;
+    if (saved.lastState === "capturing") pendingStartIdRef.current = saved.measurementId;
+    void fetchJson<unknown>(`${apiUrl.replace(/\/+$/, "")}/measurements/${encodeURIComponent(saved.measurementId)}`)
+      .catch((error: unknown) => {
+        if (typeof error === "object" && error !== null && "status" in error && error.status === 401) {
+          setStartError(CAPTURE_SESSION_EXPIRED_ERROR);
+        }
+      });
+  }, [apiUrl, savedSession]);
 
   const targetDurationSec = 25.0;
   const minKpa = pressureThresholds?.pressureMinKpa ?? CANONICAL_PRESSURE_THRESHOLDS.pressureMinKpa;
@@ -279,7 +306,7 @@ export function useCaptureSocket({
 
   // Playback timer for capture
   useEffect(() => {
-    if (status !== "capturing" || isFrozen) {
+    if (displayStatus !== "capturing" || isFrozen) {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -332,7 +359,7 @@ export function useCaptureSocket({
     timerRef.current = timerId;
 
     return () => clearInterval(timerId);
-  }, [finishCapture, isFrozen, sendSocketMessage, status, targetDurationSec, useFixture]);
+  }, [displayStatus, finishCapture, isFrozen, sendSocketMessage, targetDurationSec, useFixture]);
 
   const socketUrl = activeMeasurementId
     ? `${url.replace(/\/+$/, "")}/${activeMeasurementId}`
@@ -377,6 +404,12 @@ export function useCaptureSocket({
             if (data.type === "RESULT" && data.result) {
               setResult(data.result);
               setStatus("completed");
+              clearCaptureSession();
+            }
+            if (data.type === "error" && data.code === "UNAUTHORIZED") {
+              authExpiredRef.current = true;
+              setStartError(CAPTURE_SESSION_EXPIRED_ERROR);
+              setStatus("idle");
             }
           } catch {
             // Ignore parse errors
@@ -385,6 +418,7 @@ export function useCaptureSocket({
 
         ws.onclose = () => {
           setIsOnline(false);
+          if (authExpiredRef.current) return;
           reconnectTimeout = setTimeout(() => {
             delay = Math.min(delay * 1.5, 10000);
             connect();
@@ -428,6 +462,15 @@ export function useCaptureSocket({
       setStatus("capturing");
 
       if (!id) return;
+      if (deviceId) {
+        saveCaptureSession({
+          measurementId: id,
+          idPseudo,
+          deviceId,
+          startedAt: new Date().toISOString(),
+          lastState: "capturing",
+        });
+      }
       const socket = socketRef.current;
       if (socket && socket.readyState === 1) {
         try {
@@ -471,6 +514,15 @@ export function useCaptureSocket({
         if (!created?.measurementId) throw new Error("measurementId missing");
         activeMeasurementIdRef.current = created.measurementId;
         setCreatedMeasurementId(created.measurementId);
+        if (deviceId) {
+          saveCaptureSession({
+            measurementId: created.measurementId,
+            idPseudo,
+            deviceId,
+            startedAt: new Date().toISOString(),
+            lastState: "capturing",
+          });
+        }
         beginCapture(created.measurementId);
       } catch {
         pendingStartIdRef.current = null;
@@ -485,21 +537,21 @@ export function useCaptureSocket({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    if (status === "capturing") {
+    if (displayStatus === "capturing") {
       sendSocketMessage({
         type: "captureDone",
         measurementId: activeMeasurementIdRef.current ?? undefined,
       });
     }
     setStatus("idle");
-  }, [sendSocketMessage, status]);
+  }, [displayStatus, sendSocketMessage]);
 
   const retryCapture = useCallback(() => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    if (status === "capturing") {
+    if (displayStatus === "capturing") {
       sendSocketMessage({
         type: "captureDone",
         measurementId: activeMeasurementIdRef.current ?? undefined,
@@ -514,20 +566,21 @@ export function useCaptureSocket({
     fixtureIdxRef.current = 0;
     setResult(null);
     setStatus("idle");
-  }, [sendSocketMessage, status]);
+  }, [displayStatus, sendSocketMessage]);
 
   const resetCapture = useCallback(() => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    if (status === "capturing") {
+    if (displayStatus === "capturing") {
       sendSocketMessage({
         type: "captureDone",
         measurementId: activeMeasurementIdRef.current ?? undefined,
       });
     }
     pendingStartIdRef.current = null;
+    clearCaptureSession();
     setStartError(null);
     setCreatedMeasurementId(null);
     activeMeasurementIdRef.current = measurementId ?? null;
@@ -537,22 +590,14 @@ export function useCaptureSocket({
     setElapsedSec(0);
     setFrames([]);
     setResult(null);
-  }, [measurementId, sendSocketMessage, status]);
+  }, [displayStatus, measurementId, sendSocketMessage]);
 
   const setSimulatedPressure = useCallback((kpa: number) => {
     setPressureKpa(kpa);
   }, []);
 
-  const retrySync = useCallback(() => {
-    setStatus("analyzing");
-    setTimeout(() => {
-      setOfflineQueueCount(0);
-      setStatus("completed");
-    }, 1000);
-  }, []);
-
   return {
-    status,
+    status: displayStatus,
     pressureKpa,
     stablePressureSec,
     isPressureStable,
@@ -564,6 +609,7 @@ export function useCaptureSocket({
     attemptsCount,
     result,
     startError,
+    resumeMeasurementId,
     isFrozen,
     setIsFrozen,
     startCapture,
@@ -572,7 +618,5 @@ export function useCaptureSocket({
     resetCapture,
     setSimulatedPressure,
     isOnline,
-    offlineQueueCount,
-    retrySync,
   };
 }

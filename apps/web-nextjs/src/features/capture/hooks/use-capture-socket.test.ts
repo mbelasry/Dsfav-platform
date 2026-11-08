@@ -1,7 +1,8 @@
 import { renderHook, act, cleanup } from "@testing-library/react";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { useCaptureSocket } from "./use-capture-socket";
+import { CAPTURE_SESSION_EXPIRED_ERROR, useCaptureSocket } from "./use-capture-socket";
 import type { CaptureResult } from "../model/types";
+import { readCaptureSession, saveCaptureSession } from "../lib/session-resume";
 
 class FakeWebSocket {
   static instances: FakeWebSocket[] = [];
@@ -70,6 +71,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -350,6 +352,67 @@ describe("useCaptureSocket rework 1 (demo mode, config thresholds, API-only resu
 });
 
 describe("useCaptureSocket rework 3 (measurement creation, live data honesty)", () => {
+  it("[NO-LOSS] resumes the stored measurementId after reload without creating another measurement", async () => {
+    saveCaptureSession({
+      measurementId: "mes-resume-01",
+      idPseudo: "PT-CAS-8841",
+      deviceId: DEVICE_ID,
+      startedAt: "2026-11-08T12:00:00.000Z",
+      lastState: "capturing",
+    });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: "mes-resume-01", state: "CAPTURING" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useCaptureSocket({
+      initialPressure: 4.8,
+      idPseudo: "PT-CAS-8841",
+      deviceId: DEVICE_ID,
+      apiUrl: "http://localhost:3101",
+    }));
+    await flushAsyncWork();
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3101/measurements/mes-resume-01", expect.objectContaining({ headers: expect.objectContaining({ Accept: "application/json" }) }));
+    expect(result.current.status).toBe("capturing");
+    expect(FakeWebSocket.instances.at(-1)?.url).toBe("ws://localhost:3001/ws/capture/mes-resume-01");
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/measurements"))).toHaveLength(0);
+  });
+
+  it("[NO-LOSS] keeps the measurementId and asks for re-login when resume lookup returns 401", async () => {
+    saveCaptureSession({
+      measurementId: "mes-expired-01",
+      idPseudo: "PT-CAS-8841",
+      deviceId: DEVICE_ID,
+      startedAt: "2026-11-08T12:00:00.000Z",
+      lastState: "capturing",
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({}, 401)));
+    const { result } = renderHook(() => useCaptureSocket({ apiUrl: "http://localhost:3101" }));
+    await flushAsyncWork();
+
+    expect(result.current.startError).toBe(CAPTURE_SESSION_EXPIRED_ERROR);
+    expect(readCaptureSession()?.measurementId).toBe("mes-expired-01");
+    expect(result.current.resumeMeasurementId).toBe("mes-expired-01");
+  });
+
+  it("[NO-LOSS] keeps the measurement when the capture socket reports an expired session", async () => {
+    saveCaptureSession({
+      measurementId: "mes-socket-expired",
+      idPseudo: "PT-CAS-8841",
+      deviceId: DEVICE_ID,
+      startedAt: "2026-11-08T12:00:00.000Z",
+      lastState: "capturing",
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ measurementId: "mes-socket-expired" })));
+    const { result } = renderHook(() => useCaptureSocket({ apiUrl: "http://localhost:3101" }));
+    await flushAsyncWork();
+    const ws = openLastSocket();
+
+    act(() => ws.onmessage?.({ data: JSON.stringify({ type: "error", code: "UNAUTHORIZED" }) }));
+
+    expect(result.current.startError).toBe(CAPTURE_SESSION_EXPIRED_ERROR);
+    expect(readCaptureSession()?.measurementId).toBe("mes-socket-expired");
+  });
+
   it("[UC1] live start creates the measurement through POST /measurements before captureStart", async () => {
     const fetchMock = vi
       .fn()
@@ -383,6 +446,7 @@ describe("useCaptureSocket rework 3 (measurement creation, live data honesty)", 
     });
     expect(result.current.status).toBe("capturing");
     expect(result.current.startError).toBeNull();
+    expect(readCaptureSession()?.measurementId).toBe("mes-7777");
 
     const ws = openLastSocket();
     expect(ws.url).toBe("ws://localhost:3001/ws/capture/mes-7777");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import {
   PressureGauge,
@@ -15,7 +16,7 @@ import { LiveSignal } from "./live-signal";
 import { QualityCard } from "./quality-card";
 import { ResultCard } from "./result-card";
 import { UnknownPatientModal } from "./unknown-patient-modal";
-import { useCaptureSocket } from "../hooks/use-capture-socket";
+import { CAPTURE_SESSION_EXPIRED_ERROR, useCaptureSocket } from "../hooks/use-capture-socket";
 import type { DeviceInfo, PatientSummary } from "../model/types";
 import { DEMO_DEVICE, DEMO_INITIAL_PRESSURE_KPA, DEMO_PATIENTS } from "../data/demo-capture";
 
@@ -65,6 +66,7 @@ export function CaptureClient({
     attemptsCount,
     result,
     startError,
+    resumeMeasurementId,
     isFrozen,
     setIsFrozen,
     startCapture,
@@ -72,8 +74,6 @@ export function CaptureClient({
     retryCapture,
     resetCapture,
     setSimulatedPressure,
-    offlineQueueCount,
-    retrySync,
   } = useCaptureSocket({
     initialPressure: isDemoMode ? DEMO_INITIAL_PRESSURE_KPA : initialPressure,
     idPseudo: patient?.idPseudo ?? "",
@@ -129,7 +129,7 @@ export function CaptureClient({
     }
   }
 
-  const showResultCard = status === "completed" || status === "rejected" || status === "analyzing" || status === "offline_queued";
+  const showResultCard = status === "completed" || status === "rejected" || status === "analyzing";
 
   return (
     <div className="space-y-6">
@@ -274,6 +274,11 @@ export function CaptureClient({
           className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-critical-text/20 bg-critical-tint px-5 py-4"
         >
           <p className="text-sm font-medium text-critical-text">{startError}</p>
+          {startError === CAPTURE_SESSION_EXPIRED_ERROR ? (
+            <Link href="/login" className="text-sm font-semibold text-critical-text underline underline-offset-2">
+              Se reconnecter
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={startCapture}
@@ -284,16 +289,19 @@ export function CaptureClient({
         </div>
       ) : null}
 
+      {resumeMeasurementId ? (
+        <p role="status" data-testid="capture-measurement-id" className="text-xs text-text-secondary">
+          Séance reprise : <span className="font-mono">{resumeMeasurementId}</span>
+        </p>
+      ) : null}
+
       {/* ROW 2: Live Stream OR Result Card */}
       {showResultCard ? (
         <ResultCard
           result={result}
           isAnalyzing={status === "analyzing"}
-          isOfflineQueued={status === "offline_queued"}
-          offlineQueueCount={offlineQueueCount}
           onNextPatient={handleNextPatient}
           onRetry={retryCapture}
-          onRetrySync={retrySync}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
