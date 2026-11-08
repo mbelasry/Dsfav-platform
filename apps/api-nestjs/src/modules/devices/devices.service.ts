@@ -1,5 +1,5 @@
 import { BadRequestException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { MeasurementSource, Prisma, RejectReason } from '@prisma/client';
+import { MeasurementSource, Prisma, RejectReason, SyncState } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ConfigService } from '../config/config.service.js';
@@ -16,9 +16,16 @@ interface UserContext { sub: string; role: string }
 
 export interface SyncItemResult {
   idempotencyKey: string;
-  state: 'SYNCED' | 'FAILED';
+  state: 'SYNCED' | 'FAILED' | 'SYNCING';
   error: string | null;
   measurement?:ReturnType<typeof serializeMeasurementResult>;
+}
+
+interface DeviceSummaryInput {
+  id: string;
+  syncQueueItems: { id: string }[];
+  measurements: { patientId: string | null }[];
+  [key: string]: unknown;
 }
 
 function errorCode(error: unknown): string {
@@ -42,8 +49,15 @@ export class DevicesService {
     private readonly measurements: MeasurementsService,
   ) {}
 
-  list() {
-    return this.prisma.device.findMany({ orderBy: { serialNumber: 'asc' } });
+  async list() {
+    const devices = await this.prisma.device.findMany({
+      orderBy: { serialNumber: 'asc' },
+      include: {
+        syncQueueItems: { where: { state: SyncState.FAILED }, select: { id: true } },
+        measurements: { select: { patientId: true } },
+      },
+    });
+    return this.toSummaries(devices as unknown as DeviceSummaryInput[]);
   }
 
   async get(id: string) {
@@ -62,7 +76,32 @@ export class DevicesService {
       entity: 'Device',
       entityId: device.id,
     });
-    return device;
+    const summary = (await this.list()).find((item) => item.id === device.id);
+    if (!summary) throw new NotFoundException({ code: 'DEVICE_UNKNOWN', message_fr: 'Appareil inconnu', retryable: false });
+    return summary;
+  }
+
+  private toSummaries(devices: DeviceSummaryInput[]) {
+    const devicesByPatient = new Map<string, Set<string>>();
+    for (const device of devices) {
+      for (const measurement of device.measurements) {
+        if (!measurement.patientId) continue;
+        const deviceIds = devicesByPatient.get(measurement.patientId) ?? new Set<string>();
+        deviceIds.add(device.id);
+        devicesByPatient.set(measurement.patientId, deviceIds);
+      }
+    }
+
+    return devices.map((device) => {
+      const { syncQueueItems, measurements, ...summary } = device;
+      const patients = new Set(measurements.flatMap(({ patientId }) => patientId ? [patientId] : []));
+      const crossDevicePatients = [...patients].filter((patientId) => (devicesByPatient.get(patientId)?.size ?? 0) > 1).length;
+      return {
+        ...summary,
+        failedCount: syncQueueItems.length,
+        continuity: { uniquePatients: patients.size, crossDevicePatients },
+      };
+    });
   }
 
   async calibrate(id: string, dto: DeviceCalibrationDto, user: UserContext) {
@@ -98,7 +137,8 @@ export class DevicesService {
       before: { calibrationGain: device.calibrationGain },
       after: { calibrationGain: dto.calibrationGain, reason: dto.reason, configVersion: activeConfig.id },
     });
-    return updated;
+    const summary = (await this.list()).find((item) => item.id === updated.id);
+    return summary ?? updated;
   }
 
   async sync(dto: DeviceSyncDto, user: UserContext) {
@@ -118,8 +158,35 @@ export class DevicesService {
     const results: SyncItemResult[] = [];
 
     for (const item of dto.items) {
+      let queueId: string | undefined;
       try {
+        if (device) {
+          const queueItem = await this.prisma.syncQueueItem.upsert({
+            where: { idempotencyKey: item.idempotencyKey },
+            create: {
+              deviceId: device.id,
+              idempotencyKey: item.idempotencyKey,
+              state: SyncState.SYNCING,
+              attempts: 1,
+              payload: item as unknown as Prisma.InputJsonValue,
+            },
+            update: {
+              state: SyncState.SYNCING,
+              attempts: { increment: 1 },
+              payload: item as unknown as Prisma.InputJsonValue,
+              lastError: null,
+            },
+            select: { id: true },
+          });
+          queueId = queueItem.id;
+        }
         const result = await this.syncOne(item, device, user);
+        if (queueId) {
+          await this.prisma.syncQueueItem.update({
+            where: { id: queueId },
+            data: { state: result.state, lastError: result.error },
+          });
+        }
         results.push(result);
         if (result.state === 'SYNCED') syncedCount += 1;
         else failedCount += 1;
@@ -129,6 +196,12 @@ export class DevicesService {
           state: 'FAILED',
           error: errorCode(error),
         };
+        if (queueId) {
+          await this.prisma.syncQueueItem.update({
+            where: { id: queueId },
+            data: { state: SyncState.FAILED, lastError: result.error },
+          });
+        }
         results.push(result);
         failedCount += 1;
       }
@@ -140,6 +213,7 @@ export class DevicesService {
           where: { id: device.id },
           data: {
             lastSeenAt: now,
+            lastSyncAt: now,
             ...(dto.batteryPct === undefined ? {} : { lastBatteryPct: dto.batteryPct }),
           },
         });
@@ -149,6 +223,41 @@ export class DevicesService {
     }
 
     return { syncedCount, failedCount, results };
+  }
+
+  async retry(id: string, user: UserContext): Promise<SyncItemResult> {
+    const queueItem = await this.prisma.syncQueueItem.findUnique({ where: { id } });
+    if (!queueItem) {
+      throw new NotFoundException({ code: 'SYNC_ITEM_UNKNOWN', message_fr: 'Élément de synchronisation introuvable', retryable: false });
+    }
+    if (queueItem.state !== SyncState.FAILED) {
+      return { idempotencyKey: queueItem.idempotencyKey, state: queueItem.state as SyncItemResult['state'], error: queueItem.lastError };
+    }
+
+    const claimed = await this.prisma.syncQueueItem.updateMany({
+      where: { id, state: SyncState.FAILED },
+      data: { state: SyncState.SYNCING, attempts: { increment: 1 } },
+    });
+    if (claimed.count === 0) {
+      const current = await this.prisma.syncQueueItem.findUnique({ where: { id } });
+      if (!current) throw new NotFoundException({ code: 'SYNC_ITEM_UNKNOWN', message_fr: 'Élément de synchronisation introuvable', retryable: false });
+      return { idempotencyKey: current.idempotencyKey, state: current.state as SyncItemResult['state'], error: current.lastError };
+    }
+
+    const item = queueItem.payload as unknown as DeviceSyncItemDto;
+    const device = await this.prisma.device.findUnique({ where: { id: queueItem.deviceId } });
+    const result = await this.syncOne(item, device, user);
+    await this.prisma.syncQueueItem.update({
+      where: { id },
+      data: { state: result.state, lastError: result.error },
+    });
+    if (device) {
+      await this.prisma.device.update({
+        where: { id: device.id },
+        data: { lastSeenAt: new Date(), lastSyncAt: new Date() },
+      });
+    }
+    return result;
   }
 
   private async syncOne(item: DeviceSyncItemDto, device: { id: string; calibrationGain: number } | null, user: UserContext): Promise<SyncItemResult> {

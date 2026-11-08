@@ -197,6 +197,34 @@ export class PatientsService {
     return note;
   }
 
+  async getNotes(idPseudo: string) {
+    const patient = await this.findByIdPseudo(idPseudo);
+    return this.prisma.clinicalNote.findMany({
+      where: { patientId: patient.id },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getFollowUps(idPseudo: string) {
+    const patient = await this.findByIdPseudo(idPseudo);
+    const rows = await this.prisma.followUpIntent.findMany({
+      where: { patientId: patient.id },
+      orderBy: { createdAt: 'desc' },
+      select: { measurementId: true, reason: true, createdAt: true },
+    });
+    return rows.map((row) => ({ idPseudo: patient.idPseudo, ...row }));
+  }
+
+  async getBaselineVersions(idPseudo: string) {
+    const patient = await this.findByIdPseudo(idPseudo);
+    const rows = await this.prisma.baselineVersion.findMany({
+      where: { patientId: patient.id },
+      orderBy: { lockedAt: 'desc' },
+      select: { lockedAt: true, archivedAt: true, reason: true, active: true },
+    });
+    return rows.map((row) => ({ idPseudo: patient.idPseudo, ...row }));
+  }
+
   async recordFollowUpIntent(idPseudo: string, dto: CreateFollowUpIntentDto, userId: string) {
     const patient = await this.findByIdPseudo(idPseudo);
 

@@ -34,12 +34,9 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 - **T-s16** (review review-T-s16-mw6vlfwf): dsfav-tdd calls for a tagged UC test for behavior changes. This task only renames the Next.js route guard, keeps its rules unchanged, and explicitly excludes tests, so no test was added.
 
 - **T-s09** (review review-T-s09-mw6w3uz5): `quality-card.tsx` uses a hard-coded 12 s minimum, `capture-client.tsx` creates an unknown patient locally without an API call, and `use-capture-socket.ts` simulates sync retry in memory. These are outside the final rework’s blocking items.
-- [contract] DeviceSummary has no sync-failure or patient-continuity fields; extend openapi.yaml (T-s11 / M6) so the devices screen can show failed syncs and continuity (review of T-s13)
-- [contract] no GET for patient notes: openapi.yaml only has POST /patients/{idPseudo}/notes, so the detail page shows only notes saved in the current session; add a notes list to the history/detail response (T-s07/M3, review of T-s10)
 
 - **T-s10** (review review-T-s10-mw6wdx1v): [Certain] `apps/web-nextjs/src/features/patients/data/patients-api.ts:43` calls `GET /patients/{idPseudo}/notes`, absent from the frozen contract; remove the read or add it through a contract task. | [Certain] `apps/web-nextjs/src/features/patients/model/types.ts:33` and `adapters.ts:19` accept/map raw database rows despite the orchestrator’s rework decision to keep the adapter on the frozen contract shape; remove the raw-row fallback and leave backend alignment to T-s07. | [Certain] `apps/web-nextjs/src/features/queue/ui/dashboard-view.test.tsx:8` duplicates the disclaimer text in a fixture; import the shared disclaimer constant as required.
 - [web] dashboard/patients: Next.js warning 'uncached data during prerendering' (wrap data reads in Suspense or await connection())
-- [contract] no retry route for failed syncs (POST /sync-queue/{id}/retry is in the canonical spec section 7 but not in openapi.yaml); the devices screen shows Réessayer disabled until it exists (T-s13)
 
 - **T-s13** (review review-T-s13-mw6wt2vl): [Certain] `devices/page.tsx:37` leaves sync failures and patient continuity unavailable because the frozen contract has no source for either; the orchestrator explicitly moved this item to backlog. | [Certain] The builder’s full web test run reported two failures in the untouched bench test file, a cross-lane break outside T-s13’s changed files.
 

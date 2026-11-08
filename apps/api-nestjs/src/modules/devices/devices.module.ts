@@ -6,10 +6,11 @@ import { ConfigModule } from '../config/config.module.js';
 import { MeasurementsModule } from '../measurements/measurements.module.js';
 import { DevicesController } from './devices.controller.js';
 import { DevicesService } from './devices.service.js';
+import { SyncQueueController } from './sync-queue.controller.js';
 
 @Module({
   imports: [AuthModule, AuditModule, ConfigModule, MeasurementsModule],
-  controllers: [DevicesController],
+  controllers: [DevicesController, SyncQueueController],
   providers: [DevicesService, RolesGuard],
   exports: [DevicesService],
 })

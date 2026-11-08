@@ -81,6 +81,24 @@ export class PatientsController {
     return this.patientsService.addNote(idPseudo, dto, req.user.sub);
   }
 
+  @Get(':idPseudo/notes')
+  @Roles(UserRole.NEPHROLOGIST)
+  async getNotes(@Param('idPseudo') idPseudo: string) {
+    return this.patientsService.getNotes(idPseudo);
+  }
+
+  @Get(':idPseudo/follow-ups')
+  @Roles(UserRole.NEPHROLOGIST)
+  async getFollowUps(@Param('idPseudo') idPseudo: string) {
+    return this.patientsService.getFollowUps(idPseudo);
+  }
+
+  @Get(':idPseudo/baseline-versions')
+  @Roles(UserRole.NEPHROLOGIST)
+  async getBaselineVersions(@Param('idPseudo') idPseudo: string) {
+    return this.patientsService.getBaselineVersions(idPseudo);
+  }
+
   @Post(':idPseudo/follow-up-intents')
   @Roles(UserRole.NEPHROLOGIST)
   @HttpCode(HttpStatus.CREATED)

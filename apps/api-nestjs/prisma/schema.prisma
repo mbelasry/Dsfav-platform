@@ -75,6 +75,7 @@ model User {
   id                     String            @id @default(uuid())
   email                  String            @unique
   passwordHash           String
+  isActive               Boolean           @default(true)
   role                   UserRole          @default(NURSE)
   measurements           Measurement[]
   benchSessions          BenchSession[]
@@ -112,6 +113,7 @@ model Device {
   calibrationGain      Float           @default(1.0)
   lastBatteryPct       Int             @default(100)
   lastSeenAt           DateTime        @default(now())
+  lastSyncAt           DateTime?
   measurements         Measurement[]
   syncQueueItems       SyncQueueItem[]
   createdAt            DateTime        @default(now())

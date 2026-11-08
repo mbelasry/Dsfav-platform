@@ -341,6 +341,30 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   /patients/{idPseudo}/notes:
+    get:
+      summary: List clinical notes for a patient (NEPHROLOGIST only)
+      operationId: getPatientNotes
+      parameters:
+        - name: idPseudo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Clinical notes, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClinicalNote"
+        "403":
+          description: Forbidden (requires NEPHROLOGIST role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
     post:
       summary: Add an append-only clinical note for a patient (NEPHROLOGIST only)
       operationId: addPatientNote
@@ -379,6 +403,30 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   /patients/{idPseudo}/follow-up-intents:
+    get:
+      summary: List follow-up intents for a patient (NEPHROLOGIST only)
+      operationId: getPatientFollowUps
+      parameters:
+        - name: idPseudo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Follow-up intents, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUpSummary"
+        "403":
+          description: Forbidden (requires NEPHROLOGIST role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
     post:
       summary: Record intent to refer for echo-Doppler (NEPHROLOGIST only)
       operationId: recordFollowUpIntent
@@ -456,6 +504,32 @@ paths:
                   rebaselinedAt:
                     type: string
                     format: date-time
+        "403":
+          description: Forbidden (requires NEPHROLOGIST role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /patients/{idPseudo}/baseline-versions:
+    get:
+      summary: List a patient's baseline versions and archive reasons (NEPHROLOGIST only)
+      operationId: getPatientBaselineVersions
+      parameters:
+        - name: idPseudo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Baseline versions, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BaselineVersionSummary"
         "403":
           description: Forbidden (requires NEPHROLOGIST role)
           content:
@@ -569,6 +643,37 @@ paths:
                 $ref: "#/components/schemas/DeviceSyncResponse"
         "400":
           description: Malformed sync batch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /sync-queue/{id}/retry:
+    post:
+      summary: Retry a failed offline sync item (NURSE only)
+      operationId: retryFailedSyncItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Retried sync item, idempotent by its idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceSyncItemResult"
+        "403":
+          description: Forbidden (requires NURSE role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Sync item not found
           content:
             application/json:
               schema:
@@ -727,6 +832,65 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /audit:
+    get:
+      summary: List audit events (NEPHROLOGIST and ADMIN only)
+      operationId: getAuditEvents
+      parameters:
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: entity
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Filtered audit events, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEventSummary"
+        "403":
+          description: Forbidden (requires NEPHROLOGIST or ADMIN role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /users:
+    get:
+      summary: List user roles and account status (ADMIN only)
+      operationId: getUsers
+      responses:
+        "200":
+          description: User role and status only; identifiers and contact data are omitted
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUserSummary"
+        "403":
+          description: Forbidden (requires ADMIN role)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 # =============================================================================
 # Components & Schemas
 # =============================================================================
@@ -802,6 +966,28 @@ components:
         - IN_REVIEW
         - ACTIVE
         - ARCHIVED
+
+    AuditEventSummary:
+      type: object
+      required: [action, entity, at]
+      properties:
+        action:
+          type: string
+        entity:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    AdminUserSummary:
+      type: object
+      required: [role, status]
+      properties:
+        role:
+          $ref: "#/components/schemas/UserRole"
+        status:
+          type: string
+          enum: [ACTIVE, DISABLED]
 
     # -------------------------------------------------------------------------
     # Generic Error
@@ -1218,6 +1404,38 @@ components:
           type: string
           format: date-time
 
+    FollowUpSummary:
+      type: object
+      required: [idPseudo, measurementId, createdAt]
+      properties:
+        idPseudo:
+          type: string
+        measurementId:
+          type: string
+          format: uuid
+        reason:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    BaselineVersionSummary:
+      type: object
+      required: [idPseudo, lockedAt, active]
+      properties:
+        idPseudo:
+          type: string
+        lockedAt:
+          type: string
+          format: date-time
+        archivedAt:
+          type: [string, "null"]
+          format: date-time
+        reason:
+          type: [string, "null"]
+        active:
+          type: boolean
+
     # -------------------------------------------------------------------------
     # Device Fleet & Sync DTOs
     # -------------------------------------------------------------------------
@@ -1230,6 +1448,9 @@ components:
         - calibrationGain
         - lastBatteryPct
         - lastSeenAt
+        - lastSyncAt
+        - failedCount
+        - continuity
       properties:
         id:
           type: string
@@ -1249,6 +1470,24 @@ components:
         lastSeenAt:
           type: string
           format: date-time
+        lastSyncAt:
+          type: [string, "null"]
+          format: date-time
+        failedCount:
+          type: integer
+          minimum: 0
+        continuity:
+          type: object
+          required: [uniquePatients, crossDevicePatients]
+          properties:
+            uniquePatients:
+              type: integer
+              minimum: 0
+              description: Number of distinct pseudonymous patients measured with this device.
+            crossDevicePatients:
+              type: integer
+              minimum: 0
+              description: Number of those patients measured with more than one device.
 
     DeviceSyncRequest:
       type: object
@@ -1302,17 +1541,20 @@ components:
         results:
           type: array
           items:
-            type: object
-            required:
-              - idempotencyKey
-              - state
-            properties:
-              idempotencyKey:
-                type: string
-              state:
-                $ref: "#/components/schemas/SyncState"
-              error:
-                type: [string, "null"]
+            $ref: "#/components/schemas/DeviceSyncItemResult"
+
+    DeviceSyncItemResult:
+      type: object
+      required: [idempotencyKey, state, error]
+      properties:
+        idempotencyKey:
+          type: string
+        state:
+          $ref: "#/components/schemas/SyncState"
+        error:
+          type: [string, "null"]
+        measurement:
+          $ref: "#/components/schemas/MeasurementResultDto"
 
     # -------------------------------------------------------------------------
     # Training Bench DTOs
