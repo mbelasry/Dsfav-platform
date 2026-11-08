@@ -1,12 +1,12 @@
 # Section Index · DSFAV 30-day plan (W1 to W4)
 
-Total sections: 12 · Total tasks: 29 · Parallel batches: 4 weekly milestones
+Total sections: 14 · Total tasks: 41 · Parallel batches: 4 weekly milestones (sections 13 and 14 added on request)
 
 ## Weekly milestones
-- Week 1: contract gaps and hygiene (01), realistic signal model (02), offline resilience starts (03), dossier runs all month (11)
-- Week 2: fleet and sync screens (04), nurse screens (05), offline resilience closes (03)
-- Week 3: nephrologist screens (06), bench screen and accessibility (07), firmware skeleton (08), bench study kit starts (09)
-- Week 4: bench study kit closes (09), hardening (10), release and rehearsal (12)
+- Week 1: contract gaps and hygiene (01), realistic signal model (02), offline resilience starts (03), auth and permission matrix (13), dossier runs all month (11)
+- Week 2: fleet and sync screens (04), nurse screens (05), offline resilience closes (03), role pages (13), AI features and normality model (14)
+- Week 3: nephrologist screens (06), bench screen and accessibility (07), firmware skeleton (08), bench study kit starts (09), AI classifier and pipeline output (14)
+- Week 4: bench study kit closes (09), AI in the app and real-data path (14), hardening (10), release and rehearsal (12)
 
 ## Section Manifest
 
@@ -23,4 +23,6 @@ Total sections: 12 · Total tasks: 29 · Parallel batches: 4 weekly milestones
 | 09 | Bench study kit and threshold calibration tooling | yellow | W3-4 | 02 | 10, 12 | docs/bench-study, apps/api-nestjs/src/modules/bench, apps/dsp-python/src/dsfav_dsp, apps/api-nestjs/src/modules/config |
 | 10 | Hardening, security and performance | yellow | W4 | 09 | 12 | apps/api-nestjs/test, apps/api-nestjs/src/main.ts, apps/dsp-python |
 | 11 | Academic dossier, poster and demo video | green | W1-4 | none | 12 | docs/academic, docs/academic/poster, docs/academic/video |
-| 12 | Release, rehearsal and hardware order | green | W4 | 03, 04, 05, 06, 07, 08, 09, 10 | none | docs/RELEASE.md, docs/hardware/bringup.md |
+| 12 | Release, rehearsal and hardware order | green | W4 | 03, 04, 05, 06, 07, 08, 09, 10, 13, 14 | none | docs/RELEASE.md, docs/hardware/bringup.md |
+| 13 | Auth, role access and every missing page | red | W1-3 | 01 | 04, 05, 06, 07, 12 | docs/AUTHZ.md, apps/web-nextjs/src/libs/auth, apps/api-nestjs/src/common, apps/web-nextjs/src/proxy.ts, apps/web-nextjs/src/libs/auth/session.ts, apps/web-nextjs/src/app/api/session, apps/web-nextjs/src/components/shell, apps/web-nextjs/src/features/admin, apps/web-nextjs/src/app/(clinic)/admin, apps/api-nestjs/src/modules/audit, apps/web-nextjs/src/features/notes, apps/web-nextjs/src/features/baseline-history, apps/web-nextjs/src/features/bench, e2e/tests/roles.spec.ts |
+| 14 | Explainable AI layer (second opinion, rules stay in charge) | red | W2-4 | 02, 09 | 12 | docs/DECISIONS.md, docs/ai/design.md, apps/dsp-python/src/dsfav_dsp/ai/features.py, apps/dsp-python/src/dsfav_dsp/ai/normality.py, apps/dsp-python/tests/ai, apps/dsp-python/src/dsfav_dsp/ai/classifier.py, apps/dsp-python/scripts/train.py, apps/dsp-python/src/dsfav_dsp/pipeline.py, apps/dsp-python/src/dsfav_dsp/api.py, pre-dev/05-api-contracts/openapi.yaml, apps/api-nestjs/prisma/schema.prisma, apps/web-nextjs/src/features/patients, apps/web-nextjs/src/features/capture, docs/ai/real-data.md, apps/api-nestjs/src/modules/bench |

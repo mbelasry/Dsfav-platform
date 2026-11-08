@@ -6,7 +6,7 @@ Final clean run of every suite, the 8-step demo rehearsed live, the context pack
 ## Risk: [green] - gate for the end of the month
 
 ## Dependencies
-- Depends on: 03, 04, 05, 06, 07, 08, 09, 10 · Blocks: none · Week 4
+- Depends on: 03, 04, 05, 06, 07, 08, 09, 10, 13, 14 · Blocks: none · Week 4
 
 ## TDD Test Stubs
 - Test: all suites green in one run

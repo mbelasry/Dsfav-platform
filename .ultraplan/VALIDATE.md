@@ -16,3 +16,6 @@
 | 12 | Hardware not ordered | 08-03, 12-02 | checklist and order list | Covered; ordering itself is the owner's |
 
 Scope creep check: no task without a requirement. Gaps: none. Excluded by choice: slide deck, English toggle.
+
+| 13 | Build all pages with each user business logic and auth, tested and ready to use | 13 | 13-01 to 13-06 | Covered |
+| 14 | Adjust an AI logic in the plan and use it in the app | 14 | 14-01 to 14-06 | Covered (explainable, rules stay in charge) |
