@@ -9,12 +9,12 @@ Make every role fully usable: one permission matrix shared by the API and the we
 - Depends on: 01 · Blocks: 04, 05, 06, 07, 12 · Week 1-3
 
 ## TDD Test Stubs
-- Test: [AUTHZ-MATRIX] nurse cannot open clinical settings or devices, nephrologist cannot open the bench training, admin cannot open patient data, intern only the bench
+- Test: [AUTHZ-MATRIX] nurse cannot open clinical settings, nephrologist cannot train on the bench, admin cannot open patient data (devices are viewable by nurse and nephrologist, calibration admin only), intern only the bench
 - Test: [AUTHZ-MATRIX] each web route allowed or refused exactly like its API route
 - Test: logout clears the session and a protected page then redirects to login
 - Test: a forbidden role sees a French forbidden page, not a blank screen
 - Test: [PSEUDO-SCAN] audit and user pages show no personal data (email shown as role label only where required)
-- Test: [UC8] nurse notes and follow-up intents list loads and respects the matrix
+- Test: [UC8] notes and follow-up intents list loads for the nephrologist and is refused for the nurse
 
 ## Tasks
 
@@ -53,7 +53,7 @@ Make every role fully usable: one permission matrix shared by the API and the we
 <task type="auto" id="13-05">
   <name>Nurse, nephrologist and intern pages</name>
   <files>apps/web-nextjs/src/features/notes, apps/web-nextjs/src/features/baseline-history, apps/web-nextjs/src/features/bench-history</files>
-  <action>Nurse: notes and follow-up list. Nephrologist: baseline versions history with reasons. Intern: own bench sessions with concordance result after reveal.</action>
+  <action>Nephrologist only: notes and follow-up list, and baseline versions history with reasons (pre-dev/09 section 10: the nurse has no notes access). Intern: own bench sessions with concordance result after reveal.</action>
   <verify>pnpm --filter @dsfav/web test</verify>
   <done>each role has its full set of pages</done>
 </task>
