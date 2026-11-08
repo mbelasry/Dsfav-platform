@@ -1,3 +1,4 @@
+import { DsfavWsAdapter } from '../src/realtime/dsfav-ws.adapter.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -13,6 +14,7 @@ describe('HealthController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useWebSocketAdapter(new DsfavWsAdapter(app));
     await app.init();
   });
 

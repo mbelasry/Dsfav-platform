@@ -1,3 +1,4 @@
+import { DsfavWsAdapter } from '../src/realtime/dsfav-ws.adapter.js';
 import { jest } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
@@ -49,6 +50,7 @@ describe('Measurements [UC6] [UC3]', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(DspClient).useValue(fakeDsp).compile();
     app = moduleFixture.createNestApplication();
+    app.useWebSocketAdapter(new DsfavWsAdapter(app));
     app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
     app.useGlobalFilters(new HttpExceptionFilter());
     await app.init();

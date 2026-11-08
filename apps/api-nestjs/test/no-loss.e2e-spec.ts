@@ -1,6 +1,7 @@
 // T-s11 [UC12] [NO-LOSS] — devices sync, calibration, offline no-loss property.
 // Runs the real DevicesModule against the seeded Postgres and the real DSP service
 // (node .agent-hub/tools/heavy.mjs pnpm --filter @dsfav/api test).
+import { DsfavWsAdapter } from '../src/realtime/dsfav-ws.adapter.js';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
@@ -100,6 +101,7 @@ describe('Devices fleet, calibration and idempotent sync (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useWebSocketAdapter(new DsfavWsAdapter(app));
     (app as AppWithBodyParser).useBodyParser('json', { limit: '16mb' });
     app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
     app.useGlobalFilters(new HttpExceptionFilter());
@@ -234,6 +236,8 @@ describe('Devices fleet, calibration and idempotent sync (e2e)', () => {
         .expect(200);
       const unit01 = list.body.find((d: { serialNumber: string }) => d.serialNumber === 'DSFAV-UNIT-01');
 
+      const auditWhere = { action: 'DEVICE_CALIBRATED', entity: 'Device', entityId: unit01.id };
+      const auditBefore = await prisma.auditEvent.count({ where: auditWhere });
       const res = await request(app.getHttpServer())
         .post(`/devices/${unit01.id}/calibration`)
         .set('Authorization', `Bearer ${adminToken}`)
@@ -241,9 +245,7 @@ describe('Devices fleet, calibration and idempotent sync (e2e)', () => {
         .expect(200);
 
       expect(res.body).toMatchObject({ id: unit01.id, calibrationGain: 1.002 });
-      expect(await prisma.auditEvent.count({
-        where: { action: 'DEVICE_CALIBRATED', entity: 'Device', entityId: unit01.id },
-      })).toBe(1);
+      expect(await prisma.auditEvent.count({ where: auditWhere })).toBe(auditBefore + 1);
 
       // Restore the seeded gain for the other suites.
       await request(app.getHttpServer())
