@@ -2,8 +2,7 @@
   "buildOrder": [
     "codex",
     "codex-rot",
-    "agy",
-    "perch"
+    "agy"
   ],
   "reviewOrder": [
     "agy",
@@ -603,7 +602,7 @@
     {
       "name": "codex-rot",
       "kind": "both",
-      "maxSessions": 4,
+      "maxSessions": 2,
       "buildCmd": "agent-accounts",
       "buildExtraArgs": [
         "run",
