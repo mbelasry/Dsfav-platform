@@ -160,7 +160,7 @@ async def login_and_create(
     password: str,
     patient: str | None,
     device_id: str,
-) -> str:
+) -> tuple[str, str]:
     login_response = await client.post(
         "/auth/login",
         json={"email": f"{user}@{DEV_EMAIL_DOMAIN}", "password": password},
@@ -184,7 +184,7 @@ async def login_and_create(
     create_response.raise_for_status()
     measurement_id: str = create_response.json()["measurementId"]
     _emit({"type": "measurementCreated", "measurementId": measurement_id})
-    return measurement_id
+    return measurement_id, user_token
 
 
 async def upload_raw(api_base: str, measurement_id: str | None, token: str, payload: bytes) -> dict[str, Any]:
@@ -207,9 +207,10 @@ async def run_device(args: argparse.Namespace, scenario: Scenario, token: str) -
     ws_base = args.api.replace("https://", "wss://", 1).replace("http://", "ws://", 1)
     ws_url = f"{ws_base}/ws/device/{args.device}"
     measurement_id: str | None = None
+    user_token: str = token
     if args.headless_capture:
         async with httpx.AsyncClient(base_url=args.api, timeout=30.0) as client:
-            measurement_id = await login_and_create(
+            measurement_id, user_token = await login_and_create(
                 client,
                 args.api,
                 args.user,
