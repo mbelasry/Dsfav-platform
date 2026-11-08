@@ -1,7 +1,9 @@
 {
   "buildOrder": [
+    "codex",
+    "codex-rot",
     "agy",
-    "codex"
+    "perch"
   ],
   "reviewOrder": [
     "agy",
@@ -402,13 +404,12 @@
       ],
       "watch": "codex resume {sid}",
       "restore": "Codex / ChatGPT usage limit: wait for the reset, or run codex login with another account.",
-      "disabled": false,
       "maxReviews": 2,
       "interactiveArgs": [
         "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
       ],
-      "note": "Build and interactive run with full bypass (no sandbox, no approval prompts); reviews stay read-only."
+      "note": "Build and interactive run with full bypass; reviews stay read-only."
     },
     {
       "name": "cursor",
@@ -602,7 +603,7 @@
     {
       "name": "codex-rot",
       "kind": "both",
-      "maxSessions": 0,
+      "maxSessions": 4,
       "buildCmd": "agent-accounts",
       "buildExtraArgs": [
         "run",
