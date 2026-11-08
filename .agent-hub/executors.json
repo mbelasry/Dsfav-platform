@@ -1,7 +1,7 @@
 {
   "buildOrder": [
-    "codex",
-    "perch"
+    "agy",
+    "codex"
   ],
   "reviewOrder": [
     "agy",
@@ -12,7 +12,7 @@
     {
       "name": "agy",
       "kind": "both",
-      "maxSessions": 2,
+      "maxSessions": 3,
       "buildCmd": "node",
       "buildExtraArgs": [
         ".agent-hub/tools/agy-rotate.mjs",
