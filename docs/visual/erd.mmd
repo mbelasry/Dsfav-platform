@@ -60,6 +60,7 @@ erDiagram
     String patientId FK
     String deviceId FK
     String operatorId FK
+    MeasurementState state
     AlertStatus status
     RejectReason rejectReason
     Float captureDurationSec
@@ -139,6 +140,7 @@ erDiagram
   %% enum RejectReason: ARTIFACT, PRESSURE, NONE
   %% enum PerceivedThrill: CONTINUOUS_SOFT, SYSTOLIC_ROUGH, WEAK_DAMPENED, HYPERPULSATILE, ABSENT
   %% enum MeasurementSource: PATIENT, BENCH
+  %% enum MeasurementState: INIT, UPLOADED, ANALYSED, ABANDONED
   %% enum SyncState: SYNCED, SYNCING, QUEUED_OFFLINE, FAILED
   %% enum ConfigStatus: DRAFT, IN_REVIEW, ACTIVE, ARCHIVED
   PatientPseudo ||--o{ BaselineVersion : "patient"

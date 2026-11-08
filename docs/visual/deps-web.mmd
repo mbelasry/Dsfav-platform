@@ -7,46 +7,149 @@ subgraph 2["shared"]
 3["disclaimer"]
 end
 subgraph 4["shell"]
-5["sidebar"]
+5["page-skeleton"]
+6["page-title"]
+7["sidebar"]
 end
-subgraph 6["ui"]
-7["pill-button"]
-end
-end
-subgraph 8["libs"]
-subgraph 9["auth"]
-A["session"]
-end
-subgraph B["clinical"]
-C["disclaimer"]
-end
-end
-D["providers"]
-E["proxy"]
-end
-subgraph F["@dsfav"]
-G["shared-types"]
-end
-subgraph H["apps"]
-subgraph I["web-nextjs"]
-subgraph J["src"]
-K["app"]
-L["components"]
-M["features"]
-N["libs"]
-O["middleware.ts"]
-P["providers"]
-Q["proxy.ts"]
+subgraph 8["ui"]
+9["card"]
+A["metric-card"]
+B["pill-bars"]
+C["pill-button"]
+D["pressure-gauge"]
+E["progress-pill"]
+F["status-pill"]
 end
 end
+subgraph G["features"]
+subgraph H["bench"]
+subgraph I["model"]
+J["bench-device"]
 end
-K-->3
-K-->7
-K-->A
-K-->5
-K-->E
-K-->D
-L-->C
-L-->A
-N-->G
-O-->A
+subgraph K["ui"]
+L["bench-client"]
+end
+end
+subgraph M["capture"]
+subgraph N["ui"]
+O["capture-client"]
+end
+end
+subgraph P["devices"]
+subgraph Q["data"]
+R["devices-api"]
+end
+subgraph S["model"]
+T["constants"]
+U["types"]
+end
+subgraph V["ui"]
+W["devices-view"]
+end
+end
+subgraph X["patients"]
+subgraph Y["data"]
+Z["patients-api"]
+end
+subgraph 10["model"]
+11["adapters"]
+12["format"]
+13["types"]
+end
+subgraph 14["ui"]
+15["patient-detail"]
+16["patients-list"]
+end
+end
+subgraph 17["queue"]
+subgraph 18["data"]
+19["queue-api"]
+end
+subgraph 1A["model"]
+1B["types"]
+end
+subgraph 1C["ui"]
+1D["dashboard-view"]
+end
+end
+end
+subgraph 1E["libs"]
+subgraph 1F["auth"]
+1G["session"]
+end
+subgraph 1H["clinical"]
+1I["disclaimer"]
+end
+subgraph 1J["env"]
+1K["client"]
+end
+subgraph 1L["http"]
+1M["backend-proxy"]
+1N["fetcher"]
+end
+end
+1O["providers"]
+end
+subgraph 1P["@dsfav"]
+1Q["shared-types"]
+end
+subgraph 1R["apps"]
+subgraph 1S["web-nextjs"]
+subgraph 1T["src"]
+1U["app"]
+1V["components"]
+1W["features"]
+1X["libs"]
+1Y["providers"]
+1Z["proxy.ts"]
+end
+end
+end
+20["crypto"]
+1U-->3
+1U-->C
+1U-->1G
+1U-->6
+1U-->D
+1U-->O
+1U-->5
+1U-->R
+1U-->T
+1U-->U
+1U-->W
+1U-->1M
+1U-->9
+1U-->Z
+1U-->11
+1U-->13
+1U-->15
+1U-->1N
+1U-->16
+1U-->19
+1U-->1B
+1U-->1D
+1U-->7
+1U-->J
+1U-->L
+1U-->1O
+1V-->1I
+1V-->1G
+1W-->1K
+1W-->1N
+1W-->1Q
+1W-->3
+1W-->9
+1W-->C
+1W-->1I
+1W-->F
+1W-->D
+1W-->1G
+1W-->1M
+1W-->A
+1W-->E
+1W-->6
+1W-->B
+1W-->12
+1X-->20
+1X-->1Q
+1Z-->1G

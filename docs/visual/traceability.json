@@ -1,22 +1,23 @@
 {
-  "generatedAt": "2026-11-07T15:13:57.577Z",
+  "generatedAt": "2026-11-07T23:55:32.606Z",
   "junitFiles": [
     "reports/junit/api.xml",
     "reports/junit/dsp.xml",
     "reports/junit/e2e.xml",
+    "reports/junit/sim.xml",
     "reports/junit/web.xml"
   ],
   "totals": {
     "rows": 26,
-    "PASS": 8,
+    "PASS": 26,
     "FAIL": 0,
-    "MISSING": 18,
+    "MISSING": 0,
     "testcases": {
-      "total": 33,
-      "passed": 29,
-      "failed": 3,
+      "total": 182,
+      "passed": 181,
+      "failed": 0,
       "skipped": 1,
-      "untagged": 13
+      "untagged": 76
     }
   },
   "rows": [
@@ -27,11 +28,162 @@
       "level": "DSP + e2e",
       "milestone": "M2, M5",
       "provenBy": "G1, E2E capture normale with simulator",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 30,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g1_uc1_uc6_normal_matches_baseline",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g9_uc1_deterministic",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc1_missing_raw_b64_has_field_specific_error",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc1_wrong_header_magic_has_field_specific_error",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encoder_round_trip_equals_input_within_1_lsb",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encoder_header_magic_version_counts_and_total_size",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_real_scenario_payload_round_trips",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encode_rejects_bad_shapes[adxl_shape0-lis_shape0-pressure_shape0]",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encode_rejects_bad_shapes[adxl_shape1-lis_shape1-pressure_shape1]",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encode_rejects_bad_shapes[adxl_shape2-lis_shape2-pressure_shape2]",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_encode_rejects_bad_shapes[adxl_shape3-lis_shape3-pressure_shape3]",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_decode_rejects_bad_magic_and_short_payload",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestEncoder test_uc1_decode_rejects_count_mismatch",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_uc1_scenario_unknown_name_rejected",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g1_uc1_scenario_normal_defaults_clean_motion_and_pressure_in_window",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc1_cli_dry_run_prints_frames_and_upload_summary",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc1_cli_dry_run_without_device_tokens_falls_back_to_simulated_token",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc1_cli_rejects_unknown_scenario",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc1_cli_preview_cadence_is_25_hz",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc1_cli_refuses_upload_without_measurement_id",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol test_uc1_upload_helper_signature_exists",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 2 (stable pressure gate, live capture lifecycle) > [UC1] live capture sends captureStart and captureDone on the capture socket",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 2 (stable pressure gate, live capture lifecycle) > [UC1] stopping a live capture early sends captureDone",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [UC1] live start creates the measurement through POST /measurements before captureStart",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [UC1] measurement creation failure keeps the pre-capture state, shows the French error and retries",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [UC1] live mode exposes no sample RMS, frequency or artifact band before real data",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [UC1] demo sample values appear only in fixture mode and no artifact band exists before playback",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] live start failure shows the French error and a Réessayer button, staying pre-capture",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] live mode shows an em dash for RMS and frequency and no artifact band before data arrives",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] sample RMS and frequency values appear only in the labelled demo mode",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G1"
       ]
@@ -44,10 +196,55 @@
       "milestone": "M2, M5",
       "provenBy": "Unit test of gate table (every zone and boundary), E2E low/high pressure",
       "status": "PASS",
-      "passed": 4,
+      "passed": 22,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "capture gate (server side) [UC2] maps the canonical pressure boundaries to zones capture gate (server side) [UC2] maps the canonical pressure boundaries to zones",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC2] refuses a low pressure with a message that names the lack of support capture gate (server side) [UC2] refuses a low pressure with a message that names the lack of support",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC2] refuses a high pressure with a compression message distinct from the low one capture gate (server side) [UC2] refuses a high pressure with a compression message distinct from the low one",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC2] refuses a start without a full second of stable valid pressure capture gate (server side) [UC2] refuses a start without a full second of stable valid pressure",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC2] accepts a green pressure held for 1.0 s capture gate (server side) [UC2] accepts a green pressure held for 1.0 s",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g5_uc2_pressure_out_of_range[1.8]",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g5_uc2_pressure_out_of_range[10.2]",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g5_uc2_scenario_low_pressure_1_8_kpa",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g5_uc2_scenario_high_pressure_10_2_kpa",
+          "file": "sim.xml",
+          "result": "passed"
+        },
         {
           "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] PressureGauge places the knob in the right zone for 1.8, 2.7, 4.8, 8.7, 10.2 kPa",
           "file": "web.xml",
@@ -64,7 +261,52 @@
           "result": "passed"
         },
         {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 2 (stable pressure gate, live capture lifecycle) > [UC2] start stays blocked until a valid pressure has lasted 1.0 s continuously",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 2 (stable pressure gate, live capture lifecycle) > [UC2] the stability timer resets whenever the pressure leaves the valid window",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 1 (demo mode, config thresholds, API-only results) > [UC2] refuses to start when the pressure gate uses configured thresholds, not hard-coded 2.5/9.0",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 1 (demo mode, config thresholds, API-only results) > [UC2] live mode never synthesizes a result: waiting for the API, then shows the API result",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 1 (demo mode, config thresholds, API-only results) > [UC2] demo mode is explicit: fixture playback only with useFixture, synthetic result labelled demo",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC2] start button disabled with reason text below 2.5 kPa and above 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 1 (config thresholds, modal focus, canvas alt text, demo labelling) > [UC2] start button gate uses configured thresholds passed through the capture screen",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 1 (config thresholds, modal focus, canvas alt text, demo labelling) > [UC2] the waveform canvas exposes a text alternative describing the signal",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 1 (config thresholds, modal focus, canvas alt text, demo labelling) > [UC2] synthetic results are labelled « Mode démonstration » on the result card",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 2 (stable pressure gate, TO_CONFIRM neutrality, live mode data) > [UC2] start stays disabled until 1,0 s of continuous valid pressure and resets on pressure loss",
           "file": "web.xml",
           "result": "passed"
         }
@@ -81,10 +323,15 @@
       "milestone": "M5",
       "provenBy": "E2E retry loop, 3 failures end as non exploitable",
       "status": "PASS",
-      "passed": 1,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "measurement result contract [UC3] INIT serialization carries state without a clinical status or quality pass measurement result contract [UC3] INIT serialization carries state without a clinical status or quality pass",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC3] rejected result shows « Mesure à refaire » and the cause; after 3 rejections « non exploitable »",
           "file": "web.xml",
@@ -100,11 +347,57 @@
       "level": "DSP golden",
       "milestone": "M2",
       "provenBy": "G3, G4",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 9,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "capture gate (server side) [UC4] accepts a short motion burst and masks only the artifact epochs capture gate (server side) [UC4] accepts a short motion burst and masks only the artifact epochs",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC4] rejects a heavy motion capture under the clean-time floor with ARTIFACT capture gate (server side) [UC4] rejects a heavy motion capture under the clean-time floor with ARTIFACT",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC4] names PRESSURE when an out-of-window pressure costs more clean time than motion capture gate (server side) [UC4] names PRESSURE when an out-of-window pressure costs more clean time than motion",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g3_uc4_two_second_motion_burst",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g4_uc4_heavy_motion_rejected",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc4_stationary_lis_gravity_offset_has_no_dirty_seconds",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc4_motion_burst_on_gravity_offset_masks_burst_seconds",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g3_uc4_scenario_motion_short_burst_only_between_10_and_12_seconds",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g4_uc4_scenario_motion_heavy_fifteen_seconds_of_motion",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G3",
         "G4"
@@ -118,7 +411,7 @@
       "milestone": "M3",
       "provenBy": "API test: unknown ID asks confirmation; DB scan finds no PII columns",
       "status": "PASS",
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -129,6 +422,16 @@
         },
         {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC5] unknown code opens the confirmation modal",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 1 (config thresholds, modal focus, canvas alt text, demo labelling) > [UC5] unknown-code dialog takes keyboard focus, traps Tab and restores focus on close",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 2 (stable pressure gate, TO_CONFIRM neutrality, live mode data) > [UC5] live mode starts with no fabricated patient or device data; demo data is labelled",
           "file": "web.xml",
           "result": "passed"
         }
@@ -142,11 +445,47 @@
       "level": "DSP golden",
       "milestone": "M2",
       "provenBy": "G1, G2, G8",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g1_uc1_uc6_normal_matches_baseline",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g2_uc6_stenotic_shift",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g8_uc6_short_capture_refused",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc6_disclaimer_process_thrill_decodes_protocol_payload",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g2_uc6_scenario_stenotic_shifts_features_from_normal",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 2 (stable pressure gate, TO_CONFIRM neutrality, live mode data) > [UC6] TO_CONFIRM shows the neutral confirmation line and numbers only, with no alert styling",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": [
         "G1",
         "G2",
@@ -162,10 +501,25 @@
       "milestone": "M2, M3",
       "provenBy": "G6, G7, lifecycle tests (build plan section 6)",
       "status": "PASS",
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "baseline lifecycle [UC7] accepted sessions build and lock the baseline after three baseline lifecycle [UC7] accepted sessions build and lock the baseline after three",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "baseline lifecycle [UC7] rejected attempts do not count and locked baselines stay locked baseline lifecycle [UC7] rejected attempts do not count and locked baselines stay locked",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g6_uc7_no_baseline_building_has_no_alert",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
         {
           "name": "src/components/ui/status-pill.test.tsx StatusPill component > [UC7] asserts that BASELINE_BUILDING produces no alert or warning styling",
           "file": "web.xml",
@@ -189,11 +543,47 @@
       "level": "integration + e2e",
       "milestone": "M3, M5",
       "provenBy": "API history test, E2E patient page, empty history",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "patient measurement history [UC8] returns newest-first contract DTOs and an empty list for no sessions patient measurement history [UC8] returns newest-first contract DTOs and an empty list for no sessions",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/app/(clinic)/dashboard/page.test.tsx [UC8] clinic page Suspense fallbacks > shows the loading fallback on all four routes before request data resolves",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/model/adapters.test.ts toPatientDetailView > [UC8] maps the flat history rows served by the API into session views",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/model/adapters.test.ts toPatientDetailView > [UC8] still maps the nested contract shape",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] lists sessions and comparison bars for a locked baseline",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] shows an empty history message when the patient has no session",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] renders the notes loaded from the API and records a new note",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -204,12 +594,47 @@
       "milestone": "M2, M5",
       "provenBy": "G7, E2E unusual evolution",
       "status": "PASS",
-      "passed": 1,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
+          "name": "baseline lifecycle [UC9] two consecutive above-threshold sessions escalate, a normal one resets baseline lifecycle [UC9] two consecutive above-threshold sessions escalate, a normal one resets",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g7_uc9_threshold_equality_and_adjacent_values",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/components/ui/status-pill.test.tsx StatusPill component > [UC9] StatusPill renders icon + French word for each of the 5 statuses (never color only)",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC9] TO_CONFIRM header is the neutral confirmation line, never « Mesure correcte »",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC9] UNUSUAL_EVOLUTION shows the amber pill, deviation vs threshold, and the explanation sentence with numbers",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC9] TO_CONFIRM stays neutral and never uses the alert pill",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC9] BASELINE_BUILDING shows Référence n/3 with no comparison and no alert",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/dashboard-view.test.tsx DashboardView > [UC9] queue rows keep UNUSUAL_EVOLUTION on the amber pill only",
           "file": "web.xml",
           "result": "passed"
         }
@@ -225,11 +650,77 @@
       "level": "integration",
       "milestone": "M7",
       "provenBy": "Bench session API tests",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 13,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] step 1 configures the bench and initializes a session",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] reveal after save shows the concordance score labelled pedagogical indicator with its breakdown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] the locked palpation is read-only after validation",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] low concordance is shown in amber with the gap message",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] a rejected capture shows the canonical message and a restart action",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] a network failure shows the French error with a Réessayer action",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] live flow creates the bench capture with source BENCH and reveals with that measurement id",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] a failed bench measurement creation shows the French error with Réessayer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] bench device id config: unset and non-UUID ids are rejected, a valid UUID is accepted",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] an unconfigured bench device disables capture and sends no request",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] an invalid bench device id disables capture and sends no request",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] a valid UUID bench device id enables capture",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] demo mode is labelled and carries the fixture bench values",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -239,11 +730,42 @@
       "level": "integration",
       "milestone": "M7",
       "provenBy": "Reveal-refused test, concordance unit tests",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 6,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] the reveal action stays unavailable until the palpation is locked",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] capture refused by the server before the palpation is saved (mocked 409) shows the refusal and no objective data",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] revealBenchSession surfaces the server message on a 409",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] live mode never renders a frequency that did not come from the response",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] live mode without objective data renders no frequency at all",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] the live reveal is never called before the palpation is saved",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -253,11 +775,32 @@
       "level": "integration",
       "milestone": "M6",
       "provenBy": "Sync idempotency, cross-device baseline continuity, fault injection",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc12_gain_multiplier_and_inverse_device_correction",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] a failed sync says the sessions stay on the device and offers no fake retry",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] shows how the patient baseline continues across devices",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -267,11 +810,77 @@
       "level": "e2e + hardware",
       "milestone": "M5, M8",
       "provenBy": "Simulator low battery, firmware ADC check",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 13,
       "failed": 0,
       "skipped": 0,
-      "tests": [],
+      "tests": [
+        {
+          "name": "capture gate (server side) [UC13] refuses a critical battery with the exact « Batterie à 12 % » message capture gate (server side) [UC13] refuses a critical battery with the exact « Batterie à 12 % » message",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "capture gate (server side) [UC13] lets a low battery start with a warning only capture gate (server side) [UC13] lets a low battery start with a warning only",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_uc13_scenario_battery_low_17_percent",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_uc13_scenario_battery_critical_12_percent",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc13_cli_headless_capture_requires_password_in_live_mode",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_uc13_cli_headless_capture_dry_run_allows_missing_password",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/model/constants.test.ts resolveDeviceThresholds > [UC13] returns null when no active configuration is available",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/model/constants.test.ts resolveDeviceThresholds > [UC13] returns null when the active configuration has no device threshold keys",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/model/constants.test.ts resolveDeviceThresholds > [UC13] returns null when one device threshold key is missing",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/model/constants.test.ts resolveDeviceThresholds > [UC13] reads every device threshold from the active configuration",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC13] shows the blocked battery and out-of-tolerance gain against the configured thresholds",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC13] renders battery and gain statuses from the threshold props, not literals",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC13] shows configuration unavailable and applies no thresholds without an active config",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ],
       "goldenTests": []
     },
     {
@@ -281,11 +890,32 @@
       "level": "integration / property",
       "milestone": "M6",
       "provenBy": "Under random connection drops and duplicate sends, stored sessions equal accepted captures",
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.test_protocol.TestScenarios test_no_loss_scenario_drop_connection_at_14_seconds",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestCli test_no_loss_cli_dry_run_drop_prints_no_raw_upload",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/offline/queue.test.ts offline queue > [NO-LOSS] keeps an item until the server acknowledges",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/offline/queue.test.ts offline queue > [NO-LOSS] never deletes FAILED items and keeps the last error",
+          "file": "web.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "PSEUDO-SCAN",
@@ -334,17 +964,47 @@
       "milestone": "M3, M5",
       "provenBy": "Every clinical API response and every page with a measurement contains the exact disclaimer string",
       "status": "PASS",
-      "passed": 2,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "measurement result contract [DISCLAIMER] includes the exact disclaimer in all measurement result locations measurement result contract [DISCLAIMER] includes the exact disclaimer in all measurement result locations",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_uc6_disclaimer_process_thrill_decodes_protocol_payload",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
         {
           "name": "src/components/shared/disclaimer.test.tsx [DISCLAIMER] renders the exact clinical disclaimer",
           "file": "web.xml",
           "result": "passed"
         },
         {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [DISCLAIMER] the mandatory disclaimer is visible on the bench screen",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [DISCLAIMER] visible on the result card",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [DISCLAIMER] devices screen shows the verbatim clinical disclaimer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [DISCLAIMER] renders the exact disclaimer on the patient detail",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/dashboard-view.test.tsx DashboardView > [DISCLAIMER] dashboard shows the verbatim clinical disclaimer",
           "file": "web.xml",
           "result": "passed"
         }
@@ -358,12 +1018,22 @@
       "milestone": "M3",
       "provenBy": "One test per row of the roles table",
       "status": "PASS",
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
           "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [AUTHZ-MATRIX] nurse sees no admin actions and « Réservé à l’administration »",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [AUTHZ-MATRIX] admin sees the calibration action on the flagged device",
           "file": "web.xml",
           "result": "passed"
         },
@@ -390,11 +1060,22 @@
         "UC1",
         "UC6"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g1_uc1_uc6_normal_matches_baseline",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g1_uc1_scenario_normal_defaults_clean_motion_and_pressure_in_window",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G2",
@@ -406,11 +1087,22 @@
       "linkedTo": [
         "UC6"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g2_uc6_stenotic_shift",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g2_uc6_scenario_stenotic_shifts_features_from_normal",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G3",
@@ -422,11 +1114,22 @@
       "linkedTo": [
         "UC4"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g3_uc4_two_second_motion_burst",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g3_uc4_scenario_motion_short_burst_only_between_10_and_12_seconds",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G4",
@@ -438,11 +1141,22 @@
       "linkedTo": [
         "UC4"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g4_uc4_heavy_motion_rejected",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g4_uc4_scenario_motion_heavy_fifteen_seconds_of_motion",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G5",
@@ -454,11 +1168,32 @@
       "linkedTo": [
         "UC2"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g5_uc2_pressure_out_of_range[1.8]",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.golden.test_golden test_g5_uc2_pressure_out_of_range[10.2]",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g5_uc2_scenario_low_pressure_1_8_kpa",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g5_uc2_scenario_high_pressure_10_2_kpa",
+          "file": "sim.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G6",
@@ -470,11 +1205,17 @@
       "linkedTo": [
         "UC7"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g6_uc7_no_baseline_building_has_no_alert",
+          "file": "dsp.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G7",
@@ -487,11 +1228,17 @@
         "UC7",
         "UC9"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g7_uc9_threshold_equality_and_adjacent_values",
+          "file": "dsp.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G8",
@@ -503,11 +1250,22 @@
       "linkedTo": [
         "UC6"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g8_uc6_short_capture_refused",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_api test_g8_malformed_process_thrill_payload_has_french_error",
+          "file": "dsp.xml",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "G9",
@@ -519,11 +1277,17 @@
       "linkedTo": [
         "UC6"
       ],
-      "status": "MISSING",
-      "passed": 0,
+      "status": "PASS",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "tests": []
+      "tests": [
+        {
+          "name": "tests.golden.test_golden test_g9_uc1_deterministic",
+          "file": "dsp.xml",
+          "result": "passed"
+        }
+      ]
     }
   ]
 }
