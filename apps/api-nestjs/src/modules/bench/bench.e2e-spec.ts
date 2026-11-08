@@ -279,4 +279,25 @@ describe('Training bench API', () => {
       .send({ perceivedThrill: 'ABSENT', perceivedIntensity: 1 })
       .expect(404);
   });
+
+  it('[UC10] [UC11] imports synthetic CSV and returns its concordance report', async () => {
+    const csvContent = [
+      'clamp_stenosis_pct,pump_flow_ml_min,perceived_thrill,perceived_intensity,measured_intensity_level',
+      '0,450,CONTINUOUS_SOFT,3,3',
+    ].join('\n');
+    const report = await request(app.getHttpServer())
+      .post('/bench/reports/import')
+      .set(bearer(internToken))
+      .send({ csvContent })
+      .expect(200);
+    expect(report.body).toMatchObject({ synthetic: true, rowCount: 1, meanConcordancePct: 85, disclaimer: CLINICAL_DISCLAIMER });
+  });
+
+  it('[PSEUDO-SCAN] refuses personal-data columns in imported bench CSV', async () => {
+    await request(app.getHttpServer())
+      .post('/bench/reports/import')
+      .set(bearer(internToken))
+      .send({ csvContent: 'clamp_stenosis_pct,pump_flow_ml_min,perceived_thrill,perceived_intensity,measured_intensity_level,nom\n0,450,CONTINUOUS_SOFT,3,3,Exemple' })
+      .expect(400);
+  });
 });

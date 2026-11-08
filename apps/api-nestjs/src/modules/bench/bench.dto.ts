@@ -42,3 +42,9 @@ export class CompleteBenchCaptureDto {
   @IsUUID()
   measurementId!: string;
 }
+
+export class ImportBenchCsvDto {
+  @IsString()
+  @MaxLength(1_000_000)
+  csvContent!: string;
+}

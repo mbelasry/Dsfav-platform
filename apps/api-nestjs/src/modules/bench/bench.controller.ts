@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Get,
   HttpCode,
@@ -16,9 +17,11 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import {
   CompleteBenchCaptureDto,
   CreateBenchSessionDto,
+  ImportBenchCsvDto,
   SubmitBenchPalpationDto,
 } from './bench.dto.js';
 import { BenchService } from './bench.service.js';
+import { analyzeBenchCsv } from './bench.import.js';
 
 interface RequestWithUser {
   user: { sub: string; role: string };
@@ -62,5 +65,21 @@ export class BenchController {
     @Req() request: RequestWithUser,
   ) {
     return this.bench.capture(id, dto, request.user);
+  }
+}
+
+@Controller('bench/reports')
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class BenchReportsController {
+  @Post('import')
+  @Roles(UserRole.INTERN, UserRole.NEPHROLOGIST)
+  @HttpCode(HttpStatus.OK)
+  import(@Body() dto: ImportBenchCsvDto) {
+    try {
+      return analyzeBenchCsv(dto.csvContent);
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+      throw new BadRequestException('Impossible de lire le CSV du banc');
+    }
   }
 }
