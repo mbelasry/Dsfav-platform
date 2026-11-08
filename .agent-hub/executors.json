@@ -1,6 +1,5 @@
 {
   "buildOrder": [
-    "codex-rot",
     "agy"
   ],
   "reviewOrder": [
@@ -407,7 +406,8 @@
         "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
       ],
-      "note": "Build and interactive run with full bypass; reviews stay read-only."
+      "note": "out of quota until Dec 8 (and shared with another project); re-enable after reset",
+      "disabled": true
     },
     {
       "name": "cursor",
@@ -637,7 +637,8 @@
       ],
       "watch": "agent-accounts resume codex {sid}",
       "restore": "All Codex accounts are out of quota: agent-accounts status. Wait for the earliest reset, or add an account: agent-accounts add codex <name>.",
-      "note": "Rotates between saved accounts with agent-accounts (https://github.com/gloxoss/agent-accounts). Off until you save accounts: agent-accounts import <provider> <name>, then raise maxSessions. Build and interactive run with full bypass (no sandbox, no approval prompts); reviews stay read-only."
+      "note": "out of quota until Dec 8 (and shared with another project); re-enable after reset",
+      "disabled": true
     },
     {
       "name": "claude-rot",
