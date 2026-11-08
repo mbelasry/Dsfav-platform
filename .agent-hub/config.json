@@ -51,7 +51,7 @@
     "routePrefix": "",
     "locales": [],
     "reports": "docs/audit/pages",
-    "executor": "opencode",
+    "executor": "agy",
     "skills": []
   },
   "autoCommit": true,
