@@ -36,10 +36,6 @@ export function RmsHistoryChart({ sessions, baseline, className = "" }: RmsHisto
     ? { value: baseline.rmsG, label: `Baseline ${formatGrams(baseline.rmsG)}` }
     : undefined;
 
-  const valuesText = rows
-    .map((session) => formatGrams(session.rmsG as number))
-    .join(", ");
-
   return (
     <Card className={`space-y-3 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -58,7 +54,27 @@ export function RmsHistoryChart({ sessions, baseline, className = "" }: RmsHisto
 
       <PillBars items={items} threshold={threshold} unit="g" />
 
-      <p className="sr-only">Dernières valeurs RMS : {valuesText}.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs text-text-secondary" aria-label="Valeurs RMS par séance">
+          <caption className="sr-only">Valeurs représentées dans le graphique RMS</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="py-1 pr-3 font-medium">Séance</th>
+              <th scope="col" className="py-1 pr-3 font-medium">Date</th>
+              <th scope="col" className="py-1 text-right font-medium">RMS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((session, index) => (
+              <tr key={session.measurementId} className="border-t border-hairline">
+                <th scope="row" className="py-1 pr-3 font-normal">{`S${index + 1}`}</th>
+                <td className="py-1 pr-3">{formatSessionDate(session.recordedAt) ?? "Date inconnue"}</td>
+                <td className="py-1 text-right">{formatGrams(session.rmsG as number)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }

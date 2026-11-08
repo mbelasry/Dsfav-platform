@@ -21,6 +21,7 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
+  const [completedReason, setCompletedReason] = useState("");
 
   async function handleConfirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +31,7 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
     setError(null);
     try {
       await onRebaseline({ idPseudo, reason: reason.trim() });
+      setCompletedReason(reason.trim());
       setIsOpen(false);
       setReason("");
       setIsDone(true);
@@ -49,7 +51,7 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
 
       {isDone ? (
         <p className="text-xs text-text-secondary" role="status">
-          Référence réinitialisée · l’ancienne baseline est archivée.
+          Événement d’audit enregistré · {completedReason} · l’ancienne référence est archivée.
         </p>
       ) : null}
 

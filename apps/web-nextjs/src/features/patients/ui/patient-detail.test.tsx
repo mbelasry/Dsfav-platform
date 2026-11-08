@@ -70,12 +70,13 @@ describe("PatientDetail", () => {
   it("[UC8] lists sessions and comparison bars for a locked baseline", () => {
     const { container } = render(<PatientDetail patient={buildPatient()} thresholdSigma={3.4} />);
 
-    expect(screen.getByText("03/11 07:52")).toBeInTheDocument();
+    expect(screen.getAllByText("03/11 07:52").length).toBeGreaterThan(0);
     expect(screen.getByText("Baseline 0,145 g")).toBeInTheDocument();
     expect(screen.getAllByText("Mesure stable").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "RMS par séance" })).toBeInTheDocument();
     expect(container.querySelectorAll("svg rect").length).toBeGreaterThan(0);
-  });
+    expect(screen.getByRole("table", { name: "Valeurs RMS par séance" })).toBeInTheDocument();
+  }, 20000);
 
   it("[UC8] shows an empty history message when the patient has no session", () => {
     render(
@@ -140,7 +141,7 @@ describe("PatientDetail", () => {
     }
   });
 
-  it("[UC9] BASELINE_BUILDING shows Référence n/3 with no comparison and no alert", () => {
+  it("[UC7] BASELINE_BUILDING shows Référence n/3 with no comparison and no alert", () => {
     render(
       <PatientDetail
         patient={buildPatient({
@@ -158,6 +159,25 @@ describe("PatientDetail", () => {
     expect(screen.queryByText("Évolution inhabituelle")).not.toBeInTheDocument();
     expect(screen.queryByText("À confirmer")).not.toBeInTheDocument();
   });
+
+  it("re-baseline requires a reason and confirms the audit entry", async () => {
+    const onRebaseline = vi.fn().mockResolvedValue(undefined);
+    render(<PatientDetail patient={buildPatient()} isNephrologist onRebaseline={onRebaseline} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Réinitialiser la référence" }));
+    const confirm = screen.getByRole("button", { name: "Confirmer" });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Motif (obligatoire)"), { target: { value: "Réévaluation clinique" } });
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(onRebaseline).toHaveBeenCalledWith({
+      idPseudo: "PT-CAS-8841",
+      reason: "Réévaluation clinique",
+    }));
+    expect(await screen.findByText(
+      "Événement d’audit enregistré · Réévaluation clinique · l’ancienne référence est archivée.",
+    )).toBeInTheDocument();
+  }, 20000);
 
   it("[UC8] renders the notes loaded from the API and records a new note", async () => {
     const onAddNote = vi.fn().mockResolvedValue(undefined);
