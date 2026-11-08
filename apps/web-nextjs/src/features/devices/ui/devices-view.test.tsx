@@ -20,6 +20,12 @@ function device(overrides: Partial<ApiDeviceSummary> = {}): ApiDeviceSummary {
     calibrationGain: 1.039,
     lastBatteryPct: 12,
     lastSeenAt: "2026-11-03T07:52:00",
+    lastSyncAt: "2026-11-03T07:50:00",
+    failedCount: 0,
+    continuity: {
+      uniquePatients: 1,
+      crossDevicePatients: 0,
+    },
     ...overrides,
   };
 }
@@ -45,11 +51,27 @@ describe("DevicesView", () => {
     expect(screen.getByText("+3,9 % dans la tolérance 8 %")).toBeInTheDocument();
   });
 
-  it("[AUTHZ-MATRIX] nurse sees no admin actions and « Réservé à l’administration »", () => {
-    render(<DevicesView devices={[device()]} role="NURSE" thresholds={THRESHOLDS} />);
-
+  it("[AUTHZ-MATRIX] only admin sees calibration controls", () => {
+    const { rerender } = render(
+      <DevicesView devices={[device()]} role="NURSE" thresholds={THRESHOLDS} />,
+    );
     expect(screen.queryByRole("button", { name: "Lancer la calibration" })).not.toBeInTheDocument();
     expect(screen.getByText("Réservé à l’administration")).toBeInTheDocument();
+
+    rerender(<DevicesView devices={[device()]} role="NEPHROLOGIST" thresholds={THRESHOLDS} />);
+    expect(screen.queryByRole("button", { name: "Lancer la calibration" })).not.toBeInTheDocument();
+    expect(screen.getByText("Réservé à l’administration")).toBeInTheDocument();
+
+    rerender(
+      <DevicesView
+        devices={[device()]}
+        role="ADMIN"
+        thresholds={THRESHOLDS}
+        onCalibrate={async () => ({ error: null, ok: false })}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Lancer la calibration" })).toBeInTheDocument();
+    expect(screen.queryByText("Réservé à l’administration")).not.toBeInTheDocument();
   });
 
   it("[AUTHZ-MATRIX] admin sees the calibration action on the flagged device", () => {
@@ -66,23 +88,20 @@ describe("DevicesView", () => {
     expect(screen.queryByText("Réservé à l’administration")).not.toBeInTheDocument();
   });
 
-  it("[UC12] a failed sync says the sessions stay on the device and offers no fake retry", () => {
+  it("[UC12] shows failed sync items in amber", () => {
     render(
       <DevicesView
-        devices={[device({ serialNumber: "DSFAV-UNIT-03" })]}
+        devices={[device({ id: "dev-03", serialNumber: "DSFAV-UNIT-03", failedCount: 3 })]}
         role="NURSE"
         thresholds={THRESHOLDS}
-        syncFailures={[{ deviceSerial: "DSFAV-UNIT-03", sessionsCount: 3 }]}
       />,
     );
 
-    expect(screen.getByText(/Échec de l’envoi de 3 sessions/)).toBeInTheDocument();
-    expect(screen.getByText(/ne sont pas perdues/)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Réessayer" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Réessayer" })).toBeDisabled();
+    expect(screen.getByText("Éléments en échec")).toBeInTheDocument();
     expect(
-      screen.getByText("Disponible quand la synchronisation sera connectée"),
-    ).toBeInTheDocument();
+      screen.getAllByText("3").some((element) => element.classList.contains("text-warning-text")),
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument();
   });
 
   it("[UC13] shows configuration unavailable and applies no thresholds without an active config", () => {
@@ -97,35 +116,48 @@ describe("DevicesView", () => {
     expect(screen.getByText("+3,9 %")).toBeInTheDocument();
   });
 
-  it("[UC12] shows how the patient baseline continues across devices", () => {
+  it("[UC12] shows continuity counts from the device summary", () => {
+    render(<DevicesView devices={[device()]} role="NEPHROLOGIST" thresholds={THRESHOLDS} />);
+
+    expect(screen.getByText("1 patient · 0 inter-appareils")).toBeInTheDocument();
+  });
+
+  it("empty fleet shows a French empty state", () => {
+    render(<DevicesView devices={[]} role="ADMIN" thresholds={THRESHOLDS} />);
+
+    expect(screen.getByText("Aucun appareil enregistré.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Un appareil apparaît ici après son premier appairage au serveur de la clinique.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows audit-backed calibration history per device with reason and operator role", () => {
     render(
       <DevicesView
         devices={[device()]}
-        role="NEPHROLOGIST"
+        role="ADMIN"
         thresholds={THRESHOLDS}
-        continuity={[
+        calibrationHistory={[
           {
-            idPseudo: "PT-CAS-8841",
-            deviceSerial: "DSFAV-UNIT-01",
-            recordedAt: "2026-11-02T07:52:00",
-          },
-          {
-            idPseudo: "PT-CAS-8841",
-            deviceSerial: "DSFAV-UNIT-03",
-            recordedAt: "2026-10-28T07:52:00",
+            id: "cal-audit-1",
+            entityId: "9f2a0d7e-16f4-4a4a-9a1b-1a0f2c3d4e5f",
+            actorRole: "ADMIN",
+            after: {
+              calibrationGain: 1.039,
+              reason: "Étalonnage annuel banc 400 mL/min",
+            },
+            at: "2026-11-03T10:00:00Z",
           },
         ]}
       />,
     );
 
-    expect(screen.getByText("PT-CAS-8841 · DSFAV-UNIT-01")).toBeInTheDocument();
-    expect(screen.getByText("PT-CAS-8841 · DSFAV-UNIT-03")).toBeInTheDocument();
-  });
-
-  it("shows an explicit empty state when the fleet is empty", () => {
-    render(<DevicesView devices={[]} role="ADMIN" thresholds={THRESHOLDS} />);
-
-    expect(screen.getByText("Aucun appareil enregistré.")).toBeInTheDocument();
+    expect(screen.getByText("Historique d’étalonnage")).toBeInTheDocument();
+    expect(screen.getAllByText("DSFAV-UNIT-04").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Étalonnage annuel banc 400 mL/min")).toBeInTheDocument();
+    expect(screen.getByText(/ADMIN/)).toBeInTheDocument();
   });
 
   it("[DISCLAIMER] devices screen shows the verbatim clinical disclaimer", () => {

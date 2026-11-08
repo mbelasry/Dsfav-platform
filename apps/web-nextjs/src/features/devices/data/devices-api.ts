@@ -1,9 +1,15 @@
 import "server-only";
 import { cookies } from "next/headers";
+import type { components } from "@dsfav/shared-types";
 import { fetchJson } from "@/libs/http/fetcher";
 import { getApiBaseUrl } from "@/libs/http/backend-proxy";
 import { SESSION_COOKIE_NAME, verifySessionToken, type UserRole } from "@/libs/auth/session";
-import type { ApiConfig, ApiDeviceSummary } from "../model/types";
+import type {
+  ApiConfig,
+  ApiDeviceSummary,
+  CalibrationAuditDetails,
+  CalibrationAuditEvent,
+} from "../model/types";
 
 async function authHeaders(): Promise<HeadersInit> {
   const store = await cookies();
@@ -36,4 +42,38 @@ export async function getActiveClinicalConfig(): Promise<ApiConfig | null> {
   } catch {
     return null;
   }
+}
+
+function isCalibrationAuditDetails(value: unknown): value is CalibrationAuditDetails {
+  if (typeof value !== "object" || value === null) return false;
+  const details = value as Record<string, unknown>;
+  return typeof details.calibrationGain === "number" && typeof details.reason === "string";
+}
+
+export async function getCalibrationHistory(
+  devices: ApiDeviceSummary[],
+): Promise<CalibrationAuditEvent[]> {
+  const headers = await authHeaders();
+  const rowsByDevice = await Promise.all(
+    devices.map(async (device) => {
+      const query = new URLSearchParams({
+        action: "DEVICE_CALIBRATED",
+        entity: "Device",
+        entityId: device.id,
+      });
+      try {
+        return await fetchJson<components["schemas"]["AuditEventSummary"][]>(
+          `${getApiBaseUrl()}/audit?${query.toString()}`,
+          { cache: "no-store", headers },
+        );
+      } catch {
+        return [];
+      }
+    }),
+  );
+
+  return rowsByDevice.flat().flatMap((row) => {
+    if (!row.entityId || !isCalibrationAuditDetails(row.after)) return [];
+    return [{ ...row, after: row.after }];
+  });
 }

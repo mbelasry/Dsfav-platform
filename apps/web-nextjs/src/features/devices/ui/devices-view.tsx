@@ -1,8 +1,16 @@
+"use client";
+
+import { useMemo } from "react";
 import Link from "next/link";
+import { flexRender } from "@tanstack/react-table";
+import {
+  getCoreRowModel,
+  legacyCreateColumnHelper as createColumnHelper,
+  useLegacyTable as useReactTable,
+} from "@tanstack/react-table/legacy";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { Card } from "@/components/ui/card";
 import { MetricCard } from "@/components/ui/metric-card";
-import { PillButton } from "@/components/ui/pill-button";
 import { ProgressPill } from "@/components/ui/progress-pill";
 import {
   batteryStatus,
@@ -14,35 +22,35 @@ import {
   toneBarClass,
   toneTextClass,
 } from "../model/format";
-import type { DevicesViewProps } from "../model/types";
+import type { ApiDeviceSummary, DevicesViewProps } from "../model/types";
 import { CalibrationForm } from "./calibration-form";
-
-const SYNC_RETRY_UNAVAILABLE_REASON = "Disponible quand la synchronisation sera connectée";
 
 export function DevicesView({
   devices,
   role,
   thresholds,
-  syncFailures,
-  continuity,
+  calibrationHistory,
   unavailable = false,
   onCalibrate,
 }: DevicesViewProps) {
   const isAdmin = role === "ADMIN";
+
   const lowBatteryCount =
     unavailable || thresholds === null
       ? null
       : devices.filter((device) => device.lastBatteryPct <= thresholds.batteryWarnPct).length;
+
   const gainOutCount =
     unavailable || thresholds === null
       ? null
       : devices.filter((device) =>
           isGainOutOfTolerance(device.calibrationGain, thresholds.gainTolerancePct),
         ).length;
-  const failedSessions =
-    syncFailures === undefined
-      ? null
-      : syncFailures.reduce((total, failure) => total + failure.sessionsCount, 0);
+
+  const totalFailedSessions = devices.reduce(
+    (total, device) => total + (device.failedCount ?? 0),
+    0,
+  );
 
   const flaggedDevice =
     (thresholds === null
@@ -50,10 +58,138 @@ export function DevicesView({
       : devices.find((device) =>
           isGainOutOfTolerance(device.calibrationGain, thresholds.gainTolerancePct),
         )) ?? devices[0];
+
   const flaggedOutOfTolerance =
     thresholds !== null &&
     flaggedDevice !== undefined &&
     isGainOutOfTolerance(flaggedDevice.calibrationGain, thresholds.gainTolerancePct);
+
+  const tableData = devices;
+
+  const columnHelper = useMemo(() => createColumnHelper<ApiDeviceSummary>(), []);
+
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor("serialNumber", {
+        id: "device",
+        header: "Appareil",
+        cell: (info) => {
+          const device = info.row.original;
+          return (
+            <div>
+              <p className="font-mono text-sm text-text-primary">{device.serialNumber}</p>
+              <p className="font-mono text-xs text-text-muted">{device.macAddress}</p>
+            </div>
+          );
+        },
+      }),
+      columnHelper.accessor("lastBatteryPct", {
+        id: "battery",
+        header: "Batterie",
+        cell: (info) => {
+          const device = info.row.original;
+          const battery =
+            thresholds === null ? null : batteryStatus(device.lastBatteryPct, thresholds);
+          if (battery === null) {
+            return (
+              <>
+                <p className="text-sm font-medium text-text-secondary">
+                  {formatPercent(device.lastBatteryPct)}
+                </p>
+                <p className="text-xs text-text-muted">Seuils indisponibles</p>
+              </>
+            );
+          }
+          return (
+            <>
+              <p className={`text-sm font-medium ${toneTextClass(battery.tone)}`}>
+                {`${formatPercent(device.lastBatteryPct)} · ${battery.label}`}
+              </p>
+              <ProgressPill
+                value={device.lastBatteryPct}
+                colorClass={toneBarClass(battery.tone)}
+                className="mt-2 max-w-[160px]"
+              />
+            </>
+          );
+        },
+      }),
+      columnHelper.accessor((row) => row.lastSyncAt ?? row.lastSeenAt, {
+        id: "lastSync",
+        header: "Dernière synchronisation",
+        cell: (info) => {
+          const val = info.getValue();
+          return (
+            <span className="font-tabular text-sm text-text-secondary">
+              {formatLastSeen(val) ?? "—"}
+            </span>
+          );
+        },
+      }),
+      columnHelper.accessor("failedCount", {
+        id: "failedItems",
+        header: "Éléments en échec",
+        cell: (info) => {
+          const count = info.getValue() ?? 0;
+          return (
+            <span
+              className={`text-sm font-medium font-tabular ${
+                count > 0 ? "text-warning-text font-bold" : "text-text-muted"
+              }`}
+            >
+                {count}
+            </span>
+          );
+        },
+      }),
+      columnHelper.accessor((row) => row.continuity, {
+        id: "continuity",
+        header: "Continuité",
+        cell: (info) => {
+          const continuity = info.getValue();
+          if (!continuity) return <span className="text-sm text-text-muted">—</span>;
+          return (
+            <span className="text-sm text-text-secondary">
+              {`${continuity.uniquePatients} patient${
+                continuity.uniquePatients === 1 ? "" : "s"
+              } · ${continuity.crossDevicePatients} inter-appareils`}
+            </span>
+          );
+        },
+      }),
+      columnHelper.accessor("calibrationGain", {
+        id: "gain",
+        header: "Écart de gain",
+        cell: (info) => {
+          const device = info.row.original;
+          const gain =
+            thresholds === null ? null : gainStatus(device.calibrationGain, thresholds);
+          if (gain === null) {
+            return (
+              <>
+                <p className="text-sm font-medium text-text-secondary">
+                  {formatSignedPercent((device.calibrationGain - 1) * 100)}
+                </p>
+                <p className="text-xs text-text-muted">Seuils indisponibles</p>
+              </>
+            );
+          }
+          return (
+            <p className={`text-sm font-medium ${toneTextClass(gain.tone)}`}>
+              {gain.text}
+            </p>
+          );
+        },
+      }),
+    ],
+    [columnHelper, thresholds],
+  );
+
+  const table = useReactTable({
+    data: tableData,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
 
   return (
     <div className="space-y-6">
@@ -83,9 +219,9 @@ export function DevicesView({
         />
         <MetricCard
           label="Échecs de synchronisation"
-          value={failedSessions === null ? "—" : failedSessions}
+          value={totalFailedSessions === null ? "—" : totalFailedSessions}
           caption={
-            failedSessions === null
+            totalFailedSessions === null
               ? "État de synchronisation indisponible"
               : "Sessions conservées sur l’appareil"
           }
@@ -107,7 +243,9 @@ export function DevicesView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[13px] font-medium tracking-wide text-text-label">Appareils</h2>
             <span className="text-xs text-text-secondary">
-              {unavailable ? "Flotte indisponible" : `${devices.length} unité${devices.length > 1 ? "s" : ""}`}
+              {unavailable
+                ? "Flotte indisponible"
+                : `${devices.length} unité${devices.length > 1 ? "s" : ""}`}
             </span>
           </div>
 
@@ -133,68 +271,31 @@ export function DevicesView({
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <caption className="sr-only">Flotte d’appareils DSFAV</caption>
                 <thead>
-                  <tr className="text-xs font-medium uppercase tracking-wide text-text-label">
-                    <th scope="col" className="pb-3 pr-4 font-medium">Appareil</th>
-                    <th scope="col" className="pb-3 pr-4 font-medium">Dernier contact</th>
-                    <th scope="col" className="pb-3 pr-4 font-medium">Batterie</th>
-                    <th scope="col" className="pb-3 font-medium">Écart de gain</th>
-                  </tr>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr
+                      key={headerGroup.id}
+                      className="text-xs font-medium uppercase tracking-wide text-text-label"
+                    >
+                      {headerGroup.headers.map((header) => (
+                        <th key={header.id} scope="col" className="pb-3 pr-4 font-medium">
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(header.column.columnDef.header, header.getContext())}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
                 </thead>
                 <tbody className="divide-y divide-hairline">
-                  {devices.map((device) => {
-                    const battery =
-                      thresholds === null ? null : batteryStatus(device.lastBatteryPct, thresholds);
-                    const gain =
-                      thresholds === null ? null : gainStatus(device.calibrationGain, thresholds);
-                    return (
-                      <tr key={device.id} className="align-top">
-                        <td className="py-3 pr-4">
-                          <p className="font-mono text-sm text-text-primary">
-                            {device.serialNumber}
-                          </p>
-                          <p className="font-mono text-xs text-text-muted">{device.macAddress}</p>
+                  {table.getRowModel().rows.map((row) => (
+                    <tr key={row.id} className="align-top">
+                      {row.getVisibleCells().map((cell) => (
+                        <td key={cell.id} className="py-3 pr-4">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </td>
-                        <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
-                          {formatLastSeen(device.lastSeenAt) ?? "—"}
-                        </td>
-                        <td className="py-3 pr-4">
-                          {battery === null ? (
-                            <>
-                              <p className="text-sm font-medium text-text-secondary">
-                                {formatPercent(device.lastBatteryPct)}
-                              </p>
-                              <p className="text-xs text-text-muted">Seuils indisponibles</p>
-                            </>
-                          ) : (
-                            <>
-                              <p className={`text-sm font-medium ${toneTextClass(battery.tone)}`}>
-                                {`${formatPercent(device.lastBatteryPct)} · ${battery.label}`}
-                              </p>
-                              <ProgressPill
-                                value={device.lastBatteryPct}
-                                colorClass={toneBarClass(battery.tone)}
-                                className="mt-2 max-w-[160px]"
-                              />
-                            </>
-                          )}
-                        </td>
-                        <td className="py-3">
-                          {gain === null ? (
-                            <>
-                              <p className="text-sm font-medium text-text-secondary">
-                                {formatSignedPercent((device.calibrationGain - 1) * 100)}
-                              </p>
-                              <p className="text-xs text-text-muted">Seuils indisponibles</p>
-                            </>
-                          ) : (
-                            <p className={`text-sm font-medium ${toneTextClass(gain.tone)}`}>
-                              {gain.text}
-                            </p>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                      ))}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -238,83 +339,63 @@ export function DevicesView({
         ) : null}
       </div>
 
-      <Card className="space-y-3">
-        <h2 className="text-[13px] font-medium tracking-wide text-text-label">Synchronisation</h2>
-        {syncFailures === undefined ? (
-          <p className="text-sm text-text-secondary">
-            État de synchronisation indisponible pour le moment.
-          </p>
-        ) : syncFailures.length === 0 ? (
-          <p className="text-sm text-text-secondary">Aucune synchronisation en échec.</p>
-        ) : (
-          <div className="space-y-3">
-            {syncFailures.map((failure) => (
-              <div
-                key={failure.deviceSerial}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-critical-tint p-4"
-              >
-                <p className="text-sm text-critical-text">
-                  {`Échec de l’envoi de ${failure.sessionsCount} session${
-                    failure.sessionsCount > 1 ? "s" : ""
-                  } (${failure.deviceSerial}). Elles restent sur l’appareil et ne sont pas perdues.`}
-                </p>
-                <div className="flex flex-col items-end gap-1">
-                  <PillButton type="button" variant="danger" disabled>
-                    Réessayer
-                  </PillButton>
-                  <p className="text-xs text-text-secondary">{SYNC_RETRY_UNAVAILABLE_REASON}</p>
-                </div>
-              </div>
-            ))}
+      {isAdmin || role === "NEPHROLOGIST" ? (
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[13px] font-medium tracking-wide text-text-label">
+              Historique d’étalonnage
+            </h2>
+            <span className="text-xs text-text-secondary">
+              Traçabilité des calibrations au banc
+            </span>
           </div>
-        )}
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="text-[13px] font-medium tracking-wide text-text-label">
-          Continuité du patient
-        </h2>
-        {continuity === undefined ? (
-          <p className="text-sm text-text-secondary">
-            Continuité inter-appareils indisponible pour le moment.
-          </p>
-        ) : continuity.length === 0 ? (
-          <p className="text-sm text-text-secondary">
-            Aucune continuité inter-appareils enregistrée.
-          </p>
-        ) : (
-          <>
-            <ol className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              {continuity.map((point, index) => (
-                <li
-                  key={`${point.idPseudo}-${point.deviceSerial}-${index}`}
-                  className="flex items-center gap-3"
-                >
-                  {index > 0 ? (
-                    <span aria-hidden="true" className="text-text-muted">
-                      →
-                    </span>
-                  ) : null}
-                  <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-well px-4 py-2 text-sm text-text-primary">
-                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-                    <span className="font-mono">
-                      {`${point.idPseudo} · ${point.deviceSerial}`}
-                    </span>
-                    {point.recordedAt ? (
-                      <span className="font-tabular text-xs text-text-secondary">
-                        {formatLastSeen(point.recordedAt)}
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <p className="text-xs text-text-secondary">
-              Rapprochement de baseline automatique d’un appareil à l’autre.
+          {calibrationHistory === undefined || calibrationHistory.length === 0 ? (
+            <p className="text-sm text-text-secondary">
+              Aucun historique d’étalonnage disponible pour le moment.
             </p>
-          </>
-        )}
-      </Card>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <caption className="sr-only">Historique d’étalonnage DSFAV</caption>
+                <thead>
+                  <tr className="text-xs font-medium uppercase tracking-wide text-text-label">
+                    <th scope="col" className="pb-3 pr-4 font-medium">Appareil</th>
+                    <th scope="col" className="pb-3 pr-4 font-medium">Date</th>
+                    <th scope="col" className="pb-3 pr-4 font-medium">Gain mesuré</th>
+                    <th scope="col" className="pb-3 pr-4 font-medium">Motif</th>
+                    <th scope="col" className="pb-3 font-medium">Opérateur</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {calibrationHistory.map((entry) => (
+                    <tr key={entry.id} className="align-top">
+                      <td className="py-3 pr-4 font-mono text-sm text-text-primary">
+                        {devices.find((device) => device.id === entry.entityId)?.serialNumber ??
+                          entry.entityId ??
+                          "—"}
+                      </td>
+                      <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
+                        {formatLastSeen(entry.at) ?? entry.at}
+                      </td>
+                      <td className="py-3 pr-4 font-tabular text-sm text-text-primary">
+                        {entry.after
+                          ? formatSignedPercent((entry.after.calibrationGain - 1) * 100)
+                          : "—"}
+                      </td>
+                      <td className="py-3 pr-4 text-sm text-text-primary">
+                        {entry.after?.reason ?? "—"}
+                      </td>
+                      <td className="py-3 font-mono text-xs text-text-secondary">
+                        {entry.actorRole}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      ) : null}
 
       <div className="pt-2">
         <Disclaimer />

@@ -4,6 +4,7 @@ import { PageTitle } from "@/components/shell/page-title";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
 import {
   getActiveClinicalConfig,
+  getCalibrationHistory,
   getDevices,
   getSessionRole,
 } from "@/features/devices/data/devices-api";
@@ -32,7 +33,6 @@ async function DevicesData() {
 
   const rolePromise = getSessionRole();
   const configPromise = getActiveClinicalConfig();
-
   let devices: ApiDeviceSummary[] = [];
   let unavailable = false;
 
@@ -43,12 +43,17 @@ async function DevicesData() {
   }
 
   const [role, config] = await Promise.all([rolePromise, configPromise]);
+  const calibrationHistory =
+    role === "ADMIN" || role === "NEPHROLOGIST"
+      ? await getCalibrationHistory(devices)
+      : undefined;
 
   return (
     <DevicesView
       devices={devices}
       role={role}
       thresholds={resolveDeviceThresholds(config)}
+      calibrationHistory={calibrationHistory}
       unavailable={unavailable}
       onCalibrate={calibrateDeviceAction}
     />

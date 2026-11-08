@@ -10,17 +10,6 @@ export interface DeviceThresholds {
   gainTolerancePct: number;
 }
 
-export interface SyncFailureView {
-  deviceSerial: string;
-  sessionsCount: number;
-}
-
-export interface ContinuityPointView {
-  idPseudo: string;
-  deviceSerial: string;
-  recordedAt: string | null;
-}
-
 export interface CalibrationState {
   error: string | null;
   ok: boolean;
@@ -31,12 +20,17 @@ export type CalibrationAction = (
   formData: FormData,
 ) => Promise<CalibrationState>;
 
+export type CalibrationAuditDetails = { calibrationGain: number; reason: string };
+export type CalibrationAuditEvent = Omit<
+  components["schemas"]["AuditEventSummary"],
+  "after"
+> & { after: CalibrationAuditDetails | null };
+
 export interface DevicesViewProps {
   devices: ApiDeviceSummary[];
   role: UserRole | null;
   thresholds: DeviceThresholds | null;
-  syncFailures?: SyncFailureView[];
-  continuity?: ContinuityPointView[];
+  calibrationHistory?: CalibrationAuditEvent[];
   unavailable?: boolean;
   onCalibrate?: CalibrationAction;
 }
