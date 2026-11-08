@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { Card } from "@/components/ui/card";
 import { HttpError } from "@/libs/http/fetcher";
 import {
@@ -21,7 +23,17 @@ interface PatientDetailPageProps {
   params: Promise<{ idPseudo: string }>;
 }
 
-export default async function PatientDetailPage({ params }: PatientDetailPageProps) {
+export default function PatientDetailPage({ params }: PatientDetailPageProps) {
+  return (
+    <div className="space-y-6">
+      <Suspense fallback={<PageSkeleton />}>
+        <PatientDetailData params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function PatientDetailData({ params }: PatientDetailPageProps) {
   await connection();
   const { idPseudo } = await params;
 
@@ -45,24 +57,22 @@ export default async function PatientDetailPage({ params }: PatientDetailPagePro
 
   if (failure || !history) {
     return (
-      <div className="space-y-6">
-        <Card className="space-y-3">
-          <h1 className="text-2xl font-semibold text-text-primary">
-            {failure === "NOT_FOUND" ? "Dossier introuvable" : "Données indisponibles"}
-          </h1>
-          <p className="text-sm text-text-secondary">
-            {failure === "NOT_FOUND"
-              ? "Aucun dossier ne correspond à ce code pseudonymisé."
-              : "Le dossier n’a pas pu être chargé."}
-          </p>
-          <Link
-            href={failure === "NOT_FOUND" ? "/patients" : `/patients/${idPseudo}`}
-            className="text-sm font-medium text-primary underline underline-offset-4"
-          >
-            {failure === "NOT_FOUND" ? "Retour à la liste" : "Réessayer"}
-          </Link>
-        </Card>
-      </div>
+      <Card className="space-y-3">
+        <h1 className="text-2xl font-semibold text-text-primary">
+          {failure === "NOT_FOUND" ? "Dossier introuvable" : "Données indisponibles"}
+        </h1>
+        <p className="text-sm text-text-secondary">
+          {failure === "NOT_FOUND"
+            ? "Aucun dossier ne correspond à ce code pseudonymisé."
+            : "Le dossier n’a pas pu être chargé."}
+        </p>
+        <Link
+          href={failure === "NOT_FOUND" ? "/patients" : `/patients/${idPseudo}`}
+          className="text-sm font-medium text-primary underline underline-offset-4"
+        >
+          {failure === "NOT_FOUND" ? "Retour à la liste" : "Réessayer"}
+        </Link>
+      </Card>
     );
   }
 

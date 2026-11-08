@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 import {
   getActiveClinicalConfig,
   getDevices,
@@ -10,7 +12,22 @@ import type { ApiDeviceSummary } from "@/features/devices/model/types";
 import { DevicesView } from "@/features/devices/ui/devices-view";
 import { calibrateDeviceAction } from "./actions";
 
-export default async function DevicesPage() {
+export default function DevicesPage() {
+  return (
+    <div className="space-y-6">
+      <PageTitle
+        first="Flotte DSFAV"
+        rest="et synchronisation"
+        subtitle="Appareils, batterie et écart de gain de la flotte"
+      />
+      <Suspense fallback={<PageSkeleton />}>
+        <DevicesData />
+      </Suspense>
+    </div>
+  );
+}
+
+async function DevicesData() {
   await connection();
 
   const rolePromise = getSessionRole();
@@ -28,19 +45,12 @@ export default async function DevicesPage() {
   const [role, config] = await Promise.all([rolePromise, configPromise]);
 
   return (
-    <div className="space-y-6">
-      <PageTitle
-        first="Flotte DSFAV"
-        rest="et synchronisation"
-        subtitle="Appareils, batterie et écart de gain de la flotte"
-      />
-      <DevicesView
-        devices={devices}
-        role={role}
-        thresholds={resolveDeviceThresholds(config)}
-        unavailable={unavailable}
-        onCalibrate={calibrateDeviceAction}
-      />
-    </div>
+    <DevicesView
+      devices={devices}
+      role={role}
+      thresholds={resolveDeviceThresholds(config)}
+      unavailable={unavailable}
+      onCalibrate={calibrateDeviceAction}
+    />
   );
 }
