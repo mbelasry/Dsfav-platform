@@ -246,7 +246,7 @@ async def run_device(args: argparse.Namespace, scenario: Scenario, token: str) -
         _emit({"type": "captureDone", "measurementId": measurement_id})
         payload = encode_raw(scenario.adxl, scenario.lis, scenario.pressure_kpa)
         _emit({"type": "rawUpload", "measurementId": measurement_id, "raw_bytes": len(payload)})
-        result = await upload_raw(args.api, measurement_id, token, payload)
+        result = await upload_raw(args.api, measurement_id, user_token, payload)
         _emit(result)
     return 0
 
