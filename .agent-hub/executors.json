@@ -1,23 +1,20 @@
 {
   "buildOrder": [
-    "codex",
-    "agy",
-    "opencode-ds",
-    "opencode"
+    "codex"
   ],
   "reviewOrder": [
     "agy",
-    "codex",
-    "opencode"
+    "codex"
   ],
   "sharedReviewers": [],
   "executors": [
     {
       "name": "agy",
       "kind": "both",
-      "maxSessions": 5,
-      "buildCmd": "agy",
+      "maxSessions": 2,
+      "buildCmd": "node",
       "buildExtraArgs": [
+        ".agent-hub/tools/agy-rotate.mjs",
         "-p",
         "{msg}",
         "--output-format",
@@ -26,10 +23,10 @@
       ],
       "watch": "agy --conversation {sid}",
       "restore": "Check your Antigravity / Gemini quota, or switch model with --model.",
-      "disabled": false,
       "maxReviews": 2,
-      "reviewCmd": "agy",
+      "reviewCmd": "node",
       "reviewExtraArgs": [
+        ".agent-hub/tools/agy-rotate.mjs",
         "-p",
         "{msg}",
         "--mode",
@@ -38,8 +35,9 @@
         "stream-json",
         "--dangerously-skip-permissions"
       ],
-      "note": "Antigravity CLI. Add the project folder to trustedWorkspaces in ~/.gemini/antigravity-cli/settings.json. For several Google accounts set buildCmd/reviewCmd to \"agy-rotate\" (engine/tools/agy-rotate.mjs + agy-profiles.ps1, see references/executors.md section 6).",
+      "note": "rotates Google profiles via agy-rotate.mjs (skips a limited profile 30 min). Shares the Windows login with other projects.",
       "interactiveArgs": [
+        ".agent-hub/tools/agy-rotate.mjs",
         "--dangerously-skip-permissions",
         "-i",
         "{msg}"
@@ -64,7 +62,7 @@
       ],
       "watch": "opencode attach http://127.0.0.1:4096  (or: opencode -s {sid})",
       "restore": "Check the OpenCode Go subscription (opencode auth list).",
-      "disabled": false,
+      "disabled": true,
       "maxReviews": 2,
       "reviewCmd": "opencode",
       "reviewExtraArgs": [
@@ -85,7 +83,8 @@
         "{model}",
         "--prompt",
         "{msg}"
-      ]
+      ],
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "opencode-ds",
@@ -106,7 +105,7 @@
       ],
       "watch": "opencode attach http://127.0.0.1:4096  (or: opencode -s {sid})",
       "restore": "Check the OpenCode Go subscription (opencode auth list).",
-      "disabled": false,
+      "disabled": true,
       "maxReviews": 2,
       "reviewCmd": "opencode",
       "reviewExtraArgs": [
@@ -127,7 +126,8 @@
         "{model}",
         "--prompt",
         "{msg}"
-      ]
+      ],
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "claude-grok",
@@ -377,14 +377,13 @@
     {
       "name": "codex",
       "kind": "reviewer",
-      "maxSessions": 2,
+      "maxSessions": 4,
       "buildCmd": "codex",
       "buildExtraArgs": [
         "exec",
         "--json",
         "--skip-git-repo-check",
-        "--sandbox",
-        "workspace-write",
+        "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
       ],
       "reviewCmd": "codex",
@@ -405,10 +404,10 @@
       "disabled": false,
       "maxReviews": 2,
       "interactiveArgs": [
-        "--sandbox",
-        "workspace-write",
+        "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
-      ]
+      ],
+      "note": "Build and interactive run with full bypass (no sandbox, no approval prompts); reviews stay read-only."
     },
     {
       "name": "cursor",
@@ -465,7 +464,8 @@
       "tier": 1,
       "fit": "complex frontend and visual coding loops",
       "disabled": true,
-      "disabledNote": "Owner 2026-10-18: GLM-5.3 free endpoint returns 503 Endpoint is unavailable. Do not use until fixed; remove this flag to re-enable."
+      "disabledNote": "Owner 2026-10-18: GLM-5.3 free endpoint returns 503 Endpoint is unavailable. Do not use until fixed; remove this flag to re-enable.",
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "oc-nemo-vl",
@@ -491,7 +491,8 @@
       "tier": 2,
       "fit": "screenshot and log checks only (owner 2026-10-18)",
       "restriction": "No code audits, page reworks or builds: on 2026-10-18 it returned 2-7 findings where DeepSeek found 28-30, and one rework invented 24 of 24 evidence quotes.",
-      "disabled": true
+      "disabled": true,
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "oc-nemo-fast",
@@ -516,7 +517,8 @@
       "restore": "Check the opencode provider key and balance (opencode auth list).",
       "tier": 3,
       "fit": "small refactors, formatting, boilerplate",
-      "disabled": true
+      "disabled": true,
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "oc-nemo-ultra",
@@ -541,7 +543,8 @@
       "restore": "Check the opencode provider key and balance (opencode auth list).",
       "tier": 3,
       "fit": "small refactors, formatting, boilerplate",
-      "disabled": true
+      "disabled": true,
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "oc-mimo",
@@ -566,7 +569,8 @@
       "restore": "Check the opencode provider key and balance (opencode auth list).",
       "tier": 4,
       "fit": "light ops, simple scripts, runtime chores",
-      "disabled": true
+      "disabled": true,
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "oc-bunny",
@@ -591,7 +595,8 @@
       "restore": "Check the opencode provider key and balance (opencode auth list).",
       "tier": 4,
       "fit": "light ops, simple scripts, runtime chores",
-      "disabled": true
+      "disabled": true,
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     },
     {
       "name": "codex-rot",
@@ -605,8 +610,7 @@
         "exec",
         "--json",
         "--skip-git-repo-check",
-        "--sandbox",
-        "workspace-write",
+        "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
       ],
       "interactiveArgs": [
@@ -614,8 +618,7 @@
         "codex",
         "--interactive",
         "--",
-        "--sandbox",
-        "workspace-write",
+        "--dangerously-bypass-approvals-and-sandbox",
         "{msg}"
       ],
       "reviewCmd": "agent-accounts",
@@ -634,7 +637,7 @@
       ],
       "watch": "agent-accounts resume codex {sid}",
       "restore": "All Codex accounts are out of quota: agent-accounts status. Wait for the earliest reset, or add an account: agent-accounts add codex <name>.",
-      "note": "Rotates between saved accounts with agent-accounts (https://github.com/gloxoss/agent-accounts). Off until you save accounts: agent-accounts import <provider> <name>, then raise maxSessions."
+      "note": "Rotates between saved accounts with agent-accounts (https://github.com/gloxoss/agent-accounts). Off until you save accounts: agent-accounts import <provider> <name>, then raise maxSessions. Build and interactive run with full bypass (no sandbox, no approval prompts); reviews stay read-only."
     },
     {
       "name": "claude-rot",
@@ -695,6 +698,49 @@
       "watch": "agy --conversation {sid}",
       "restore": "All agy accounts are out of credits: agent-accounts status. Check the Antigravity usage page for the reset.",
       "note": "Rotates between saved accounts with agent-accounts (https://github.com/gloxoss/agent-accounts). Off until you save accounts: agent-accounts import <provider> <name>, then raise maxSessions."
+    },
+    {
+      "name": "oc-zai",
+      "kind": "builder",
+      "maxSessions": 3,
+      "model": "zai/glm-4.6",
+      "buildCmd": "opencode",
+      "buildExtraArgs": [
+        "run",
+        "-m",
+        "{model}",
+        "--format",
+        "json",
+        "--title",
+        "{job}",
+        "{attach}",
+        "{msg}"
+      ],
+      "watch": "opencode attach http://127.0.0.1:4096  (or: opencode -s {sid})",
+      "restore": "Check the OpenCode Go subscription (opencode auth list).",
+      "disabled": true,
+      "maxReviews": 2,
+      "reviewCmd": "opencode",
+      "reviewExtraArgs": [
+        "run",
+        "--agent",
+        "audit",
+        "-m",
+        "{model}",
+        "--format",
+        "json",
+        "--title",
+        "{job}",
+        "{attach}",
+        "{msg}"
+      ],
+      "interactiveArgs": [
+        "-m",
+        "{model}",
+        "--prompt",
+        "{msg}"
+      ],
+      "note": "retired by the owner 2026-11-08: use codex and agy only"
     }
   ]
 }
