@@ -49,3 +49,5 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 - **Flaky `realtime.e2e-spec.ts` (2026-11-08).** Failed once in a parallel full run, then passed three times. Likely a timing race; rerun with `--runInBand` to confirm before changing it.
 
 - **Failed sync items cannot be listed or retried from the UI (2026-11-08, T-w04).** `POST /sync-queue/{id}/retry` (nurse only) needs a SyncQueueItem id, but `DeviceSummary` only exposes `failedCount`. Add a nurse-visible `failedItems[{id, idempotencyKey, lastError}]` to the device detail contract, then the retry button on the device screen. The battery-trend chart was dropped (canonical spec only needs the last battery percentage).
+
+- **Config version history and admin drafts have no API (2026-11-08, T-w06).** Only `GET /config/active`, `POST /config/threshold-proposals` and `.../approve` exist. Add `GET /config/versions` (history with status, author, reviewer, dates) and an ADMIN draft route (canonical spec section 10: admin may only draft), then the history list and admin draft form on the settings page.
