@@ -45,3 +45,7 @@ Effect: installed in apps/web-nextjs; task T-s18 migrates the charts and widgets
 ## D-011 · 2026-11-08 · Motion epochs are aligned, non-overlapping 1 s windows; gravity removed per axis
 Why: the LIS2DW12 signal contains 1 g of gravity, and overlapping windows made a 2 s motion burst mask 3 seconds, breaking golden test G3. A median of the vector magnitude failed on long bursts (G4).
 Effect: `gate.py` uses aligned 1 s epochs and subtracts the per-axis median before the RMS. Gain stays a multiplier; the API sends `1/deviceGain`. Golden tests G1-G9 pass (25/25 DSP tests).
+
+## D-012 · 2026-11-08 · Browser offline queue removed; capture resumes by measurement id
+Why: the browser never holds the raw capture. The device keeps it and syncs through `POST /devices/sync`, already proven by the [NO-LOSS] API e2e and the simulator link-drop step. The old `libs/offline/queue.ts` payload (deviceSerial, patient, rawB64) cannot be built from the WebSocket capture session, so it was dead code.
+Effect: `libs/offline` deleted. `features/capture` keeps `measurementId`, patient pseudonym and device in sessionStorage and resumes the same server measurement after a reload, API loss or re-login, never creating a second one. Proven by `e2e/tests/offline.spec.ts` (run on a production build because dev hot reload aborts the page).
