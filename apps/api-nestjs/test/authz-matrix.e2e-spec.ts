@@ -7,6 +7,10 @@ import { HttpExceptionFilter } from '../src/common/http-exception.filter.js';
 import { CLINICAL_DISCLAIMER } from '../src/common/constants.js';
 import { PrismaService } from '../src/common/prisma.service.js';
 
+import { DiscoveryModule, DiscoveryService } from '@nestjs/core';
+import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants.js';
+import { RequestMethod } from '@nestjs/common';
+
 const AUTHZ_MEASUREMENT_KEY = 'test-authz-matrix-001';
 const SEEDED_PATIENT_PSEUDO = 'PT-CAS-8841';
 const SEEDED_BASELINE_ID = 'bv-8841-001';
@@ -24,7 +28,7 @@ describe('Auth & Authorization Matrix (e2e)', () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [AppModule, DiscoveryModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -118,6 +122,153 @@ describe('Auth & Authorization Matrix (e2e)', () => {
   }, 30000);
 
   describe('Authentication [AUTHZ-MATRIX]', () => {
+    it('[AUTHZ-MATRIX] enumerates real AppModule routes and verifies token gate and role access for EVERY route', async () => {
+      const discovery = app.get(DiscoveryService);
+      const controllers = discovery.getControllers();
+      const routes: Array<{ method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'; path: string; key: string }> = [];
+
+      const methodNames: Record<number, 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'> = {
+        [RequestMethod.GET]: 'GET',
+        [RequestMethod.POST]: 'POST',
+        [RequestMethod.PUT]: 'PUT',
+        [RequestMethod.DELETE]: 'DELETE',
+        [RequestMethod.PATCH]: 'PATCH',
+      };
+
+      for (const wrapper of controllers) {
+        const { metatype, instance } = wrapper;
+        if (!metatype || !instance) continue;
+        const controllerPath = Reflect.getMetadata(PATH_METADATA, metatype) ?? '';
+        const prototype = Object.getPrototypeOf(instance);
+        const propNames = Object.getOwnPropertyNames(prototype);
+
+        for (const prop of propNames) {
+          if (prop === 'constructor') continue;
+          const methodRef = prototype[prop];
+          if (typeof methodRef !== 'function') continue;
+          const routePath = Reflect.getMetadata(PATH_METADATA, methodRef);
+          const requestMethod = Reflect.getMetadata(METHOD_METADATA, methodRef);
+          if (routePath !== undefined && requestMethod !== undefined) {
+            const rawPath = `${controllerPath}/${routePath}`
+              .replace(/\/+/g, '/')
+              .replace(/\/$/, '');
+            const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+            const method = methodNames[requestMethod] ?? 'GET';
+            routes.push({
+              method,
+              path: normalizedPath,
+              key: `${method} ${normalizedPath}`,
+            });
+          }
+        }
+      }
+
+      type RoleExpectation = {
+        NURSE: boolean;
+        NEPHROLOGIST: boolean;
+        INTERN: boolean;
+        ADMIN: boolean;
+      };
+
+      const ROUTE_AUTHZ_EXPECTATIONS: Record<string, RoleExpectation> = {
+        'GET /health': { NURSE: true, NEPHROLOGIST: true, INTERN: true, ADMIN: true },
+        'POST /auth/login': { NURSE: true, NEPHROLOGIST: true, INTERN: true, ADMIN: true },
+        'GET /me': { NURSE: true, NEPHROLOGIST: true, INTERN: true, ADMIN: true },
+        'GET /patients': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /patients': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /patients/:idPseudo': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /patients/:idPseudo/history': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /patients/:idPseudo/rebaseline': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /patients/:idPseudo/notes': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /patients/:idPseudo/notes': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /patients/:idPseudo/follow-ups': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /patients/:idPseudo/baseline-versions': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /patients/:idPseudo/follow-up-intents': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /measurements': { NURSE: true, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'PUT /measurements/:id/raw': { NURSE: true, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'POST /measurements/:id/abandon': { NURSE: true, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'GET /queue': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /measurements/:id': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /audit': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: true },
+        'GET /config/active': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: true },
+        'POST /config/threshold-proposals': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'POST /config/threshold-proposals/:id/approve': { NURSE: false, NEPHROLOGIST: true, INTERN: false, ADMIN: false },
+        'GET /devices': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: true },
+        'GET /devices/:id': { NURSE: true, NEPHROLOGIST: true, INTERN: false, ADMIN: true },
+        'POST /devices/:id/calibration': { NURSE: false, NEPHROLOGIST: false, INTERN: false, ADMIN: true },
+        'POST /devices/sync': { NURSE: true, NEPHROLOGIST: false, INTERN: false, ADMIN: false },
+        'POST /sync-queue/:id/retry': { NURSE: true, NEPHROLOGIST: false, INTERN: false, ADMIN: false },
+        'GET /bench/sessions': { NURSE: false, NEPHROLOGIST: true, INTERN: true, ADMIN: false },
+        'POST /bench/sessions': { NURSE: false, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'POST /bench/sessions/:id/palpation': { NURSE: false, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'POST /bench/sessions/:id/capture': { NURSE: false, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'POST /bench/reports/import': { NURSE: false, NEPHROLOGIST: false, INTERN: true, ADMIN: false },
+        'GET /users': { NURSE: false, NEPHROLOGIST: false, INTERN: false, ADMIN: true },
+      };
+
+      const tokens: Record<keyof RoleExpectation, string> = {
+        NURSE: nurseToken,
+        NEPHROLOGIST: nephroToken,
+        INTERN: internToken,
+        ADMIN: adminToken,
+      };
+
+      function resolveUrl(pattern: string): string {
+        return pattern
+          .replace(':idPseudo', SEEDED_PATIENT_PSEUDO)
+          .replace(':id', authzMeasurementId || 'dev-01-001');
+      }
+
+      function makeRequest(method: string, url: string, token?: string) {
+        const req = (request(app.getHttpServer()) as any)[method.toLowerCase()](url);
+        if (token) {
+          req.set('Authorization', `Bearer ${token}`);
+        }
+        return req;
+      }
+
+      for (const r of routes) {
+        const expected = ROUTE_AUTHZ_EXPECTATIONS[r.key];
+        if (!expected) {
+          throw new Error(`[AUTHZ-MATRIX] New route '${r.key}' has no entry in ROUTE_AUTHZ_EXPECTATIONS!`);
+        }
+
+        const url = resolveUrl(r.path);
+
+        // 1. Without token: must be 401 except for public endpoints
+        if (r.key === 'GET /health' || r.key === 'POST /auth/login') {
+          const res = await makeRequest(r.method, url);
+          expect(res.status).not.toBe(401);
+        } else {
+          const res = await makeRequest(r.method, url);
+          expect(res.status).toBe(401);
+          expect(res.body).toMatchObject({
+            code: 'UNAUTHORIZED',
+            retryable: false,
+          });
+        }
+
+        // 2. Role tokens: test every role against the route
+        for (const [role, token] of Object.entries(tokens) as Array<[keyof RoleExpectation, string]>) {
+          const allowed = expected[role];
+          const res = await makeRequest(r.method, url, token);
+          if (allowed) {
+            if (res.status === 401 || res.status === 403) {
+              throw new Error(`[AUTHZ-MATRIX] Route '${r.key}' should be ALLOWED for ${role}, but received ${res.status}: ${JSON.stringify(res.body)}`);
+            }
+          } else {
+            if (res.status !== 403) {
+              throw new Error(`[AUTHZ-MATRIX] Route '${r.key}' should be FORBIDDEN (403) for ${role}, but received ${res.status}: ${JSON.stringify(res.body)}`);
+            }
+            expect(res.body).toMatchObject({
+              code: 'FORBIDDEN',
+              retryable: false,
+            });
+          }
+        }
+      }
+    }, 30000);
+
     it('[AUTHZ-MATRIX] PrismaService runs real SQL against the seeded database', async () => {
       const rows = (await prisma.$queryRawUnsafe(
         'SELECT count(*)::int AS count FROM "User"',

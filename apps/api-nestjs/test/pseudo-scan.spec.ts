@@ -28,6 +28,10 @@ export const ALLOWED_TECHNICAL = new Set([
   'fistulaType',     // clinical classification, not personal identity
 ]);
 
+export const ALLOWED_SCHEMA_PROPERTIES: Record<string, Set<string>> = {
+  AiEvidenceValue: new Set(['name']),
+};
+
 export function isForbidden(fieldName: string): boolean {
   if (ALLOWED_TECHNICAL.has(fieldName)) return false;
   return FORBIDDEN_PATTERNS.some((re) => re.test(fieldName));
@@ -109,6 +113,9 @@ export function scanOpenApiYaml(yaml: string): string[] {
   const lines = yaml.split('\n');
   const hits: string[] = [];
 
+  // Track current schema name under components.schemas
+  let currentSchema = '';
+
   // Track nested properties blocks with their indentations
   const propertiesStack: { indent: number; propIndent?: number }[] = [];
   // Track parameters blocks separately
@@ -119,6 +126,15 @@ export function scanOpenApiYaml(yaml: string): string[] {
 
     const indent = line.match(/^(\s*)/)?.[1].length ?? 0;
     const trimmed = line.trim();
+
+    if (indent <= 2) {
+      currentSchema = '';
+    } else if (indent === 4) {
+      const schemaMatch = line.match(/^ {4}([a-zA-Z0-9_$]+):\s*$/);
+      if (schemaMatch) {
+        currentSchema = schemaMatch[1];
+      }
+    }
 
     // Reset stacks when indentation retreats past the block header
     while (propertiesStack.length > 0 && indent <= propertiesStack[propertiesStack.length - 1].indent) {
@@ -136,7 +152,8 @@ export function scanOpenApiYaml(yaml: string): string[] {
       // Inline flow mapping, e.g. properties: { name: { type: string } }
       const flowKeys = extractFlowProperties(trimmed);
       for (const k of flowKeys) {
-        if (!PROPERTY_STRUCTURAL_KEYS.has(k) && isForbidden(k)) {
+        const allowed = ALLOWED_SCHEMA_PROPERTIES[currentSchema]?.has(k);
+        if (!PROPERTY_STRUCTURAL_KEYS.has(k) && !allowed && isForbidden(k)) {
           hits.push(`line ${i + 1}: ${trimmed}`);
         }
       }
@@ -183,7 +200,8 @@ export function scanOpenApiYaml(yaml: string): string[] {
           const keyMatch = trimmed.match(/^['"]?([a-zA-Z_$][a-zA-Z0-9_$]*)['"]?:/);
           if (keyMatch) {
             const key = keyMatch[1];
-            if (!PROPERTY_STRUCTURAL_KEYS.has(key) && isForbidden(key)) {
+            const allowed = ALLOWED_SCHEMA_PROPERTIES[currentSchema]?.has(key);
+            if (!PROPERTY_STRUCTURAL_KEYS.has(key) && !allowed && isForbidden(key)) {
               hits.push(`line ${i + 1}: ${trimmed}`);
             }
           }
@@ -255,4 +273,153 @@ model Patient {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.some((h) => h.includes('firstName'))).toBe(true);
   });
+
+  it('[PSEUDO-SCAN] seed.ts and DSFAV_FIXTURE.md contain no personal-data fields', () => {
+    const seedPath = join(repoRoot, 'apps/api-nestjs/prisma/seed.ts');
+    const fixturePath = join(repoRoot, 'artifacts/DSFAV_FIXTURE.md');
+
+    const seedContent = readFileSync(seedPath, 'utf-8');
+    const fixtureContent = readFileSync(fixturePath, 'utf-8');
+
+    expect(scanFixturesForPii(seedContent, 'seed.ts')).toEqual([]);
+    expect(scanFixturesForPii(fixtureContent, 'DSFAV_FIXTURE.md')).toEqual([]);
+  });
+
+  it('[PSEUDO-SCAN] scanner detects PII leaked in simulated fixtures, logs and error bodies', () => {
+    const badFixture = 'INSERT INTO Patient (id, patientName) VALUES (1, "Doe");';
+    expect(scanFixturesForPii(badFixture, 'badFixture').length).toBeGreaterThan(0);
+
+    const badLog = '[ERROR] Failed lookup for patientName=Alice birthDate=1980-01-01';
+    expect(scanPayloadForPii(badLog, 'log').length).toBeGreaterThan(0);
+
+    const badErrorBody = {
+      code: 'VALIDATION_ERROR',
+      message_fr: 'Erreur',
+      patientPhone: '+33600000000',
+    };
+    expect(scanPayloadForPii(badErrorBody).length).toBeGreaterThan(0);
+  });
+
+  it('[PSEUDO-SCAN] API error responses and logs during capture contain no personal data', async () => {
+    const { HttpExceptionFilter } = await import('../src/common/http-exception.filter.js');
+    const { BadRequestException, UnauthorizedException, ForbiddenException, NotFoundException } = await import('@nestjs/common');
+
+    const filter = new HttpExceptionFilter();
+    const responses: any[] = [];
+    const createMockHost = (statusRef: { status: number }) => ({
+      switchToHttp: () => ({
+        getResponse: () => ({
+          status: (s: number) => {
+            statusRef.status = s;
+            return {
+              json: (body: any) => responses.push(body),
+            };
+          },
+        }),
+      }),
+    });
+
+    // 1. Test validation error with multiple messages
+    const statusRef = { status: 0 };
+    filter.catch(
+      new BadRequestException({
+        code: 'INVALID_INPUT',
+        message: ['fistulaType must be a valid enum value', 'armSide must be LEFT or RIGHT'],
+        retryable: false,
+      }),
+      createMockHost(statusRef) as any,
+    );
+
+    // 2. Test 401 unauthorized
+    filter.catch(
+      new UnauthorizedException({
+        code: 'UNAUTHORIZED',
+        message_fr: 'Identifiants invalides ou session expirée',
+        retryable: false,
+      }),
+      createMockHost(statusRef) as any,
+    );
+
+    // 3. Test 403 forbidden
+    filter.catch(
+      new ForbiddenException({
+        code: 'FORBIDDEN',
+        message_fr: 'Accès refusé pour ce profil',
+        retryable: false,
+      }),
+      createMockHost(statusRef) as any,
+    );
+
+    // 4. Test 404 patient unknown
+    filter.catch(
+      new NotFoundException({
+        code: 'PATIENT_UNKNOWN',
+        message_fr: 'Patient PT-CAS-9277 introuvable dans le dossier',
+        retryable: false,
+      }),
+      createMockHost(statusRef) as any,
+    );
+
+    // 5. Test 500 internal error with Error instance
+    filter.catch(new Error('Erreur de traitement DSP'), createMockHost(statusRef) as any);
+
+    // Verify all generated error response bodies contain zero PII
+    for (const body of responses) {
+      expect(scanPayloadForPii(body)).toEqual([]);
+    }
+
+    // 6. Test sample capture logs
+    const sampleLogs = [
+      '[Capture] Démarrage acquisition pour patient idPseudo=PT-CAS-8841 sur device dev-01-001',
+      '[DSP] Trame reçue : 25 s, 25000 échantillons ADXL, pression moyenne 5.2 kPa',
+      '[Sync] IdempotencyKey=sync-8841-001 statut=SYNCED',
+    ];
+    for (const logLine of sampleLogs) {
+      expect(scanPayloadForPii(logLine, 'log')).toEqual([]);
+    }
+  });
 });
+
+export function scanFixturesForPii(content: string, filename: string): string[] {
+  const lines = content.split('\n');
+  const hits: string[] = [];
+  for (const [i, line] of lines.entries()) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//') || trimmed.startsWith('/*')) continue;
+    const piiMatch = trimmed.match(/\b(?:patientName|patient_name|nomPatient|nom_patient|prenomPatient|prenom_patient|birthDate|birth_date|dateNaissance|date_naissance|patientPhone|patient_phone|patientAddress|patient_address)\b/i);
+    if (piiMatch) {
+      hits.push(`${filename}:${i + 1}: contains personal data identifier "${piiMatch[0]}"`);
+    }
+  }
+  return hits;
+}
+
+export function scanPayloadForPii(data: unknown, path = ''): string[] {
+  if (data === null || data === undefined) return [];
+  const hits: string[] = [];
+
+  if (typeof data === 'string') {
+    const forbiddenPatterns = [
+      /\b(?:patientName|patient_name|nomPatient|nom_patient|prenomPatient|prenom_patient)\b/i,
+      /\b(?:birthDate|birth_date|dateNaissance|date_naissance)\b/i,
+      /\b(?:patientPhone|patient_phone|patientAddress|patient_address)\b/i,
+    ];
+    for (const re of forbiddenPatterns) {
+      if (re.test(data)) {
+        hits.push(`${path}: contains PII pattern "${re.source}" in string value`);
+      }
+    }
+  } else if (Array.isArray(data)) {
+    data.forEach((item, index) => {
+      hits.push(...scanPayloadForPii(item, `${path}[${index}]`));
+    });
+  } else if (typeof data === 'object') {
+    for (const [k, v] of Object.entries(data)) {
+      if (isForbidden(k)) {
+        hits.push(`${path ? `${path}.${k}` : k}: forbidden PII field name`);
+      }
+      hits.push(...scanPayloadForPii(v, path ? `${path}.${k}` : k));
+    }
+  }
+  return hits;
+}

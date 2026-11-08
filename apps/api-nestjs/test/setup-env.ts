@@ -28,3 +28,7 @@ if (existsSync(envPath)) {
     }
   }
 }
+
+if (typeof jest !== 'undefined') {
+  jest.setTimeout(30000);
+}

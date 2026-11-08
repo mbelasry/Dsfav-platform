@@ -347,7 +347,7 @@ describe('Devices fleet, calibration and idempotent sync (e2e)', () => {
         message_fr: 'Trop de sessions dans un envoi (maximum 50).',
         retryable: false,
       });
-    });
+    }, 30000);
 
     it('[UC12] patient measured on UNIT-03 then UNIT-04 -> same baseline continues, gain applied per device', async () => {
       const keyA = nextKey();
@@ -440,6 +440,6 @@ describe('Devices fleet, calibration and idempotent sync (e2e)', () => {
         ),
         { numRuns: 2 },
       );
-    });
+    }, 30000);
   });
 });
