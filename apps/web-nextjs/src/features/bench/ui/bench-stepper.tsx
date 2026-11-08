@@ -1,4 +1,5 @@
 import type { BenchStep } from "../model/types";
+import { Check } from "lucide-react";
 
 const STEPS = [
   { number: 1, label: "Configurer" },
@@ -31,17 +32,7 @@ export function BenchStepper({ current }: { current: BenchStep }) {
               }`}
             >
               {done ? (
-                <svg
-                  className="h-3.5 w-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
                 step.number
               )}

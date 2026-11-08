@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import type uPlot from "uplot";
+import { CircleAlert } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
 import {
   type ClinicalPressureThresholds,
@@ -64,7 +66,11 @@ export function LiveSignal({
   onRetry,
   className = "",
 }: LiveSignalProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const plotHostRef = useRef<HTMLDivElement | null>(null);
+  const plotRef = useRef<uPlot | null>(null);
+  const framesRef = useRef(frames);
+  const artifactIntervalsRef = useRef(artifactIntervals);
+  const hasRealDataRef = useRef(frames.length > 0);
   const systemPrefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -83,6 +89,12 @@ export function LiveSignal({
   const isPressureStable = stablePressureSec >= PRESSURE_STABLE_REQUIRED_SEC;
   const formattedStableSec = stablePressureSec.toFixed(1).replace(".", ",");
 
+  useEffect(() => {
+    framesRef.current = frames;
+    artifactIntervalsRef.current = artifactIntervals;
+    hasRealDataRef.current = frames.length > 0;
+  }, [artifactIntervals, frames]);
+
   let disabledReasonText = "";
   if (isPressureTooLow) {
     disabledReasonText = `S’active à partir de ${minKpa.toFixed(1).replace(".", ",")} kPa · appui insuffisant`;
@@ -92,137 +104,73 @@ export function LiveSignal({
     disabledReasonText = `Maintenez un appui stable ${PRESSURE_STABLE_REQUIRED_SEC.toFixed(1).replace(".", ",")} s avant de démarrer (${formattedStableSec} s)`;
   }
 
-  // Canvas drawing loop
+  // uPlot owns the high-frequency drawing surface so incoming frames do not
+  // require a React render for every plotted point.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-
-    function renderFrame() {
-      if (!canvas || !ctx) return;
-      const width = canvas.width;
-      const height = canvas.height;
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Background soft tile #F5F6FA is handled by CSS, canvas is transparent
-
-      // Dotted horizontal center line
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "rgba(138, 143, 163, 0.35)";
-      ctx.lineWidth = 1;
-
-      // Thrill zero line (top half)
-      const thrillCenterY = height * 0.32;
-      ctx.beginPath();
-      ctx.moveTo(0, thrillCenterY);
-      ctx.lineTo(width, thrillCenterY);
-      ctx.stroke();
-
-      // Motion zero line (bottom half)
-      const motionCenterY = height * 0.78;
-      ctx.beginPath();
-      ctx.moveTo(0, motionCenterY);
-      ctx.lineTo(width, motionCenterY);
-      ctx.stroke();
-
-      // Time ticks 0, 5, 10, 15, 20, 25 s
-      ctx.fillStyle = "#8A8FA3";
-      ctx.font = "11px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      const tickSeconds = [0, 5, 10, 15, 20, 25];
-      for (const s of tickSeconds) {
-        const x = (s / targetDurationSec) * width;
-        ctx.beginPath();
-        ctx.moveTo(x, height - 18);
-        ctx.lineTo(x, height - 24);
-        ctx.stroke();
-        ctx.fillText(`${s} s`, x, height - 6);
-      }
-      ctx.restore();
-
-      // Hatched periwinkle bands over the masked seconds reported by the API
-      for (const interval of artifactIntervals) {
-        const artStartX = (interval.startSec / targetDurationSec) * width;
-        const artEndX = (interval.endSec / targetDurationSec) * width;
-        const artWidth = Math.max(2, artEndX - artStartX);
-
-        ctx.save();
-        ctx.fillStyle = "rgba(111, 108, 242, 0.12)";
-        ctx.fillRect(artStartX, 10, artWidth, height - 40);
-
-        // Diagonal hatching inside artifact band
-        ctx.strokeStyle = "rgba(111, 108, 242, 0.28)";
-        ctx.lineWidth = 1.5;
-        const step = 8;
-        for (let x = artStartX - height; x < artEndX; x += step) {
-          ctx.beginPath();
-          ctx.moveTo(Math.max(artStartX, x), 10);
-          ctx.lineTo(Math.min(artEndX, x + height), height - 30);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Draw thrill trace (Teal #2B7A6F)
-      if (frames.length > 0) {
-        ctx.save();
-        ctx.strokeStyle = "#2B7A6F";
-        ctx.lineWidth = 2.2;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-
-        for (let i = 0; i < frames.length; i++) {
-          const f = frames[i];
-          const x = (f.timestampSec / targetDurationSec) * width;
-          // Thrill scale: thrill amplitude ~0.2g maps to ~40px
-          const y = thrillCenterY - f.thrillValue * 220;
-          if (i === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
-        }
-        ctx.stroke();
-        ctx.restore();
-
-        // Draw motion trace (Periwinkle #6F6CF2)
-        ctx.save();
-        ctx.strokeStyle = "#6F6CF2";
-        ctx.lineWidth = 1.8;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-
-        for (let i = 0; i < frames.length; i++) {
-          const f = frames[i];
-          const x = (f.timestampSec / targetDurationSec) * width;
-          // Motion scale
-          const y = motionCenterY - f.motionValue * 150;
-          if (i === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      if (!isFrozen && !systemPrefersReducedMotion && status === "capturing") {
-        animId = requestAnimationFrame(renderFrame);
-      }
+    const host = plotHostRef.current;
+    if (!host) return;
+    let cancelled = false;
+    let plot: uPlot | null = null;
+    let resize: ResizeObserver | null = null;
+    if (typeof window.matchMedia !== "function") {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        value: () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }),
+      });
     }
-
-    renderFrame();
-
-    return () => {
-      if (animId) cancelAnimationFrame(animId);
+    void import("uplot").then(({ default: UPlot }) => {
+    if (cancelled) return;
+    const data: uPlot.AlignedData = [[], [], []];
+    const options: uPlot.Options = {
+      width: Math.max(240, host.clientWidth), height: 260,
+      scales: { x: { time: false, range: [0, targetDurationSec] }, thrill: { range: [0, 1] }, motion: { range: [0, 1] } },
+      axes: [
+        { scale: "x", stroke: "#8A8FA3", grid: { show: false }, ticks: { show: false }, values: (_u, vals) => vals.map((value) => `${value} s`), splits: () => [0, 5, 10, 15, 20, 25].filter((value) => value <= targetDurationSec) },
+        { scale: "thrill", show: false }, { scale: "motion", show: false },
+      ],
+      series: [{}, { label: "Thrill · ADXL355", scale: "thrill", stroke: "#2B7A6F", width: 2.2, points: { show: false } }, { label: "Mouvement du bras · LIS2DW12", scale: "motion", stroke: "#6F6CF2", width: 1.8, points: { show: false } }],
+      padding: [10, 8, 0, 8], legend: { show: false }, cursor: { show: false },
+      hooks: { drawClear: [(plot) => {
+        const { ctx, bbox } = plot;
+        ctx.save();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(138, 143, 163, 0.45)"; ctx.lineWidth = 1;
+        for (const yVal of [0.68, 0.22]) { const y = plot.valToPos(yVal, "thrill", true); ctx.beginPath(); ctx.moveTo(bbox.left, y); ctx.lineTo(bbox.left + bbox.width, y); ctx.stroke(); }
+        for (const interval of hasRealDataRef.current ? artifactIntervalsRef.current : []) {
+          const left = plot.valToPos(interval.startSec, "x", true);
+          const right = plot.valToPos(interval.endSec, "x", true);
+          ctx.save(); ctx.beginPath(); ctx.rect(left, bbox.top, right - left, bbox.height); ctx.clip();
+          ctx.fillStyle = "rgba(111,108,242,0.12)"; ctx.fillRect(left, bbox.top, right - left, bbox.height);
+          ctx.strokeStyle = "rgba(111,108,242,0.3)"; ctx.setLineDash([]);
+          for (let x = left - bbox.height; x < right; x += 8) { ctx.beginPath(); ctx.moveTo(x, bbox.top + bbox.height); ctx.lineTo(x + bbox.height, bbox.top); ctx.stroke(); }
+          ctx.restore();
+        }
+        ctx.restore();
+      }] },
     };
-  }, [artifactIntervals, frames, isFrozen, status, systemPrefersReducedMotion, targetDurationSec]);
+    plot = new UPlot(options, data, host);
+    plotRef.current = plot;
+    if (framesRef.current.length > 0) {
+      plot.setData([
+        framesRef.current.map((frame) => frame.timestampSec),
+        framesRef.current.map((frame) => 1 - (0.32 - frame.thrillValue * 220 / 260)),
+        framesRef.current.map((frame) => 1 - (0.78 - frame.motionValue * 150 / 260)),
+      ]);
+    }
+    resize = new ResizeObserver(() => plot?.setSize({ width: Math.max(240, host.clientWidth), height: 260 }));
+    resize.observe(host);
+    });
+    return () => { cancelled = true; resize?.disconnect(); plot?.destroy(); plotRef.current = null; };
+  }, [targetDurationSec]);
+
+  useEffect(() => {
+    if (isFrozen) return;
+    const instance = plotRef.current;
+    if (!instance) return;
+    const xs = frames.map((frame) => frame.timestampSec);
+    const thrill = frames.map((frame) => 1 - (0.32 - frame.thrillValue * 220 / 260));
+    const motion = frames.map((frame) => 1 - (0.78 - frame.motionValue * 150 / 260));
+    instance.setData([xs, thrill, motion]);
+  }, [frames, isFrozen]);
 
   const formattedElapsed = elapsedSec.toFixed(1).replace(".", ",");
   const progressPct = Math.min(100, (elapsedSec / targetDurationSec) * 100);
@@ -285,17 +233,15 @@ export function LiveSignal({
 
           return (
             <>
-              <canvas
-                ref={canvasRef}
-                width={760}
-                height={260}
+              <div
+                ref={plotHostRef}
                 role="img"
                 className="w-full h-[260px] block"
                 aria-label="Graphique des signaux thrill et mouvement"
                 aria-describedby="signal-waveform-summary"
               >
                 {signalSummaryText}
-              </canvas>
+              </div>
               <div id="signal-waveform-summary" className="sr-only" aria-live="polite">
                 {signalSummaryText}
               </div>
@@ -329,11 +275,7 @@ export function LiveSignal({
         {status === "paused_pressure_lost" ? (
           <div className="absolute inset-0 bg-dark/20 backdrop-blur-[1px] flex items-center justify-center">
             <div className="bg-surface rounded-full px-5 py-2 text-xs font-semibold text-warning-text bg-warning-tint shadow-md flex items-center gap-2">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
+              <CircleAlert className="h-4 w-4" aria-hidden="true" />
               <span>Appui perdu · tentative {attemptsCount} sur 3</span>
             </div>
           </div>

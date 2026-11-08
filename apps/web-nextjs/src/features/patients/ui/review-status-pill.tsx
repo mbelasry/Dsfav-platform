@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CircleDashed, Clock3 } from "lucide-react";
 import { StatusPill } from "@/components/ui/status-pill";
 import type { ClinicalStatus } from "../model/types";
 
@@ -26,12 +27,7 @@ export function ReviewStatusPill({ status, baselineStep, className }: ReviewStat
       <NeutralPill
         className={className}
         label="À confirmer"
-        icon={
-          <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-        }
+        icon={<Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />}
       />
     );
   }
@@ -41,11 +37,7 @@ export function ReviewStatusPill({ status, baselineStep, className }: ReviewStat
       <NeutralPill
         className={className}
         label={baselineStep === undefined ? "Référence en cours" : `Référence ${baselineStep}/3`}
-        icon={
-          <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" strokeDasharray="4 4" />
-          </svg>
-        }
+        icon={<CircleDashed className="h-4 w-4 shrink-0" aria-hidden="true" />}
       />
     );
   }

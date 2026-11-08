@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PillButton } from "@/components/ui/pill-button";
 import type { RebaselineAction } from "../model/types";
 
@@ -36,6 +42,7 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
 
   return (
     <>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <PillButton variant="secondary" size="sm" onClick={() => setIsOpen(true)}>
         Réinitialiser la référence
       </PillButton>
@@ -46,20 +53,13 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
         </p>
       ) : null}
 
-      {isOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark/40 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="rebaseline-title"
-            className="w-full max-w-md space-y-4 rounded-[28px] bg-surface p-6 shadow-xl"
-          >
-            <h2 id="rebaseline-title" className="text-lg font-semibold text-text-primary">
+        <DialogContent className="space-y-4">
+            <DialogTitle>
               Réinitialiser la référence
-            </h2>
-            <p className="text-sm text-text-secondary">
+            </DialogTitle>
+            <DialogDescription>
               La baseline actuelle sera archivée, pas supprimée.
-            </p>
+            </DialogDescription>
 
             <form onSubmit={handleConfirm} className="space-y-3">
               <label htmlFor="rebaseline-reason" className="text-sm font-medium text-text-primary">
@@ -92,9 +92,8 @@ export function RebaselineModal({ idPseudo, onRebaseline }: RebaselineModalProps
               </div>
               {error ? <p className="text-xs text-critical-text">{error}</p> : null}
             </form>
-          </div>
-        </div>
-      ) : null}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

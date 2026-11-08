@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Activity, Check, RotateCcw, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { ApiQueueItem } from "../model/types";
 
@@ -36,17 +37,7 @@ export function QuickActions({ queue, className = "" }: QuickActionsProps) {
       detail: "Revue des écarts à la baseline",
       iconBgClass: unusual === 0 ? "bg-normal-tint text-normal-text" : "bg-warning-tint text-warning-text",
       icon:
-        unusual === 0 ? (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20 6L9 17l-5-5" />
-          </svg>
-        ) : (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-            <line x1="12" y1="9" x2="12" y2="13" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-        ),
+        unusual === 0 ? <Check className="h-5 w-5" aria-hidden="true" /> : <TriangleAlert className="h-5 w-5" aria-hidden="true" />,
     },
     {
       href: "/patients",
@@ -59,29 +50,14 @@ export function QuickActions({ queue, className = "" }: QuickActionsProps) {
       detail: "Qualité du signal à corriger",
       iconBgClass: rejected === 0 ? "bg-normal-tint text-normal-text" : "bg-critical-tint text-critical-text",
       icon:
-        rejected === 0 ? (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20 6L9 17l-5-5" />
-          </svg>
-        ) : (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 21h5v-5" />
-          </svg>
-        ),
+        rejected === 0 ? <Check className="h-5 w-5" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />,
     },
     {
       href: "/capture",
       label: "Ouvrir l’acquisition",
       detail: "Mesure au fauteuil",
       iconBgClass: "bg-periwinkle-tint text-periwinkle",
-      icon: (
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-        </svg>
-      ),
+      icon: <Activity className="h-5 w-5" aria-hidden="true" />,
     },
   ];
 

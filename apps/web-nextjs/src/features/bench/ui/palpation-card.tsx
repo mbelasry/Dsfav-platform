@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { PillButton } from "@/components/ui/pill-button";
+import { LockKeyhole } from "lucide-react";
 import {
   BENCH_INTENSITY_MAX,
   BENCH_INTENSITY_MIN,
@@ -48,19 +49,7 @@ export function PalpationCard({
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold text-text-primary">Votre palpation</h2>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-tint px-3 py-1 text-xs font-medium text-primary">
-            <svg
-              className="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+            <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
             Verrouillée
           </span>
         </div>

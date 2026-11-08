@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Manrope } from "next/font/google";
 import { Providers } from "@/providers";
+import "uplot/dist/uPlot.min.css";
 import "./globals.css";
 
 const manrope = Manrope({

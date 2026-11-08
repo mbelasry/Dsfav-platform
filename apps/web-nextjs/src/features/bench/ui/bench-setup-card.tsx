@@ -1,5 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { PillButton } from "@/components/ui/pill-button";
+import { Slider } from "@/components/ui/slider";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LockKeyhole } from "lucide-react";
 import {
   BENCH_CLAMP_OPTIONS,
   BENCH_FLOW_MAX_ML_MIN,
@@ -29,19 +32,7 @@ export function BenchSetupCard({
         <h2 className="text-lg font-semibold text-text-primary">Réglage du banc</h2>
         {locked ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-well px-3 py-1 text-xs font-medium text-text-secondary">
-            <svg
-              className="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+            <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
             Réglage verrouillé
           </span>
         ) : null}
@@ -66,10 +57,20 @@ export function BenchSetupCard({
           step={BENCH_FLOW_STEP_ML_MIN}
           value={setup.pumpFlowMlMin}
           disabled={locked}
-          onChange={(event) =>
-            onChange({ ...setup, pumpFlowMlMin: Number(event.target.value) })
-          }
-          className="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full bg-well accent-primary disabled:cursor-not-allowed"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="sr-only"
+          readOnly
+        />
+        <Slider
+          min={BENCH_FLOW_MIN_ML_MIN}
+          max={BENCH_FLOW_MAX_ML_MIN}
+          step={BENCH_FLOW_STEP_ML_MIN}
+          value={[setup.pumpFlowMlMin]}
+          disabled={locked}
+          onValueChange={([value]) => onChange({ ...setup, pumpFlowMlMin: value })}
+          aria-label="Débit"
+          className="mt-2"
         />
         <div className="mt-1 flex justify-between text-xs text-text-muted">
           <span>{BENCH_FLOW_MIN_ML_MIN} mL/min</span>
@@ -81,27 +82,21 @@ export function BenchSetupCard({
         <legend className="text-[13px] font-medium text-text-label">
           Rétrécissement contrôlé
         </legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {BENCH_CLAMP_OPTIONS.map((pct: ClampStenosisPct) => {
-            const selected = setup.clampStenosisPct === pct;
-            return (
-              <button
-                key={pct}
-                type="button"
-                aria-pressed={selected}
-                disabled={locked}
-                onClick={() => onChange({ ...setup, clampStenosisPct: pct })}
-                className={`min-h-[44px] rounded-full px-4 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed ${
-                  selected
-                    ? "bg-primary text-white"
-                    : "bg-well text-text-secondary hover:bg-hairline"
-                }`}
-              >
-                {pct} %
-              </button>
-            );
-          })}
-        </div>
+        <ToggleGroup
+          type="single"
+          value={String(setup.clampStenosisPct)}
+          disabled={locked}
+          aria-hidden={locked}
+          aria-label="Rétrécissement contrôlé"
+          onValueChange={(value) => {
+            if (value !== "") onChange({ ...setup, clampStenosisPct: Number(value) as ClampStenosisPct });
+          }}
+          className="mt-2"
+        >
+          {BENCH_CLAMP_OPTIONS.map((pct: ClampStenosisPct) => (
+            <ToggleGroupItem key={pct} value={String(pct)} role="button">{pct} %</ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </fieldset>
 
       {!locked ? (
