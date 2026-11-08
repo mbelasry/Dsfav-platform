@@ -50,6 +50,13 @@ enum MeasurementSource {
   BENCH
 }
 
+enum MeasurementState {
+  INIT
+  UPLOADED
+  ANALYSED
+  ABANDONED
+}
+
 enum SyncState {
   SYNCED
   SYNCING
@@ -155,7 +162,8 @@ model Measurement {
   device                 Device            @relation(fields: [deviceId], references: [id])
   operatorId             String
   operator               User              @relation(fields: [operatorId], references: [id])
-  status                 AlertStatus       @default(NORMAL)
+  state                  MeasurementState  @default(INIT)
+  status                 AlertStatus?
   rejectReason           RejectReason      @default(NONE)
   captureDurationSec     Float
   cleanDurationSec       Float

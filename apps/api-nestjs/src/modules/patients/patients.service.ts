@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service.js';
 import { CLINICAL_DISCLAIMER } from '../../common/constants.js';
 import { CreatePatientDto, RebaselineDto, CreateNoteDto, CreateFollowUpIntentDto } from './patients.dto.js';
+import { serializeHistory } from './history.serializer.js';
 
 @Injectable()
 export class PatientsService {
@@ -100,7 +101,7 @@ export class PatientsService {
     const patient = await this.findByIdPseudo(idPseudo);
 
     const measurements = await this.prisma.measurement.findMany({
-      where: { patientId: patient.id },
+      where: { patientId: patient.id, state: 'ANALYSED' },
       orderBy: { recordedAt: 'desc' },
       select: {
         id: true,
@@ -115,6 +116,8 @@ export class PatientsService {
         dominantFreqHz: true,
         highLowEnergyRatio: true,
         baselineDeviationScore: true,
+        artifactRatioPct: true,
+        spectrogramJson: true,
       },
     });
 
@@ -123,7 +126,13 @@ export class PatientsService {
       fistulaType: patient.fistulaType,
       armSide: patient.armSide,
       baselineLocked: patient.baselineLocked,
-      measurements,
+      measurements: serializeHistory(
+        measurements.filter(
+          (measurement): measurement is (typeof measurements)[number] & {
+            status: NonNullable<(typeof measurements)[number]['status']>;
+          } => measurement.status !== null,
+        ),
+      ),
       disclaimer: CLINICAL_DISCLAIMER,
     };
   }
