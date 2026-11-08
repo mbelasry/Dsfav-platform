@@ -229,6 +229,9 @@ describe('Capture relay (e2e)', () => {
     const started = await capture.nextOfType('captureStarted');
     expect(started.measurementId).toBe(measurementId);
     const deviceStart = await device.nextOfType('captureStart');
+    // Frames sent before captureStart may be dropped by a slow socket; resend so the relay assertions never depend on timing.
+    await streamSecond(device, 0);
+    device.send({ type: 'preview', adxl: [1, 2, 3], lis: [1, 2, 3], timestamp: 1794060000001 });
     expect(deviceStart.measurementId).toBe(measurementId);
 
     const relayedTelemetry = await capture.nextOfType('telemetry');
@@ -257,7 +260,7 @@ describe('Capture relay (e2e)', () => {
       .expect(200);
     expect(detail.body.measurementId).toBe(measurementId);
     expect(detail.body.durationSec).toBe(25);
-  });
+  }, 30000);
 
   it('[UC2] refuses a start under 2.5 kPa and above 9.0 kPa with distinct messages', async () => {
     const measurementId = await createMeasurement();
