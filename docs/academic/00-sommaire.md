@@ -32,6 +32,10 @@ Chaque **lot de travail** (LT) documente une étape réalisée : le problème tr
 | [LT-08](LT-08-contexte-documentation.md) | Pack de contexte et documentation académique | M0 | terminé |
 | [LT-09](LT-09-contrat-api-modele-donnees.md) | Contrat d'API et modèle de données | M1 | terminé |
 | [LT-10](LT-10-moteur-traitement-signal.md) | Moteur de traitement du signal | M2 | terminé |
+| [LT-11](LT-11-backend-core.md) | Cœur du backend | M3 | terminé |
+| [LT-12](LT-12-web-app.md) | Application web et système de design | M5 | terminé |
+| [LT-13](LT-13-banc-formation.md) | Banc de formation et concordance | M7 | terminé |
+| [LT-14](LT-14-integration-demo.md) | Intégration et démonstration en 8 étapes | M6-M7 | terminé |
 
 Lots suivants (prévus, `pre-dev/10-build-plan.md` §3) : M1 gel du contrat, M2 moteur de traitement du signal, M3 cœur du backend, M4 simulateur, M5 interfaces web, M6 flotte et synchronisation, M7 banc d'essai, M8 intégration matérielle, M9 étude sur banc et validation.
 
