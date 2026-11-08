@@ -17,6 +17,11 @@ FS_LIS = 200
 PRESSURE_HZ = 10
 
 SCENARIO_NAMES: tuple[str, ...] = (
+    "healthy",
+    "mild",
+    "moderate",
+    "severe",
+    "progressive_4_weeks",
     "normal",
     "stenotic",
     "low_pressure",
@@ -35,6 +40,15 @@ F_HIGH = 280.0
 RMS_STENOTIC_G = 0.19
 RATIO_STENOTIC = 0.85
 F_LOW_STENOTIC = 55.0
+
+SYNTHETIC_PRESETS: dict[str, tuple[float, float]] = {
+    "healthy": (800.0, 0.0),
+    "mild": (740.0, 25.0),
+    "moderate": (650.0, 50.0),
+    "severe": (540.0, 75.0),
+    # The selected capture is week 4; use build_progressive_scenarios to get all weeks.
+    "progressive_4_weeks": (540.0, 75.0),
+}
 
 PRESSURE_NORMAL_KPA = 5.4
 PRESSURE_LOW_KPA = 1.8
@@ -80,6 +94,10 @@ def build_scenario(
     if key not in SCENARIO_NAMES:
         raise ValueError(f"unknown scenario: {name}")
     stenotic = key == "stenotic"
+    flow, stenosis_pct = SYNTHETIC_PRESETS.get(
+        key,
+        (800.0, 0.0),
+    )
     adxl = thrill(
         rms=RMS_STENOTIC_G if stenotic else RMS_NORMAL_G,
         ratio=RATIO_STENOTIC if stenotic else RATIO_NORMAL,
@@ -87,6 +105,9 @@ def build_scenario(
         f_high=F_HIGH,
         seconds=seconds,
         fs=fs_adxl,
+        flow=flow,
+        stenosis_pct=stenosis_pct,
+        noise=0.005,
         seed=seed,
     )
     if key in ("motion_short", "motion_heavy"):
@@ -119,4 +140,38 @@ def build_scenario(
         pressure_kpa=pressure,
         battery_pct=battery,
         drop_at_sec=drop_at,
+    )
+
+
+def build_progressive_scenarios(
+    *,
+    seconds: float = 25.0,
+    fs_adxl: int = FS_ADXL,
+    fs_lis: int = FS_LIS,
+    seed: int = 0,
+) -> tuple[Scenario, ...]:
+    """Return four deterministic synthetic captures for a demo trend only."""
+    return tuple(
+        Scenario(
+            name=f"progressive_week_{week}",
+            adxl=thrill(
+                rms=RMS_NORMAL_G,
+                ratio=RATIO_NORMAL,
+                f_low=F_LOW_NORMAL,
+                f_high=F_HIGH,
+                seconds=seconds,
+                fs=fs_adxl,
+                flow=flow,
+                stenosis_pct=stenosis_pct,
+                noise=0.005,
+                seed=seed + week,
+            ),
+            lis=build_scenario("healthy", seconds=seconds, fs_adxl=fs_adxl, fs_lis=fs_lis, seed=seed + week).lis,
+            pressure_kpa=pressure_trace(PRESSURE_NORMAL_KPA, seconds=seconds, fs=PRESSURE_HZ),
+            battery_pct=BATTERY_DEFAULT,
+        )
+        for week, (flow, stenosis_pct) in enumerate(
+            ((800.0, 0.0), (740.0, 25.0), (650.0, 50.0), (540.0, 75.0)),
+            start=1,
+        )
     )

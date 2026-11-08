@@ -26,6 +26,7 @@ from dsfav_sim.scenarios import (
     PRESSURE_HZ,
     SCENARIO_NAMES,
     Scenario,
+    build_progressive_scenarios,
     build_scenario,
 )
 
@@ -322,9 +323,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.headless_capture and not args.password and not args.dry_run:
         parser.error("--password is required with --headless-capture")
     if args.dry_run:
+        if args.scenario == "progressive_4_weeks":
+            for week, scenario in enumerate(build_progressive_scenarios(), start=1):
+                _emit({"type": "progressionWeek", "week": week, "scenario": scenario.name, "synthetic": True})
+                dry_run(args, scenario)
+            return 0
         return dry_run(args, build_scenario(args.scenario))
     setup_logging()
     token = load_device_token(args.device)
+    if args.scenario == "progressive_4_weeks":
+        for scenario in build_progressive_scenarios():
+            result = asyncio.run(run_device(args, scenario, token))
+            if result != 0:
+                return result
+        return 0
     return asyncio.run(run_device(args, build_scenario(args.scenario), token))
 
 

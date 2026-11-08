@@ -17,27 +17,43 @@ def thrill(
     seconds: float,
     fs: int = DEFAULT_FS,
     *,
+    flow: float = 800.0,
+    stenosis_pct: float = 0.0,
+    noise: float = 0.001,
     seed: int = 0,
 ) -> FloatArray:
-    """Generate an enveloped two-band, three-axis thrill signal."""
+    """Generate an enveloped, parametric three-axis synthetic thrill.
+
+    ``flow`` is in mL/min; amplitude scales with ``sqrt(flow / 800)``.
+    Stenosis is a percent from 0 to 100: it multiplies the high/low band
+    energy ratio by ``1 + 2 * stenosis_fraction`` and lowers ``f_low`` by up
+    to 30%. ``noise`` is the Gaussian standard deviation as a fraction of the
+    flow-adjusted RMS. These are demo-model choices, not clinical claims.
+    """
     if rms <= 0 or ratio <= 0 or seconds <= 0 or fs <= 0:
         raise ValueError("rms, ratio, seconds and fs must be positive")
+    if flow <= 0 or noise < 0 or not 0 <= stenosis_pct <= 100:
+        raise ValueError("flow must be positive, noise non-negative, and stenosis_pct in [0, 100]")
     if f_low <= 0 or f_high <= f_low or f_high >= fs / 2:
         raise ValueError("frequencies must satisfy 0 < f_low < f_high < Nyquist")
     rng = np.random.default_rng(seed)
     count = round(seconds * fs)
     t = np.arange(count, dtype=np.float64) / fs
     envelope = 1.0 + 0.5 * np.sin(2 * np.pi * 1.2 * t)
-    p_low = rms**2 / (1.0 + ratio)
-    p_high = rms**2 * ratio / (1.0 + ratio)
+    stenosis_fraction = stenosis_pct / 100.0
+    target_rms = rms * np.sqrt(flow / 800.0)
+    effective_ratio = ratio * (1.0 + 2.0 * stenosis_fraction)
+    effective_f_low = f_low * (1.0 - 0.30 * stenosis_fraction)
+    p_low = target_rms**2 / (1.0 + effective_ratio)
+    p_high = target_rms**2 * effective_ratio / (1.0 + effective_ratio)
     a_low = np.sqrt(2.0 * p_low / 1.125)
     a_high = np.sqrt(2.0 * p_high / 1.125)
     wave = envelope * (
-        a_low * np.sin(2 * np.pi * f_low * t)
+        a_low * np.sin(2 * np.pi * effective_f_low * t)
         + a_high * np.sin(2 * np.pi * f_high * t)
     )
     axes = np.column_stack((wave, 0.7 * wave, 0.4 * wave))
-    return axes + rng.normal(0.0, rms * 0.001, axes.shape)
+    return axes + rng.normal(0.0, target_rms * noise, axes.shape)
 
 
 def motion_burst(

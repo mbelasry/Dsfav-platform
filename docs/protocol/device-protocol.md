@@ -8,6 +8,8 @@ Aide à la décision uniquement : la décision d’un examen écho-Doppler reste
 
 ## 1. Vue d'ensemble
 
+Les signaux produits par le simulateur sont tous synthétiques. Ils servent aux démonstrations et aux essais techniques; aucune revendication clinique ne découle de ces signaux.
+
 Le flux d'acquisition s'exécute en deux étapes pour garantir qu'aucune donnée n'est perdue en cas d'interruption réseau :
 1. **Initialisation & Streaming live** : WebSocket JSON texte bidirectionnel pour le retour d'état en temps réel (appui, mouvement, batterie, prévisualisation du signal).
 2. **Transfert du signal brut** : Upload HTTP binaire (`application/octet-stream`) une fois la capture de 25 s terminée.

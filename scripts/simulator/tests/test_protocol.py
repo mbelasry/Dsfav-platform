@@ -10,6 +10,8 @@ import struct
 import numpy as np
 import numpy.typing as npt
 import pytest
+from dsfav_dsp.baseline import Config
+from dsfav_dsp.pipeline import process
 from dsfav_sim.protocol import (
     ADX_SCALE,
     HEADER_SIZE,
@@ -163,6 +165,38 @@ class TestScenarios:
         rms_normal = float(np.sqrt(np.mean(normal_miss**2)))
         rms_stenotic = float(np.sqrt(np.mean(stenotic_miss**2)))
         assert abs(rms_stenotic - rms_normal) > 0.2 * max(rms_normal, rms_stenotic)
+
+    def test_g2_synthetic_severity_presets_raise_ratio_and_lower_peak_frequency(self) -> None:
+        scenarios = [build_scenario(name) for name in ("healthy", "mild", "moderate", "severe")]
+        ratios = [band_energy_ratio(scenario.adxl[:, 0], 1000.0) for scenario in scenarios]
+        peaks = [
+            process(
+                scenario.adxl,
+                scenario.lis,
+                scenario.pressure_kpa,
+                1000,
+                200,
+                None,
+                Config(),
+            ).dominant_hz
+            for scenario in scenarios
+        ]
+
+        assert ratios == sorted(ratios)
+        assert peaks == sorted(peaks, reverse=True)
+
+
+def test_uc9_cli_progressive_four_weeks_emits_four_synthetic_captures(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from dsfav_sim.cli import main
+
+    code = main(["--scenario", "progressive-4-weeks", "--dry-run"])
+    output = capsys.readouterr().out
+
+    assert code == 0
+    assert output.count('"type": "progressionWeek"') == 4
+    assert output.count('"type": "rawUpload"') == 4
 
 
 class TestCli:

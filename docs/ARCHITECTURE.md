@@ -2,6 +2,8 @@
 
 The design authority is `pre-dev/03-architecture-overview.md`, `03-C4-*.md` and the ADRs. This file is the short map for agents, plus conventions that are not in pre-dev.
 
+All simulator-generated signals are synthetic and support demonstrations and technical tests only; they imply no clinical claim.
+
 ## Runtime
 
 ```
