@@ -1,6 +1,5 @@
 {
   "buildOrder": [
-    "codex",
     "codex-rot",
     "agy"
   ],
@@ -602,7 +601,7 @@
     {
       "name": "codex-rot",
       "kind": "both",
-      "maxSessions": 2,
+      "maxSessions": 3,
       "buildCmd": "agent-accounts",
       "buildExtraArgs": [
         "run",
