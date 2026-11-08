@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SEC = path.join(ROOT, '.ultraplan', 'sections');
 const dry = process.argv.includes('--dry');
+// 30-day plan uses T-wNN (v1 used T-sNN). Override with --prefix=T-s for the archived v1 plan.
+const PREFIX = (process.argv.find((a) => a.startsWith('--prefix=')) ?? '--prefix=T-w').slice(9);
 const nums = process.argv.slice(2).filter((a) => /^\d+$/.test(a)).map((n) => n.padStart(2, '0'));
 
 const SKILL_WHY = {
@@ -21,10 +23,10 @@ const SKILL_WHY = {
 };
 const SKILLS = {
   '01': ['context', 'backend', 'tdd'], '02': ['context', 'dsp', 'tdd'], '03': ['context', 'web', 'tdd'],
-  '04': ['context', 'dsp', 'tdd'], '05': ['context', 'backend', 'tdd'], '06': ['context', 'dsp', 'tdd'],
-  '07': ['context', 'backend', 'tdd'], '08': ['context', 'backend', 'tdd'], '09': ['context', 'web', 'tdd'],
-  '10': ['context', 'web', 'tdd'], '11': ['context', 'backend', 'web', 'tdd'], '12': ['context', 'backend', 'web', 'tdd'],
-  '13': ['context', 'web', 'tdd'], '14': ['context', 'tdd'], '15': ['context', 'academic'],
+  '04': ['context', 'web', 'tdd'], '05': ['context', 'web', 'tdd'], '06': ['context', 'web', 'tdd'],
+  '07': ['context', 'web', 'tdd'], '08': ['context', 'tdd'], '09': ['context', 'backend', 'dsp', 'tdd'],
+  '10': ['context', 'backend', 'tdd'], '11': ['context', 'academic'], '12': ['context', 'tdd'],
+  '13': ['context', 'backend', 'web', 'tdd'], '14': ['context', 'dsp', 'backend', 'web', 'tdd'],
 };
 
 // one level of {a,b} expansion, "dir/**" becomes "dir" (hub scope is prefix based)
@@ -54,16 +56,15 @@ for (const n of nums) {
   const row = rows[n];
   if (!file || !row) { console.error(`section ${n}: not found`); continue; }
   const text = fs.readFileSync(path.join(SEC, file), 'utf8');
-  const id = `T-s${n}`;
-  const deps = row.deps === 'none' ? [] : row.deps === 'all' ? Array.from({ length: 13 }, (_, i) => `T-s${String(i + 1).padStart(2, '0')}`)
-    : row.deps.split(',').map((d) => `T-s${d.trim().padStart(2, '0')}`);
+  const id = `${PREFIX}${n}`;
+  const deps = row.deps === "none" ? [] : row.deps.split(",").map((d) => `${PREFIX}${d.trim().padStart(2, "0")}`);
   const scope = splitTop(row.owns).flatMap(expand);
   const overview = text.match(/## Overview\n([\s\S]*?)\n## /)?.[1].trim() ?? '';
   const stubs = text.match(/## TDD Test Stubs\n([\s\S]*?)\n## /)?.[1].trim() ?? '';
   const tasks = [...text.matchAll(/<task [^>]*id="([^"]+)">\s*<name>([\s\S]*?)<\/name>\s*<files>([\s\S]*?)<\/files>\s*<action>([\s\S]*?)<\/action>\s*<verify>([\s\S]*?)<\/verify>\s*<done>([\s\S]*?)<\/done>/g)]
     .map((m) => ({ id: m[1], name: m[2].trim(), files: m[3].trim(), action: m[4].replace(/\n\s{4}/g, '\n').trim(), verify: m[5].trim(), done: m[6].trim() }));
   const skills = SKILLS[n].map((s) => `dsfav-${s}`);
-  const agentNote = n === '02' ? '\nRole definition: `.claude/agents/dsfav-dsp-tester.md` (you write tests, never the pipeline).' : '';
+  const agentNote = '';
 
   const brief = `# ${id} · build · ${row.title}
 
@@ -109,7 +110,7 @@ ${tasks.map((t) => `- ${t.id}: ${clean(t.verify)} -> ${t.done}`).join('\n')}
 
   if (dry) { console.log(`--- ${id} deps=[${deps}] scope=[${scope}] executor(proposed)=${row.executor}`); continue; }
   const hub = (args) => spawnSync(process.execPath, [path.join(ROOT, '.agent-hub', 'hub.mjs'), ...args], { cwd: ROOT, encoding: 'utf8' });
-  const add = hub(['add', id, '--agent', 'orchestrator', '--phase', n === '15' ? 'chore' : 'build', '--title', row.title, ...(deps.length ? ['--deps', deps.join(',')] : []), '--scope', scope.join(',')]);
+  const add = hub(['add', id, '--agent', 'orchestrator', '--phase', n === '11' ? 'chore' : 'build', '--title', row.title, ...(deps.length ? ['--deps', deps.join(',')] : []), '--scope', scope.join(',')]);
   if (add.status !== 0) { console.error(`${id}: hub add failed: ${add.stderr || add.stdout}`); continue; }
   fs.writeFileSync(path.join(ROOT, '.agent-hub', 'tasks', `${id}.md`), brief, 'utf8');
   const chk = spawnSync(process.execPath, [path.join(ROOT, '.agent-hub', 'tools', 'skills.mjs'), 'check', id], { cwd: ROOT, encoding: 'utf8' });

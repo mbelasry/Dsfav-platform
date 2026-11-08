@@ -37,22 +37,22 @@ Each section becomes one hub task `T-Snn` (brief generated from the section file
 
 | # | Section | Risk | Batch | Depends on | Blocks | Owns (claim scope) | Executor |
 |---|---|---|---|---|---|---|---|
-| 01 | Contract freeze | red | A | none | 05,06,07,09-13 | pre-dev/05-api-contracts/openapi.yaml, apps/api-nestjs/prisma/**, apps/api-nestjs/prisma.config.ts, apps/api-nestjs/test/pseudo-scan.spec.ts, packages/shared-types/**, docs/protocol/device-protocol.md | claude-ag2-sonnet |
-| 02 | DSP golden tests (red) | yellow | A | none | 04,06 | apps/dsp-python/src/dsfav_dsp/synth.py, apps/dsp-python/tests/**, apps/dsp-python/pyproject.toml | cursor (dsfav-dsp-tester role) |
-| 03 | Web foundation | green | A | none | 09,10,12,13 | apps/web-nextjs/src/{app/globals.css,app/layout.tsx,app/(auth)/**,app/(clinic)/layout.tsx,app/api/session/**,components/**,styles/**,libs/http/**,libs/auth/**,middleware.ts,proxy.ts} | cursor |
-| 04 | DSP pipeline (green) | red | B | 02 | 07 | apps/dsp-python/src/dsfav_dsp/{gate,filters,features,baseline,pipeline,api}.py | claude-ag2-sonnet |
-| 05 | Auth, roles, patients | yellow | B | 01 | 07,11,12 | apps/api-nestjs/src/{modules/auth,modules/patients,common,app.module.ts,main.ts}, apps/api-nestjs/test/authz-matrix.e2e-spec.ts | cursor |
+| 01 | Contract freeze | red | A | none | 05,06,07,09-13 | pre-dev/05-api-contracts/openapi.yaml, apps/api-nestjs/prisma/**, apps/api-nestjs/prisma.config.ts, apps/api-nestjs/test/pseudo-scan.spec.ts, packages/shared-types/**, docs/protocol/device-protocol.md | agy |
+| 02 | DSP golden tests (red) | yellow | A | none | 04,06 | apps/dsp-python/src/dsfav_dsp/synth.py, apps/dsp-python/tests/**, apps/dsp-python/pyproject.toml | codex (dsfav-dsp-tester role) |
+| 03 | Web foundation | green | A | none | 09,10,12,13 | apps/web-nextjs/src/{app/globals.css,app/layout.tsx,app/(auth)/**,app/(clinic)/layout.tsx,app/api/session/**,components/**,styles/**,libs/http/**,libs/auth/**,middleware.ts,proxy.ts} | agy |
+| 04 | DSP pipeline (green) | red | B | 02 | 07 | apps/dsp-python/src/dsfav_dsp/{gate,filters,features,baseline,pipeline,api}.py | agy |
+| 05 | Auth, roles, patients | yellow | B | 01 | 07,11,12 | apps/api-nestjs/src/{modules/auth,modules/patients,common,app.module.ts,main.ts}, apps/api-nestjs/test/authz-matrix.e2e-spec.ts | agy |
 | 06 | Virtual device | yellow | B | 01,02 | 08 | scripts/simulator/** | agy (gemini) |
-| 07 | Measurements + baseline + audit | red | C | 04,05 | 08,10,11,12 | apps/api-nestjs/src/modules/{measurements,baseline,audit,config}/** | claude-ag2-sonnet |
-| 08 | Capture relay e2e | yellow | C | 06,07 | 14 | apps/api-nestjs/src/realtime/** | cursor |
-| 09 | Web capture screen | yellow | C | 03 | 14 | apps/web-nextjs/src/{app/(clinic)/capture/**,features/capture/**} | cursor |
-| 10 | Web review screens | green | C | 03,07 | 14 | apps/web-nextjs/src/{app/(clinic)/dashboard/**,app/(clinic)/patients/**,features/patients/**,features/queue/**} | claude-ag2-gemini |
-| 11 | Devices, sync, offline | red | D | 07 | 13,14 | apps/api-nestjs/src/modules/devices/**, apps/api-nestjs/test/no-loss.e2e-spec.ts, apps/web-nextjs/src/libs/offline/** | claude-ag2-sonnet |
-| 12 | Training bench | yellow | D | 07,03 | 14 | apps/api-nestjs/src/modules/bench/**, apps/web-nextjs/src/{app/(clinic)/training-bench/**,features/bench/**} | claude-ag2-gemini |
+| 07 | Measurements + baseline + audit | red | C | 04,05 | 08,10,11,12 | apps/api-nestjs/src/modules/{measurements,baseline,audit,config}/** | agy |
+| 08 | Capture relay e2e | yellow | C | 06,07 | 14 | apps/api-nestjs/src/realtime/** | agy |
+| 09 | Web capture screen | yellow | C | 03 | 14 | apps/web-nextjs/src/{app/(clinic)/capture/**,features/capture/**} | agy |
+| 10 | Web review screens | green | C | 03,07 | 14 | apps/web-nextjs/src/{app/(clinic)/dashboard/**,app/(clinic)/patients/**,features/patients/**,features/queue/**} | agy |
+| 11 | Devices, sync, offline | red | D | 07 | 13,14 | apps/api-nestjs/src/modules/devices/**, apps/api-nestjs/test/no-loss.e2e-spec.ts, apps/web-nextjs/src/libs/offline/** | agy |
+| 12 | Training bench | yellow | D | 07,03 | 14 | apps/api-nestjs/src/modules/bench/**, apps/web-nextjs/src/{app/(clinic)/training-bench/**,features/bench/**} | agy |
 | 13 | Web devices screen | green | D | 11 | 14 | apps/web-nextjs/src/{app/(clinic)/devices/**,features/devices/**} | opencode |
 | 14 | Demo e2e + stack run | yellow | E | all | 15 | e2e/**, docker-compose*.yml, README.md | orchestrator + codex |
 | 15 | Academic dossier | green | E | 14 | none | docs/academic/** | orchestrator (dsfav-academic) |
 
-Codex is a reviewer only in this hub (executors.json kind=reviewer), so builds use cursor, claude-ag2-sonnet, claude-ag2-gemini, agy and opencode. Approved dependencies are installed by the orchestrator before dispatch so lanes never edit package.json or the lockfile.
+Codex is a reviewer only in this hub (executors.json kind=reviewer), so builds use cursor, agy, agy, agy and opencode. Approved dependencies are installed by the orchestrator before dispatch so lanes never edit package.json or the lockfile.
 
-Reviews: every task reviewed by `codex` at low effort with the `dsfav-verifier` contract (fallback `claude-ag2-sonnet`). Shared files touched by more than one section (`app.module.ts`, `pnpm-lock.yaml`, `globals.css`) are owned by the first section listed; later sections request changes through the orchestrator.
+Reviews: every task reviewed by `codex` at low effort with the `dsfav-verifier` contract (fallback `agy`). Shared files touched by more than one section (`app.module.ts`, `pnpm-lock.yaml`, `globals.css`) are owned by the first section listed; later sections request changes through the orchestrator.

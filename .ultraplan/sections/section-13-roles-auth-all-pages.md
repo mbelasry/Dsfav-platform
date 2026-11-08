@@ -52,7 +52,7 @@ Make every role fully usable: one permission matrix shared by the API and the we
 
 <task type="auto" id="13-05">
   <name>Nurse, nephrologist and intern pages</name>
-  <files>apps/web-nextjs/src/features/notes, apps/web-nextjs/src/features/baseline-history, apps/web-nextjs/src/features/bench</files>
+  <files>apps/web-nextjs/src/features/notes, apps/web-nextjs/src/features/baseline-history, apps/web-nextjs/src/features/bench-history</files>
   <action>Nurse: notes and follow-up list. Nephrologist: baseline versions history with reasons. Intern: own bench sessions with concordance result after reveal.</action>
   <verify>pnpm --filter @dsfav/web test</verify>
   <done>each role has its full set of pages</done>

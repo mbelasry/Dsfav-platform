@@ -26,8 +26,8 @@ Prove never-lose-a-session on the web side: a capture survives API loss and an e
 
 <task type="auto" id="03-02">
   <name>Session expiry handling</name>
-  <files>apps/web-nextjs/src/libs/auth, apps/web-nextjs/src/proxy.ts</files>
-  <action>On 401 during a capture keep the data, show a French re-login prompt, resume after login.</action>
+  <files>apps/web-nextjs/src/features/capture</files>
+  <action>On a 401 during a capture (detected in the capture hook; the shared auth files belong to section 13) keep the data, show a French re-login prompt, resume after login.</action>
   <verify>pnpm --filter @dsfav/web test</verify>
   <done>tagged test passes</done>
 </task>
