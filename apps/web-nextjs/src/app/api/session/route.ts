@@ -24,9 +24,9 @@ export async function POST(request: Request) {
     }
 
     // Try backend authentication first
-    const backendRes = await proxyToBackend("/api/v1/auth/login", {
+    const backendRes = await proxyToBackend("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ identifier, password }),
+      body: JSON.stringify({ email: String(identifier).trim().toLowerCase(), password }),
     });
 
     let token: string | null = null;
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
         { error: "Identifiant ou mot de passe incorrect" },
         { status: 401 },
       );
-    } else if (process.env.NODE_ENV === "development") {
+    } else if (backendRes.status === 503 && process.env.NODE_ENV === "development") {
       // Local development fallback strictly limited to development environment
       const cleanId = String(identifier).trim().toLowerCase();
       const matched = SEEDED_ACCOUNTS.find(
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       );
 
       // Verify dev credentials (only accept dev seed password)
-      if (matched && password === "password123") {
+      if (matched && password === "demo1234") {
         user = {
           id: `usr-${matched.role.toLowerCase()}-01`,
           role: matched.role,

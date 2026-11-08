@@ -66,19 +66,19 @@ export interface SeededAccount {
 
 export const SEEDED_ACCOUNTS: SeededAccount[] = [
   {
-    identifier: "infirmiere@dsfav.local",
+    identifier: "nurse@dsfav.local",
     role: "NURSE",
     roleLabel: "Infirmière",
     description: "Acquisition au fauteuil",
   },
   {
-    identifier: "nephrologue@dsfav.local",
+    identifier: "nephro@dsfav.local",
     role: "NEPHROLOGIST",
     roleLabel: "Néphrologue",
     description: "Tableau de bord, revues & paramètres",
   },
   {
-    identifier: "interne@dsfav.local",
+    identifier: "intern@dsfav.local",
     role: "INTERN",
     roleLabel: "Interne",
     description: "Banc d'essai (fantôme uniquement)",

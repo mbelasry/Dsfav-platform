@@ -51,7 +51,7 @@ export default function LoginPage() {
 
   const handleSelectAccount = (accId: string) => {
     setIdentifier(accId);
-    setPassword("password123");
+    setPassword("demo1234");
     setErrorMessage(null);
   };
 
@@ -169,7 +169,7 @@ export default function LoginPage() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="ex: infirmiere@dsfav.local"
+                  placeholder="ex: nurse@dsfav.local"
                   className="w-full px-4 py-3 rounded-full bg-well border border-hairline text-text-primary placeholder:text-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition"
                 />
               </div>

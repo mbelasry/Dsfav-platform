@@ -22,7 +22,7 @@ export async function GET() {
 
   // Attempt backend ws-token endpoint
   try {
-    const backendRes = await proxyToBackend("/api/v1/auth/ws-token", {
+    const backendRes = await proxyToBackend("/auth/ws-token", {
       method: "GET",
       headers: {
         Authorization: `Bearer ${sessionToken}`,
