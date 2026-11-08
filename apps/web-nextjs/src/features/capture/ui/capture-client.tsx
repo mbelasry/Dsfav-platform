@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CircleAlert } from "lucide-react";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import {
   PressureGauge,
@@ -239,23 +240,26 @@ export function CaptureClient({
 
           <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between">
             {isPressureTooLow ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
+              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
+                <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Appui insuffisant · repositionnez le capteur
               </span>
             ) : isPressureTooHigh ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
+              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
+                <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Risque de compression · relâchez la pression
               </span>
             ) : activeZone.status === "normal" ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-normal-tint text-normal-text">
+              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-normal-tint text-normal-text">
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 Appui correct · prêt
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-warning-tint text-warning-text">
-                Appui toléré
+              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-warning-tint text-warning-text">
+                <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Appui toléré · {activeZone.label.toLowerCase()}
               </span>
             )}
           </div>

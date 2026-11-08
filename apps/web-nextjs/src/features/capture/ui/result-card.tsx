@@ -16,6 +16,12 @@ export interface ResultCardProps {
   className?: string;
 }
 
+function rejectionLabel(reason?: string): string {
+  if (!reason || reason === "ARTIFACT") return "mouvement du bras";
+  if (reason === "PRESSURE") return "appui hors plage";
+  return reason;
+}
+
 export function ResultCard({
   result,
   isAnalyzing = false,
@@ -30,18 +36,20 @@ export function ResultCard({
   if (isAnalyzing) {
     return (
       <div
+        role="status"
+        aria-label="Analyse du signal en cours"
         className={`bg-surface rounded-[28px] p-6 lg:p-8 shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-6 ${className}`}
       >
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <div aria-hidden="true" className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <h3 className="text-lg font-semibold text-text-primary">
             Analyse du signal en cours…
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
-          <div className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
-          <div className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
         </div>
         <div className="pt-4 border-t border-hairline">
           <Disclaimer />
@@ -89,8 +97,8 @@ export function ResultCard({
   const isToConfirm = result.status === "TO_CONFIRM";
   const isNormal = result.status === "NORMAL";
 
-  const attempts = result.attemptsCount || 1;
   const maxAttempts = result.maxAttempts || 3;
+  const attempts = Math.max(1, Math.min(result.attemptsCount || 1, maxAttempts));
   const isNonExploitable = isRejected && attempts >= maxAttempts;
 
   const formattedCleanDuration = result.cleanDurationSec.toFixed(1).replace(".", ",");
@@ -191,13 +199,13 @@ export function ResultCard({
           <p className="text-sm font-medium text-text-primary">
             Durée propre {formattedCleanDuration} s, minimum 12 s.{" "}
             <span className="text-critical-text font-semibold">
-              Cause : {result.rejectionReason || "mouvement du bras"}
+              Cause : {rejectionLabel(result.rejectionReason)}
             </span>
             .
           </p>
           <p className="text-xs text-text-secondary">
             {isNonExploitable
-              ? "Nombre maximal de repositionnements atteint (3 sur 3). Enregistré comme non exploitable pour la séance."
+              ? `Tentative ${attempts} sur ${maxAttempts}. Nombre maximal de repositionnements atteint. Séance enregistrée comme non exploitable.`
               : `Tentative ${attempts} sur ${maxAttempts}. Repositionnez le capteur sans comprimer la FAV et recommencez.`}
           </p>
         </div>
@@ -332,7 +340,7 @@ export function ResultCard({
         <span>
           Durée propre {formattedCleanDuration} s · artéfacts {formattedArtifactPct} % · appui moyen {formattedMeanPressure} kPa
         </span>
-        <span className="text-text-muted">Acquisition conforme aux normes ISO/IEEE</span>
+        <span className="text-text-muted">Critères de qualité appliqués</span>
       </div>
 
       {/* Mandatory clinical disclaimer */}

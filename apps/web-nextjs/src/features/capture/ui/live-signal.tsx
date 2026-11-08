@@ -314,6 +314,11 @@ export function LiveSignal({
               size="md"
               disabled={isPressureBlocked || !isPressureStable}
               onClick={onStart}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                onStart();
+              }}
             >
               Démarrer l’acquisition
             </PillButton>

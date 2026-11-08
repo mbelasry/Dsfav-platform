@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DashboardView } from "./dashboard-view";
 import type { ApiQueueItem } from "../model/types";
@@ -28,7 +28,7 @@ describe("DashboardView", () => {
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Aucune mesure aujourd’hui. Les patients apparaissent ici dès la première mesure.",
+        "Aucune mesure aujourd’hui. Les patients apparaissent ici dès qu’une mesure est enregistrée.",
       ),
     ).toBeInTheDocument();
   });
@@ -48,11 +48,33 @@ describe("DashboardView", () => {
       />,
     );
 
-    const unusual = screen.getByText("Évolution inhabituelle").closest("[role='status']");
+    const table = within(screen.getByRole("table"));
+    const unusual = table.getByText("Évolution inhabituelle").closest("[role='status']");
     expect(unusual).toHaveClass("bg-warning-tint");
 
-    const toConfirm = screen.getByText("À confirmer").closest("[role='status']");
+    const toConfirm = table.getByText("À confirmer").closest("[role='status']");
     expect(toConfirm).not.toHaveClass("bg-warning-tint");
     expect(toConfirm).toHaveClass("bg-well");
   });
+
+  it("[UC8] status filter shows only matching queue rows", () => {
+    render(
+      <DashboardView
+        queue={[
+          queueItem(),
+          queueItem({ measurementId: "m-2", idPseudo: "PT-CAS-5530", status: "NORMAL" }),
+          queueItem({ measurementId: "m-3", idPseudo: "PT-CAS-6603", status: "REJECTED_QUALITY" }),
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole("combobox", { name: /filtrer par statut/i }), {
+      target: { value: "REJECTED_QUALITY" },
+    });
+
+    expect(screen.getByText("PT-CAS-6603")).toBeInTheDocument();
+    expect(screen.queryByText("PT-CAS-8841")).not.toBeInTheDocument();
+    expect(screen.queryByText("PT-CAS-5530")).not.toBeInTheDocument();
+  });
+
 });

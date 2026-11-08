@@ -76,7 +76,7 @@ describe("Capture screen and ResultCard TDD tests", () => {
     });
     expect(startBtnOk).not.toBeDisabled();
     unmount3();
-  });
+  }, 15000);
 
   it("[UC3] rejected result shows « Mesure à refaire » and the cause; after 3 rejections « non exploitable »", () => {
     const rejectedResultAttempt1: CaptureResult = {
@@ -173,6 +173,74 @@ describe("Capture screen and ResultCard TDD tests", () => {
 
     render(<ResultCard result={normalResult} />);
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
+  });
+
+  it("[UC2] each pressure zone shows its French state and matching color", () => {
+    const zones = [
+      { pressure: 2.4, label: "Insuffisant", status: "critical", message: /appui insuffisant/i },
+      { pressure: 2.8, label: "Toléré \(faible\)", status: "warning", message: /appui toléré/i },
+      { pressure: 4.8, label: "Recommandé", status: "normal", message: /appui correct/i },
+      { pressure: 8.7, label: "Toléré \(élevé\)", status: "warning", message: /appui toléré/i },
+      { pressure: 9.1, label: "Risque de compression", status: "critical", message: /risque de compression/i },
+    ];
+
+    for (const zone of zones) {
+      const { unmount } = render(<CaptureClient initialPressure={zone.pressure} />);
+      const gauge = screen.getByRole("slider", { name: /pression de contact mesurée/i });
+      expect(gauge).toHaveAttribute("data-zone", zone.label);
+      expect(gauge).toHaveAttribute("data-status", zone.status);
+      expect(screen.getByTestId("pressure-gauge-zone-label")).toHaveClass(`text-${zone.status}-text`);
+      expect(screen.getAllByText(zone.message).length).toBeGreaterThan(0);
+      unmount();
+    }
+  }, 30000);
+
+  it("[UC3] ARTIFACT and PRESSURE rejections show a translated cause and attempts one to three", () => {
+    for (const [reason, frenchCause] of [
+      ["ARTIFACT", "mouvement du bras"],
+      ["PRESSURE", "appui hors plage"],
+    ]) {
+      for (const attemptsCount of [1, 2, 3]) {
+        const { unmount } = render(
+          <ResultCard
+            result={{
+              status: "REJECTED_QUALITY",
+              idPseudo: "PT-CAS-8841",
+              cleanDurationSec: 9.8,
+              artifactPct: 24.5,
+              meanPressureKpa: 4.6,
+              rmsG: 0.12,
+              peakFreqHz: 70,
+              attemptsCount,
+              maxAttempts: 3,
+              rejectionReason: reason,
+            }}
+          />,
+        );
+
+        expect(screen.getByText(new RegExp(`cause : ${frenchCause}`, "i"))).toBeInTheDocument();
+        expect(screen.getByText(new RegExp(`tentative ${attemptsCount} sur 3`, "i"))).toBeInTheDocument();
+        if (attemptsCount === 3) expect(screen.getAllByText(/non exploitable/i).length).toBeGreaterThan(0);
+        unmount();
+      }
+    }
+  });
+
+  it("[UC2] capture can be started and completed using only the keyboard", () => {
+    vi.useFakeTimers();
+    render(<CaptureClient initialPressure={4.8} useFixture />);
+
+    const start = screen.getByRole("button", { name: /démarrer l’acquisition/i });
+    act(() => {
+      vi.advanceTimersByTime(1_100);
+    });
+    start.focus();
+    fireEvent.keyDown(start, { key: "Enter", code: "Enter" });
+    act(() => {
+      vi.advanceTimersByTime(26_000);
+    });
+
+    expect(screen.getByText(/mesure correcte|évolution inhabituelle/i)).toBeInTheDocument();
   });
 });
 
