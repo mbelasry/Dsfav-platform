@@ -31,6 +31,7 @@ Chaque **lot de travail** (LT) documente une étape réalisée : le problème tr
 | [LT-07](LT-07-design-system-interfaces.md) | Système de design et génération des interfaces | M0 / M5 | en cours |
 | [LT-08](LT-08-contexte-documentation.md) | Pack de contexte et documentation académique | M0 | terminé |
 | [LT-09](LT-09-contrat-api-modele-donnees.md) | Contrat d'API et modèle de données | M1 | terminé |
+| [LT-10](LT-10-moteur-traitement-signal.md) | Moteur de traitement du signal | M2 | terminé |
 
 Lots suivants (prévus, `pre-dev/10-build-plan.md` §3) : M1 gel du contrat, M2 moteur de traitement du signal, M3 cœur du backend, M4 simulateur, M5 interfaces web, M6 flotte et synchronisation, M7 banc d'essai, M8 intégration matérielle, M9 étude sur banc et validation.
 

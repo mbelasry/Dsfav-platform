@@ -41,3 +41,7 @@ Effect: `acceptGate: "warn"` in `.agent-hub/config.json`. Failures are logged in
 ## D-010 · 2026-11-07 · Chart and UI libraries approved (supersedes the "no chart library" choice of the v1 plan)
 Why: the hand-built pill bars (182 lines) and waveform canvas (383 lines) cost review rounds; the owner asked for better, maintained libraries. Checked on npm 2026-11-07: recharts 3.10.1 (React 19, updated 2026-11-03), uplot 1.6.32 (last release 2025-03, kept small and stable), radix-ui 1.8.1, motion 14.10.1, sonner 2.0.8, @tanstack/react-table 9.3.1, react-day-picker 10.0.2, lucide-react. Rejected: Tremor (React 18 only, stale since 2025-01), Nivo (stale since 2025-05), Mantine (own styling system, breaks the Tailwind-only rule), HeroUI (hard to re-skin).
 Effect: installed in apps/web-nextjs; task T-s18 migrates the charts and widgets behind unchanged props. ECharts 6.1 is reserved for the spectrogram heatmap (Could, cut line 3); not installed.
+
+## D-011 · 2026-11-08 · Motion epochs are aligned, non-overlapping 1 s windows; gravity removed per axis
+Why: the LIS2DW12 signal contains 1 g of gravity, and overlapping windows made a 2 s motion burst mask 3 seconds, breaking golden test G3. A median of the vector magnitude failed on long bursts (G4).
+Effect: `gate.py` uses aligned 1 s epochs and subtracts the per-axis median before the RMS. Gain stays a multiplier; the API sends `1/deviceGain`. Golden tests G1-G9 pass (25/25 DSP tests).
