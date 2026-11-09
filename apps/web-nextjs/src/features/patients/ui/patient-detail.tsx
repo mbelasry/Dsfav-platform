@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Disclaimer } from "@/components/shared/disclaimer";
+import { AiOpinionCard } from "@/features/ai";
 import { Card } from "@/components/ui/card";
 import { PageTitle } from "@/components/shell/page-title";
 import { countConsecutiveAbove, latestValidSession } from "../model/adapters";
@@ -140,6 +141,14 @@ export function PatientDetail({
           <MetricsGrid session={exploitable} baseline={patient.baselineFeatures} className="lg:col-span-4" />
           <SessionsCard sessions={patient.sessions} className="lg:col-span-3" />
         </div>
+      ) : null}
+
+      {latest ? (
+        <AiOpinionCard
+          aiOpinion={latest.aiOpinion}
+          baselineBuilding={latest.status === "BASELINE_BUILDING"}
+          showDisclaimer={false}
+        />
       ) : null}
 
       <NotesCard

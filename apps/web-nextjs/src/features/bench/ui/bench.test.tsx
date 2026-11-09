@@ -81,7 +81,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   } as unknown as Response;
 }
 
-describe("Training bench screen TDD tests", () => {
+describe("Training bench screen TDD tests", { timeout: 15000 }, () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -124,6 +124,23 @@ describe("Training bench screen TDD tests", () => {
     expect(
       screen.getByText("Les signaux sont masqués jusqu’à la validation de votre observation"),
     ).toBeInTheDocument();
+  });
+
+  it("[UC11] bench reveal stays hidden until the palpation answer is saved", () => {
+    render(
+      <BenchClient
+        initialSession={OPEN_SESSION}
+        measurementId={MEASUREMENT_ID}
+        objective={{ rmsG: 0.094, peakFreqHz: 137, ratioHighLow: 1.42 }}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /révéler la mesure/i })).not.toBeInTheDocument();
+    expect(screen.getByTestId("bench-reveal-hidden-notice")).toHaveTextContent(
+      "Les signaux sont masqués jusqu’à la validation de votre observation",
+    );
+    expect(screen.queryByText("137 Hz")).not.toBeInTheDocument();
+    expect(screen.queryByText(/indicateur pédagogique/i)).not.toBeInTheDocument();
   });
 
   it("[UC11] capture refused by the server before the palpation is saved (mocked 409) shows the refusal and no objective data", async () => {

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LoginPage from "./page";
 
 const pushMock = vi.fn();
@@ -16,6 +16,11 @@ vi.mock("next/navigation", () => ({
 describe("LoginPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState({}, "", "/login");
   });
 
   it("[AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401", async () => {
@@ -41,5 +46,11 @@ describe("LoginPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Identifiant ou mot de passe incorrect")).toBeInTheDocument();
     });
+  });
+
+  it("[AUTHZ-MATRIX] shows a French notice after session expiry", async () => {
+    window.history.replaceState({}, "", "/login?expired=1");
+    render(<LoginPage />);
+    expect(await screen.findByText("Votre session a expiré. Veuillez vous reconnecter.")).toBeInTheDocument();
   });
 });

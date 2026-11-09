@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { PillButton } from "@/components/ui/pill-button";
+import { AiOpinionCard } from "@/features/ai";
 import type { CaptureResult } from "../model/types";
 
 export interface ResultCardProps {
@@ -334,6 +335,8 @@ export function ResultCard({
           )}
         </div>
       )}
+
+      <AiOpinionCard aiOpinion={result.aiOpinion} baselineBuilding={isBaselineBuilding} showDisclaimer={false} />
 
       {/* Quality footer line */}
       <div className="text-xs text-text-secondary pt-2 border-t border-hairline flex flex-wrap items-center justify-between gap-2">

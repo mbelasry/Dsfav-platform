@@ -1,10 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { PillButton } from "@/components/ui/pill-button";
 import { SEEDED_ACCOUNTS } from "@/libs/auth/session";
+
+function useSessionExpired() {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("popstate", onChange);
+      return () => window.removeEventListener("popstate", onChange);
+    },
+    () => new URLSearchParams(window.location.search).get("expired") === "1",
+    () => false,
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +24,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const sessionExpired = useSessionExpired();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,6 +162,11 @@ export default function LoginPage() {
               <p className="text-sm text-text-secondary mt-1">
                 Accédez à votre espace clinique sécurisé.
               </p>
+              {sessionExpired ? (
+                <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  Votre session a expiré. Veuillez vous reconnecter.
+                </p>
+              ) : null}
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">

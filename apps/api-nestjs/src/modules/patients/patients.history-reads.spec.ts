@@ -4,10 +4,12 @@ import { PatientsService } from './patients.service.js';
 
 describe('PatientsService history reads', () => {
   it('[AUTHZ-MATRIX] [UC8] lists follow-up intents with only the patient pseudonym', async () => {
-    const patientFindUnique = jest.fn().mockResolvedValue({ id: 'patient-db-id', idPseudo: 'PT-CAS-8841' });
-    const findMany = jest.fn().mockResolvedValue([
-      { measurementId: 'measurement-1', reason: 'Revoir avec le néphrologue', createdAt: new Date('2026-11-08T10:00:00.000Z') },
-    ]);
+    const patientFindUnique = jest.fn((..._args: any[]) => Promise.resolve({ id: 'patient-db-id', idPseudo: 'PT-CAS-8841' }));
+    const findMany = jest.fn((..._args: any[]) =>
+      Promise.resolve([
+        { measurementId: 'measurement-1', reason: 'Revoir avec le néphrologue', createdAt: new Date('2026-11-08T10:00:00.000Z') },
+      ]),
+    );
     const prisma = {
       patientPseudo: { findUnique: patientFindUnique },
       followUpIntent: { findMany },
@@ -21,10 +23,12 @@ describe('PatientsService history reads', () => {
   });
 
   it('[AUTHZ-MATRIX] returns baseline versions with lock dates, reasons, status, and idPseudo only', async () => {
-    const patientFindUnique = jest.fn().mockResolvedValue({ id: 'patient-db-id', idPseudo: 'PT-CAS-8841' });
-    const findMany = jest.fn().mockResolvedValue([
-      { lockedAt: new Date('2026-11-01T10:00:00.000Z'), archivedAt: new Date('2026-11-07T10:00:00.000Z'), reason: 'Après intervention', active: false },
-    ]);
+    const patientFindUnique = jest.fn((..._args: any[]) => Promise.resolve({ id: 'patient-db-id', idPseudo: 'PT-CAS-8841' }));
+    const findMany = jest.fn((..._args: any[]) =>
+      Promise.resolve([
+        { lockedAt: new Date('2026-11-01T10:00:00.000Z'), archivedAt: new Date('2026-11-07T10:00:00.000Z'), reason: 'Après intervention', active: false },
+      ]),
+    );
     const prisma = {
       patientPseudo: { findUnique: patientFindUnique },
       baselineVersion: { findMany },

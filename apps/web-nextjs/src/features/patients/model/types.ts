@@ -1,4 +1,5 @@
 import type { components } from "@dsfav/shared-types";
+import type { AiOpinion } from "@/features/ai/types";
 
 export type ClinicalStatus = components["schemas"]["Status"];
 export type ApiConfig = components["schemas"]["ConfigVersionResponse"];
@@ -65,6 +66,8 @@ export interface PatientNote {
 
 export interface SessionView {
   measurementId: string;
+  /** optional explainable second opinion; never changes the status */
+  aiOpinion?: AiOpinion | null;
   recordedAt: string | null;
   status: ClinicalStatus;
   rejectReason: string | null;

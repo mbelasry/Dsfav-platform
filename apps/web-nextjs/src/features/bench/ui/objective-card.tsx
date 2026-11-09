@@ -78,7 +78,10 @@ export function ObjectiveCard({
         <h2 className="text-lg font-semibold text-text-primary">Mesure objective</h2>
         <div className="flex flex-col items-center justify-center gap-3 rounded-[20px] bg-well px-6 py-10 text-center">
           <LockKeyhole className="h-8 w-8 text-text-muted" aria-hidden="true" />
-          <p className="max-w-md text-sm font-medium text-text-secondary">
+          <p
+            data-testid="bench-reveal-hidden-notice"
+            className="max-w-md text-sm font-medium text-text-secondary"
+          >
             {step === 2
               ? BENCH_BLIND_MESSAGE
               : "Lancez la révélation pour comparer la mesure à votre palpation."}

@@ -1,4 +1,5 @@
 import type { ClinicalStatus } from "@/components/ui/status-pill";
+import type { AiOpinion } from "@/features/ai/types";
 
 export type { ClinicalStatus };
 
@@ -46,6 +47,8 @@ export interface QualityMetrics {
 
 export interface CaptureResult {
   status: ClinicalStatus;
+  /** optional explainable second opinion; never changes the status */
+  aiOpinion?: AiOpinion | null;
   idPseudo: string;
   cleanDurationSec: number;
   artifactPct: number;
