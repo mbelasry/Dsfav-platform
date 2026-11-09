@@ -35,7 +35,7 @@ export function ConcordanceCard({ result }: ConcordanceCardProps) {
 
       <div className={`flex items-center gap-4 ${lowConcordance ? "text-warning" : "text-cyan"}`}>
         <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" className="shrink-0">
-          <circle cx="48" cy="48" r="40" fill="none" stroke="#2A3354" strokeWidth="12" />
+          <circle cx="48" cy="48" r="40" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="12" />
           <circle
             cx="48"
             cy="48"

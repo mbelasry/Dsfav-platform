@@ -5,6 +5,7 @@ import { Disclaimer } from "@/components/shared/disclaimer";
 import { PillButton } from "@/components/ui/pill-button";
 import { AiOpinionCard } from "@/features/ai";
 import { Spectrogram } from "@/components/charts/spectrogram";
+import { ReferenceBarChart } from "@/components/charts/reference-bar-chart";
 import type { CaptureResult } from "../model/types";
 
 export interface ResultCardProps {
@@ -40,7 +41,7 @@ export function ResultCard({
       <div
         role="status"
         aria-label="Analyse du signal en cours"
-        className={`bg-surface rounded-[28px] p-6 lg:p-8 shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-6 ${className}`}
+        className={`bg-surface rounded-[28px] p-6 lg:p-8 shadow-[var(--shadow-card)] space-y-6 ${className}`}
       >
         <div className="flex items-center gap-3">
           <div aria-hidden="true" className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -49,9 +50,9 @@ export function ResultCard({
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
-          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
-          <div aria-hidden="true" className="h-28 bg-[#F5F6FA] rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-well rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-well rounded-[20px] animate-pulse" />
+          <div aria-hidden="true" className="h-28 bg-well rounded-[20px] animate-pulse" />
         </div>
         <div className="pt-4 border-t border-hairline">
           <Disclaimer />
@@ -64,7 +65,7 @@ export function ResultCard({
   if (isOfflineQueued) {
     return (
       <div
-        className={`bg-surface rounded-[28px] p-6 lg:p-8 border border-warning-text/20 shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-6 ${className}`}
+        className={`bg-surface rounded-[28px] p-6 lg:p-8 border border-warning-text/20 shadow-[var(--shadow-card)] space-y-6 ${className}`}
       >
         <div className="flex items-start justify-between">
           <div className="space-y-1">
@@ -112,7 +113,7 @@ export function ResultCard({
 
   return (
     <div
-      className={`bg-surface rounded-[28px] p-6 lg:p-8 shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-6 ${className}`}
+      className={`bg-surface rounded-[28px] p-6 lg:p-8 shadow-[var(--shadow-card)] space-y-6 ${className}`}
     >
       {/* Header status bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -197,7 +198,7 @@ export function ResultCard({
       {/* Main Content Area */}
       {isRejected ? (
         // State g: Rejected detail
-        <div className="bg-[#F5F6FA] rounded-[20px] p-5 space-y-2">
+        <div className="bg-well rounded-[20px] p-5 space-y-2">
           <p className="text-sm font-medium text-text-primary">
             Durée propre {formattedCleanDuration} s, minimum 12 s.{" "}
             <span className="text-critical-text font-semibold">
@@ -214,7 +215,7 @@ export function ResultCard({
       ) : isBaselineBuilding ? (
         // State f: Baseline building detail
         <div className="space-y-4">
-          <div className="bg-[#F5F6FA] rounded-[20px] p-5 space-y-2">
+          <div className="bg-well rounded-[20px] p-5 space-y-2">
             <p className="text-sm font-medium text-text-primary">
               Cette mesure construit la baseline du patient. Aucune comparaison avant 3 mesures valides.
             </p>
@@ -224,13 +225,13 @@ export function ResultCard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex items-center justify-between">
+            <div className="bg-well rounded-[20px] p-4 flex items-center justify-between">
               <span className="text-xs font-medium text-text-label">Énergie RMS mesurée</span>
               <span className="text-2xl font-medium text-text-primary font-tabular">
                 {formattedRms} <span className="text-xs text-text-muted">g</span>
               </span>
             </div>
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex items-center justify-between">
+            <div className="bg-well rounded-[20px] p-4 flex items-center justify-between">
               <span className="text-xs font-medium text-text-label">Fréquence dominante</span>
               <span className="text-2xl font-medium text-text-primary font-tabular">
                 {formattedFreq} <span className="text-xs text-text-muted">Hz</span>
@@ -243,7 +244,7 @@ export function ResultCard({
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Metric 1: RMS */}
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex flex-col justify-between">
+            <div className="bg-well rounded-[20px] p-4 flex flex-col justify-between">
               <span className="text-xs font-medium text-text-label">RMS</span>
               <div className="flex items-baseline gap-1 mt-2 font-tabular">
                 <span className="text-3xl font-medium text-text-primary">{formattedRms}</span>
@@ -262,7 +263,7 @@ export function ResultCard({
             </div>
 
             {/* Metric 2: Frequency */}
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex flex-col justify-between">
+            <div className="bg-well rounded-[20px] p-4 flex flex-col justify-between">
               <span className="text-xs font-medium text-text-label">Fréquence dominante</span>
               <div className="flex items-baseline gap-1 mt-2 font-tabular">
                 <span className="text-3xl font-medium text-text-primary">{formattedFreq}</span>
@@ -272,7 +273,7 @@ export function ResultCard({
             </div>
 
             {/* Metric 3: Deviation vs threshold */}
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex flex-col justify-between">
+            <div className="bg-well rounded-[20px] p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-text-label">Écart à la référence</span>
                 {result.threshold ? (
@@ -310,76 +311,42 @@ export function ResultCard({
 
           {/* Baseline vs today comparison mini-bars (valeur / référence for RMS, fréquence, ratio) */}
           {(result.historyRmsBaseline !== undefined || result.baselinePeakFreqHz !== undefined) && !isToConfirm && (
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 space-y-3">
+            <div className="bg-well rounded-[20px] p-4 space-y-3">
               <span className="text-xs font-medium text-text-label">Comparaison valeur / référence (baseline)</span>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                 {/* 1. RMS */}
-                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
-                  <div className="flex justify-between text-[11px] text-text-secondary">
-                    <span>RMS</span>
-                    <span className="font-tabular font-medium text-text-primary">
-                      {formattedRms} g / {((result.historyRmsBaseline ?? 0.145).toFixed(3)).replace(".", ",")} g
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${Math.min(100, (result.rmsG / 0.25) * 100)}%` }}
-                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[10px] text-text-muted">
-                    <span>Valeur</span>
-                    <span>Réf.</span>
-                  </div>
-                </div>
+                <ReferenceBarChart
+                  label="RMS"
+                  currentValue={result.rmsG}
+                  baselineValue={result.historyRmsBaseline ?? 0.145}
+                  unit="g"
+                  maxValue={0.25}
+                />
 
                 {/* 2. Fréquence dominante */}
-                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
-                  <div className="flex justify-between text-[11px] text-text-secondary">
-                    <span>Fréquence</span>
-                    <span className="font-tabular font-medium text-text-primary">
-                      {formattedFreq} Hz / {Math.round(result.baselinePeakFreqHz ?? 68)} Hz
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${Math.min(100, (result.peakFreqHz / 250) * 100)}%` }}
-                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[10px] text-text-muted">
-                    <span>Valeur</span>
-                    <span>Réf.</span>
-                  </div>
-                </div>
+                <ReferenceBarChart
+                  label="Fréquence"
+                  currentValue={result.peakFreqHz}
+                  baselineValue={result.baselinePeakFreqHz ?? 68}
+                  unit="Hz"
+                  maxValue={250}
+                />
 
                 {/* 3. Ratio */}
-                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
-                  <div className="flex justify-between text-[11px] text-text-secondary">
-                    <span>Rapport sténose</span>
-                    <span className="font-tabular font-medium text-text-primary">
-                      {(result.stenosisRatio ?? 0.32).toFixed(2).replace(".", ",")} / {((result.baselineStenosisRatio ?? 0.32).toFixed(2)).replace(".", ",")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${Math.min(100, ((result.stenosisRatio ?? 0.32) / 2.0) * 100)}%` }}
-                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[10px] text-text-muted">
-                    <span>Valeur</span>
-                    <span>Réf.</span>
-                  </div>
-                </div>
+                <ReferenceBarChart
+                  label="Rapport sténose"
+                  currentValue={result.stenosisRatio ?? 0.32}
+                  baselineValue={result.baselineStenosisRatio ?? 0.32}
+                  maxValue={2.0}
+                />
               </div>
             </div>
           )}
 
           {/* Compact spectrogram from stft_preview */}
           {result.stftPreview && result.stftPreview.length > 0 ? (
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4">
+            <div className="bg-well rounded-[20px] p-4">
               <Spectrogram
                 matrix={result.stftPreview}
                 dominantFreqHz={result.peakFreqHz}

@@ -105,7 +105,7 @@ export function PatientDetail({
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
         <ForearmVisual
           fistulaType={patient.fistulaType}
           armSide={patient.armSide}
@@ -133,19 +133,19 @@ export function PatientDetail({
       </div>
 
       {sessionCount > 0 ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
           <RmsHistoryChart
             sessions={patient.sessions}
             baseline={patient.baselineFeatures}
-            className="lg:col-span-5"
+            className="lg:col-span-5 min-w-0"
           />
           <MetricsGrid
             session={exploitable}
             sessions={patient.sessions}
             baseline={patient.baselineFeatures}
-            className="lg:col-span-4"
+            className="lg:col-span-4 min-w-0"
           />
-          <SessionsCard sessions={patient.sessions} className="lg:col-span-3" />
+          <SessionsCard sessions={patient.sessions} className="lg:col-span-3 min-w-0" />
         </div>
       ) : null}
 
@@ -154,7 +154,7 @@ export function PatientDetail({
           <Spectrogram
             matrix={exploitable.stftPreview}
             dominantFreqHz={exploitable.peakFreqHz}
-            height={220}
+            height={240}
             title="Spectrogramme de la dernière séance valide (temps / fréquence)"
           />
         </Card>

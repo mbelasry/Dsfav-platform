@@ -1,0 +1,30 @@
+<svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Forearm silhouette -->
+  <path
+    d="M18 60 Q 62 20 140 30 L 336 26 Q 398 32 398 60 Q 398 88 336 94 L 140 90 Q 62 100 18 60 Z"
+    fill="#F5F6FA"
+    stroke="#ECEEF3"
+    stroke-width="2"
+  />
+  <!-- Arterial track (red) -->
+  <path
+    d="M42 72 C 118 58, 176 68, 238 62 S 336 52, 386 58"
+    fill="none"
+    stroke="#E5484D"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    opacity="0.8"
+  />
+  <!-- Venous track (cyan) -->
+  <path
+    d="M42 44 C 118 32, 176 40, 238 36 S 336 28, 386 34"
+    fill="none"
+    stroke="#3CC4E4"
+    stroke-width="3.5"
+    stroke-linecap="round"
+    opacity="0.75"
+  />
+  <!-- Anastomosis pulse target (accent) -->
+  <circle cx="250" cy="61" r="8" fill="#F4C752" opacity="0.65" />
+  <circle cx="250" cy="61" r="3" fill="#B27A00" />
+</svg>

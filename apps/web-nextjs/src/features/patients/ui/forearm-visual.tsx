@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { armSideLabel, fistulaLabel } from "../model/format";
 
@@ -28,7 +29,7 @@ export function ForearmVisual({
   const mirrored = armSide === "RIGHT";
 
   return (
-    <Card className={`space-y-3 ${className}`}>
+    <Card className={`flex flex-col justify-between min-h-[200px] max-h-[225px] p-5 space-y-2 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium tracking-wide text-text-label">Carte de la fistule</h2>
         <span className="text-xs text-text-secondary">
@@ -36,44 +37,24 @@ export function ForearmVisual({
         </span>
       </div>
 
-      <svg
-        viewBox="0 0 420 180"
-        className={`h-auto w-full ${mirrored ? "-scale-x-100" : ""}`}
-        role="img"
-        aria-label={`Schéma de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}`}
-      >
-        <path
-          d="M18 90 Q 62 44 140 56 L 336 50 Q 398 58 398 90 Q 398 122 336 130 L 140 124 Q 62 136 18 90 Z"
-          fill="#F5F6FA"
-          stroke="#ECEEF3"
-          strokeWidth="2"
+      <div className="relative overflow-hidden rounded-[16px] bg-well px-3 py-1 flex items-center justify-center">
+        <Image
+          src="/fistula-arm.svg"
+          alt={`Schéma de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}`}
+          width={420}
+          height={110}
+          unoptimized
+          priority
+          className={`h-[105px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
         />
-        <path
-          d="M42 102 C 118 88, 176 98, 238 92 S 336 82, 386 88"
-          fill="none"
-          stroke="#E5484D"
-          strokeWidth="5"
-          strokeLinecap="round"
-          opacity="0.75"
-        />
-        <path
-          d="M42 70 C 118 56, 176 66, 238 60 S 336 50, 386 56"
-          fill="none"
-          stroke="#3CC4E4"
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
-        <circle cx="250" cy="89" r="9" fill="#F4C752" opacity="0.65" />
-        <circle cx="250" cy="89" r="3.5" fill="#B27A00" />
-      </svg>
+      </div>
 
       {callouts.length > 0 ? (
-        <ul className="flex flex-wrap gap-2">
-          {callouts.map((callout) => (
+        <ul className="flex flex-wrap gap-2 pt-0.5">
+          {callouts.map((callout, index) => (
             <li
-              key={callout.label}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${TONE_CLASSES[callout.tone]}`}
+              key={index}
+              className={`rounded-full px-3 py-0.5 text-xs font-medium ${TONE_CLASSES[callout.tone]}`}
             >
               {callout.label}
             </li>

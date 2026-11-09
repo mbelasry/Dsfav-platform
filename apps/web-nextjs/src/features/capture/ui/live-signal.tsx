@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import type uPlot from "uplot";
 import { CircleAlert } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
+import { PressureStrip } from "@/components/charts/pressure-strip";
 import {
   type ClinicalPressureThresholds,
   CANONICAL_PRESSURE_THRESHOLDS,
@@ -99,19 +100,19 @@ export function LiveSignal({
 
   let disabledReasonText = "";
   if (isPressureTooLow) {
-    disabledReasonText = `S’active à partir de ${minKpa.toFixed(1).replace(".", ",")} kPa · appui insuffisant`;
+    disabledReasonText = `Appui insuffisant (${pressureKpa.toFixed(1).replace(".", ",")} kPa < ${minKpa.toFixed(1).replace(".", ",")} kPa). Augmentez la pression.`;
   } else if (isPressureTooHigh) {
-    disabledReasonText = "Risque de compression · relâchez la pression (acquisition bloquée)";
-  } else if (!isPressureStable) {
-    disabledReasonText = `Maintenez un appui stable ${PRESSURE_STABLE_REQUIRED_SEC.toFixed(1).replace(".", ",")} s avant de démarrer (${formattedStableSec} s)`;
+    disabledReasonText = `Risque d'écrasement du thrill (${pressureKpa.toFixed(1).replace(".", ",")} kPa > ${maxKpa.toFixed(1).replace(".", ",")} kPa). Réduisez la pression.`;
+  } else if (!isPressureStable && status === "idle") {
+    disabledReasonText = `Maintenez la pression stable pendant 1,0 s (actuel : ${formattedStableSec} s).`;
   }
 
-  // uPlot handles live high-frequency canvas traces when available
+  // uPlot setup with non-overlapping padding
   useEffect(() => {
     const host = plotHostRef.current;
     if (!host) return;
-    let cancelled = false;
     let plot: uPlot | null = null;
+    let cancelled = false;
     let resize: ResizeObserver | null = null;
     if (typeof window.matchMedia !== "function") {
       Object.defineProperty(window, "matchMedia", {
@@ -121,9 +122,12 @@ export function LiveSignal({
     }
     void import("uplot").then(({ default: UPlot }) => {
       if (cancelled) return;
+      const hostWidth = Math.max(240, host.clientWidth);
+      const padLeft = Math.round(hostWidth * (76 / 600));
+      const padRight = Math.round(hostWidth * (28 / 600));
       const data: uPlot.AlignedData = [[], [], []];
       const options: uPlot.Options = {
-        width: Math.max(240, host.clientWidth),
+        width: hostWidth,
         height: 240,
         scales: {
           x: { time: false, range: [0, targetDurationSec] },
@@ -137,10 +141,10 @@ export function LiveSignal({
         ],
         series: [
           {},
-          { label: "Thrill · ADXL355", scale: "thrill", stroke: "#2B7A6F", width: 2, points: { show: false } },
-          { label: "Mouvement · LIS2DW12", scale: "motion", stroke: "#6F6CF2", width: 1.6, points: { show: false } },
+          { label: "Thrill · ADXL355", scale: "thrill", stroke: "var(--primary)", width: 2, points: { show: false } },
+          { label: "Mouvement · LIS2DW12", scale: "motion", stroke: "var(--artifact)", width: 1.6, points: { show: false } },
         ],
-        padding: [0, 0, 0, 0],
+        padding: [16, padRight, 36, padLeft],
         legend: { show: false },
         cursor: { show: false },
       };
@@ -209,10 +213,10 @@ export function LiveSignal({
     : "Aucun artéfact.";
   const signalSummaryText = `Signal thrill et mouvement en direct. Durée : ${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s. Pression : ${pressureKpa.toFixed(1).replace(".", ",")} kPa. ${artifactText}`;
 
-  // SVG Chart layout constants
+  // SVG Chart layout constants (with clear margin preventing label overlap)
   const svgWidth = 600;
   const svgHeight = 240;
-  const margin = { top: 12, right: 24, bottom: 28, left: 52 };
+  const margin = { top: 16, right: 28, bottom: 36, left: 76 };
   const pWidth = svgWidth - margin.left - margin.right;
   const pHeight = svgHeight - margin.top - margin.bottom;
 
@@ -223,19 +227,13 @@ export function LiveSignal({
 
   const mapX = (sec: number) => margin.left + Math.max(0, Math.min(1, sec / targetDurationSec)) * pWidth;
   const mapY = (val: number) => {
-    // val in [-0.5, 0.5] -> ratio 1 (at 0.5) to 0 (at -0.5)
     const norm = (val - -0.5) / 1.0;
     return margin.top + pHeight * (1 - norm);
   };
 
-
-  // Pressure strip calculations
-  const pressureClamped = Math.max(0, Math.min(12, pressureKpa));
-  const pressureIndicatorPct = (pressureClamped / 12) * 100;
-
   return (
     <div
-      className={`bg-surface text-text-primary rounded-[28px] p-6 lg:p-7 flex flex-col justify-between shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-4 ${className}`}
+      className={`bg-surface text-text-primary rounded-[28px] p-6 lg:p-7 flex flex-col justify-between shadow-[var(--shadow-card)] space-y-4 ${className}`}
     >
       {/* Top row: Legends and Timer */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -246,7 +244,7 @@ export function LiveSignal({
             <span className="text-text-primary">Thrill ADXL355 (teal)</span>
           </div>
           <div className="inline-flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#6F6CF2] shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-artifact shrink-0" />
             <span className="text-text-secondary">Mouvement LIS2DW12 (violet)</span>
           </div>
         </div>
@@ -271,7 +269,7 @@ export function LiveSignal({
       </div>
 
       {/* Waveform tile */}
-      <div className="relative bg-[#F5F6FA] rounded-[20px] p-2 min-h-[250px] flex items-center justify-center overflow-hidden">
+      <div className="relative bg-well rounded-[20px] p-2 min-h-[250px] flex items-center justify-center overflow-hidden">
         {/* SVG background grid, axes, symmetric scale in g, flat zero line and motion masks */}
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -289,7 +287,7 @@ export function LiveSignal({
                   y1={y}
                   x2={margin.left + pWidth}
                   y2={y}
-                  stroke={isZero ? "#8A8FA3" : "#E2E4EC"}
+                  stroke={isZero ? "var(--text-muted)" : "var(--hairline)"}
                   strokeWidth={isZero ? "1.2" : "0.75"}
                   strokeDasharray={isZero ? undefined : "3 3"}
                 />
@@ -298,7 +296,7 @@ export function LiveSignal({
                   y={y + 3.5}
                   textAnchor="end"
                   fontSize="9.5"
-                  fill={isZero ? "#16192C" : "#8A8FA3"}
+                  fill={isZero ? "var(--text-primary)" : "var(--text-muted)"}
                   fontWeight={isZero ? "600" : "500"}
                 >
                   {val > 0 ? `+${val.toFixed(2).replace(".", ",")}` : val.toFixed(2).replace(".", ",")} g
@@ -316,7 +314,7 @@ export function LiveSignal({
                   y1={margin.top}
                   x2={x}
                   y2={margin.top + pHeight}
-                  stroke="#E2E4EC"
+                  stroke="var(--hairline)"
                   strokeWidth="0.75"
                   strokeDasharray="3 3"
                 />
@@ -325,7 +323,7 @@ export function LiveSignal({
                   y={margin.top + pHeight + 16}
                   textAnchor="middle"
                   fontSize="9.5"
-                  fill="#8A8FA3"
+                  fill="var(--text-muted)"
                   fontWeight="500"
                 >
                   {val} s
@@ -334,7 +332,17 @@ export function LiveSignal({
             );
           })}
 
-          {/* Motion epochs > 0.08 g shaded in violet mask */}
+          {/* Zero baseline */}
+          <line
+            x1={margin.left}
+            y1={mapY(0)}
+            x2={margin.left + pWidth}
+            y2={mapY(0)}
+            stroke="var(--text-muted)"
+            strokeWidth="1.2"
+          />
+
+          {/* Motion epochs shaded overlay */}
           {motionEpochs.map((epoch, idx) => {
             const left = mapX(epoch.startSec);
             const right = mapX(epoch.endSec);
@@ -347,9 +355,9 @@ export function LiveSignal({
                   y={margin.top}
                   width={w}
                   height={pHeight}
-                  fill="#6F6CF2"
+                  fill="var(--artifact)"
                   fillOpacity="0.18"
-                  stroke="#6F6CF2"
+                  stroke="var(--artifact)"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                 />
@@ -363,7 +371,7 @@ export function LiveSignal({
               {/* Thrill trace (teal) */}
               <polyline
                 fill="none"
-                stroke="#2B7A6F"
+                stroke="var(--primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -372,7 +380,7 @@ export function LiveSignal({
               {/* Motion trace (violet) */}
               <polyline
                 fill="none"
-                stroke="#6F6CF2"
+                stroke="var(--artifact)"
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -391,12 +399,12 @@ export function LiveSignal({
           aria-describedby="signal-waveform-summary"
         />
 
-        {/* The summary is strictly sr-only (no visible long sentence) */}
+        {/* The summary is strictly sr-only */}
         <div id="signal-waveform-summary" className="sr-only" aria-live="polite">
           {signalSummaryText}
         </div>
 
-        {/* Idle message centered: En attente de l'appareil OR Prêt : appuyez pour démarrer */}
+        {/* Idle message centered */}
         {frames.length === 0 && (status === "idle" || status === "ready") ? (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
             {deviceConnected && isPressureStable && !isPressureBlocked ? (
@@ -411,99 +419,34 @@ export function LiveSignal({
           </div>
         ) : null}
 
-        {/* Reduced motion / pause toggle control */}
+        {/* Reduced motion / pause toggle control positioned at top right avoiding x-axis labels */}
         <button
           type="button"
           onClick={onToggleFreeze}
-          className="absolute bottom-2 right-2 z-20 text-[11px] text-text-muted bg-white/80 hover:bg-white px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition"
+          className="absolute top-2 right-2 z-20 text-[11px] text-text-muted bg-white/80 hover:bg-white px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition"
         >
           {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
         </button>
-
-        {/* Paused at lost pressure overlay */}
-        {status === "paused_pressure_lost" ? (
-          <div className="absolute inset-0 z-30 bg-dark/20 backdrop-blur-[1px] flex items-center justify-center">
-            <div className="bg-surface rounded-full px-5 py-2 text-xs font-semibold text-warning-text bg-warning-tint shadow-md flex items-center gap-2">
-              <CircleAlert className="h-4 w-4" aria-hidden="true" />
-              <span>Appui perdu · tentative {attemptsCount} sur 3</span>
-            </div>
-          </div>
-        ) : null}
       </div>
 
-      {/* Thin pressure strip under plot with 3.0 to 8.5 kPa band, live value, and blocked state text */}
-      <div className="space-y-1.5 rounded-[18px] bg-[#F5F6FA] p-3 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="font-medium text-text-label">Appui sur la fistule</span>
-          <span className="font-tabular font-semibold text-text-primary">
-            {pressureKpa.toFixed(1).replace(".", ",")} kPa
-          </span>
+      {/* Repositioning attempt indicator when attempt > 1 */}
+      {attemptsCount > 1 ? (
+        <div className="flex items-center gap-2 rounded-full bg-accent-tint px-3 py-1 text-xs font-medium text-warning-text self-start">
+          <CircleAlert className="w-3.5 h-3.5" />
+          <span>Tentative {attemptsCount} sur 3 (repositionnement)</span>
         </div>
+      ) : null}
 
-        {/* Range bar (0 to 12 kPa scale) */}
-        <div className="relative h-4 w-full rounded-full bg-hairline overflow-hidden">
-          {/* Green recommended band: 3.0 to 8.5 kPa (25% to 70.8%) */}
-          <div
-            className="absolute top-0 bottom-0 bg-normal/30 border-x border-normal/40 flex items-center justify-center"
-            style={{
-              left: `${(3.0 / 12) * 100}%`,
-              width: `${((8.5 - 3.0) / 12) * 100}%`,
-            }}
-          >
-            <span className="text-[10px] font-semibold text-normal-text">
-              3,0 à 8,5 kPa
-            </span>
-          </div>
-
-          {/* Amber border zone 2.5 - 3.0 kPa */}
-          <div
-            className="absolute top-0 bottom-0 bg-warning/25"
-            style={{
-              left: `${(2.5 / 12) * 100}%`,
-              width: `${((3.0 - 2.5) / 12) * 100}%`,
-            }}
-          />
-
-          {/* Amber border zone 8.5 - 9.0 kPa */}
-          <div
-            className="absolute top-0 bottom-0 bg-warning/25"
-            style={{
-              left: `${(8.5 / 12) * 100}%`,
-              width: `${((9.0 - 8.5) / 12) * 100}%`,
-            }}
-          />
-
-          {/* Live indicator needle */}
-          <div
-            className="absolute top-0 bottom-0 w-1.5 bg-dark rounded-full shadow-xs -translate-x-1/2 transition-all duration-150"
-            style={{ left: `${pressureIndicatorPct}%` }}
-          />
-        </div>
-
-        {/* Strip status line with blocked state text below 2.5 and above 9.0 */}
-        <div className="flex items-center justify-between pt-0.5 text-[11px]">
-          {isPressureTooLow ? (
-            <span data-testid="pressure-strip-blocked" className="font-semibold text-critical-text">
-              Appui insuffisant (&lt; 2,5 kPa) · acquisition bloquée
-            </span>
-          ) : isPressureTooHigh ? (
-            <span data-testid="pressure-strip-blocked" className="font-semibold text-critical-text">
-              Risque de compression (&gt; 9,0 kPa) · acquisition bloquée
-            </span>
-          ) : !isPressureStable && status === "idle" ? (
-            <span className="font-medium text-warning-text">
-              Stabilisation en cours ({formattedStableSec} / 1,0 s)
-            </span>
-          ) : (
-            <span className="font-medium text-text-secondary">
-              Plage cible : 3,0 à 8,5 kPa (toléré 2,5 à 9,0 kPa)
-            </span>
-          )}
-          <span className="text-text-muted font-tabular">
-            {isPressureBlocked ? "Bloqué" : "Actif"}
-          </span>
-        </div>
-      </div>
+      {/* Reusable Medical PressureStrip Component */}
+      <PressureStrip
+        pressureKpa={pressureKpa}
+        status={status}
+        stablePressureSec={stablePressureSec}
+        minKpa={minKpa}
+        lowKpa={lowKpa}
+        highKpa={highKpa}
+        maxKpa={maxKpa}
+      />
 
       {/* Action buttons and pressure gate warnings */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">

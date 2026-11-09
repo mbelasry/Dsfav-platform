@@ -150,7 +150,7 @@ export function ObjectiveCard({
                 </div>
                 <div className="relative h-2 w-full rounded-full bg-hairline overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#F4C752] transition-all duration-300"
+                    className="h-full rounded-full bg-accent transition-all duration-300"
                     style={{ width: `${Math.min(100, (objective.peakFreqHz / 400) * 100)}%` }}
                   />
                 </div>

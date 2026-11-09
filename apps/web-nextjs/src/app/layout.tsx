@@ -14,6 +14,10 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: "DSFAV",
   description: "Aide à la décision pour le suivi de la fistule artério-veineuse",
+  icons: [
+    { rel: "icon", url: "/favicon.svg", type: "image/svg+xml" },
+    { rel: "icon", url: "/favicon.ico" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

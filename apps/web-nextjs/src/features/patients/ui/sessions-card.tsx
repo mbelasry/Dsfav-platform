@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { formatSessionDate } from "../model/format";
 import type { SessionView } from "../model/types";
 import { ReviewStatusPill } from "./review-status-pill";
@@ -12,11 +19,9 @@ export interface SessionsCardProps {
 }
 
 export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
-  const [expanded, setExpanded] = useState(false);
-
   // Newest first
   const rows = [...sessions].reverse();
-  const visibleRows = expanded ? rows : rows.slice(0, 10);
+  const visibleRows = rows.slice(0, 6);
   const total = rows.length;
 
   return (
@@ -30,9 +35,12 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
         <p className="text-sm text-text-secondary">Aucune séance enregistrée.</p>
       ) : (
         <>
-          <ol className="space-y-3">
+          <ol className="divide-y divide-hairline">
             {visibleRows.map((session) => (
-              <li key={session.measurementId} className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline/60 pb-2">
+              <li
+                key={session.measurementId}
+                className="flex flex-wrap items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
+              >
                 <span className="font-tabular text-sm text-text-primary">
                   {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
                 </span>
@@ -41,14 +49,48 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
             ))}
           </ol>
 
-          {total > 10 ? (
-            <button
-              type="button"
-              onClick={() => setExpanded(!expanded)}
-              className="mt-2 text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 focus:outline-hidden"
-            >
-              {expanded ? "Réduire l’affichage" : `Voir les ${total} séances`}
-            </button>
+          {total > 6 ? (
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  className="mt-2 text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 focus:outline-hidden"
+                >
+                  Voir tout ({total} séances)
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
+                <DialogTitle>Historique complet des séances</DialogTitle>
+                <DialogDescription>
+                  {total} séances enregistrées pour ce patient.
+                </DialogDescription>
+                <div className="overflow-y-auto mt-4 pr-1 max-h-[50vh]">
+                  <ol className="divide-y divide-hairline">
+                    {rows.map((session) => (
+                      <li
+                        key={session.measurementId}
+                        className="flex items-center justify-between gap-3 py-2 text-sm"
+                      >
+                        <span className="font-tabular text-text-primary">
+                          {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
+                        </span>
+                        <ReviewStatusPill status={session.status} />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="mt-4 pt-3 border-t border-hairline flex justify-end">
+                  <DialogClose asChild>
+                    <button
+                      type="button"
+                      className="px-4 py-2 text-xs font-semibold rounded-full bg-well text-text-primary hover:bg-hairline transition"
+                    >
+                      Fermer
+                    </button>
+                  </DialogClose>
+                </div>
+              </DialogContent>
+            </Dialog>
           ) : null}
         </>
       )}

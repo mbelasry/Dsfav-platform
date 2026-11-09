@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ClipboardList, History, GraduationCap, ShieldCheck, Users } from "lucide-react";
 import { getRoleLabel, isRouteAllowedForRole, type UserRole } from "@/libs/auth/session";
 
 export interface NavItemConfig {
@@ -74,19 +75,19 @@ const AUTRES_ITEMS: NavItemConfig[] = [
     href: "/notes",
     label: "Notes et suivis",
     roles: ["NEPHROLOGIST"],
-    icon: () => <span aria-hidden="true">N</span>,
+    icon: (active) => <ClipboardList className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
   {
     href: "/baseline-history",
     label: "Historique des références",
     roles: ["NEPHROLOGIST"],
-    icon: () => <span aria-hidden="true">H</span>,
+    icon: (active) => <History className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
   {
     href: "/bench-history",
     label: "Historique du banc",
     roles: ["NEPHROLOGIST", "INTERN"],
-    icon: () => <span aria-hidden="true">H</span>,
+    icon: (active) => <GraduationCap className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
   {
     href: "/devices",
@@ -121,13 +122,13 @@ const AUTRES_ITEMS: NavItemConfig[] = [
     href: "/admin/audit",
     label: "Journal d’audit",
     roles: ["NEPHROLOGIST", "ADMIN"],
-    icon: () => <span aria-hidden="true">A</span>,
+    icon: (active) => <ShieldCheck className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
   {
     href: "/admin/users",
     label: "Utilisateurs",
     roles: ["ADMIN"],
-    icon: () => <span aria-hidden="true">U</span>,
+    icon: (active) => <Users className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
 ];
 
@@ -167,76 +168,83 @@ export function Sidebar({ user }: SidebarProps) {
     router.push("/login");
   };
 
-  const filterItems = (items: NavItemConfig[]) =>
-    items.filter((item) => currentRole !== undefined && isRouteAllowedForRole(item.href, currentRole));
+  const navItems = MENU_ITEMS.filter((item) => {
+    if (!item.roles) return true;
+    if (!currentRole) return true;
+    return item.roles.includes(currentRole);
+  });
 
-  const menu = filterItems(MENU_ITEMS);
-  const autres = filterItems(AUTRES_ITEMS);
+  const autres = AUTRES_ITEMS.filter((item) => {
+    if (!item.roles) return true;
+    if (!currentRole) return true;
+    return item.roles.includes(currentRole);
+  });
 
   return (
     <aside
-      aria-label="Navigation latérale"
+      aria-label="Navigation principale"
       className="w-20 lg:w-[248px] bg-sidebar border-r border-hairline flex flex-col justify-between shrink-0 transition-all p-3 lg:p-4 select-none min-h-screen"
     >
       <div className="space-y-6">
-        {forbiddenRedirect ? <p role="alert" className="text-xs text-critical-text">Accès refusé pour ce profil. Vous êtes redirigé vers votre accueil.</p> : null}
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-1 py-2">
-          <div className="w-9 h-9 rounded-[14px] bg-primary flex items-center justify-center text-white shrink-0 shadow-sm">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-            </svg>
+        {/* Brand / Logo */}
+        <div className="flex items-center gap-3 px-2 py-1">
+          <div className="w-9 h-9 rounded-[14px] bg-primary flex items-center justify-center text-white font-bold text-sm tracking-wider shrink-0 shadow-xs">
+            DS
           </div>
-          <span className="hidden lg:inline text-lg font-bold text-text-primary tracking-tight">
-            DSFAV
-          </span>
+          <div className="hidden lg:flex flex-col">
+            <span className="font-semibold text-base tracking-tight text-text-primary leading-none">
+              DSFAV
+            </span>
+            <span className="text-[11px] text-text-label font-normal mt-0.5">
+              Suivi dialytique
+            </span>
+          </div>
         </div>
 
-        {/* Search pill */}
-        <div className="hidden lg:flex items-center justify-between px-3 py-2 bg-well text-text-muted rounded-full text-xs font-medium cursor-pointer hover:bg-zinc-200/60 transition">
-          <span className="flex items-center gap-2">
-            <svg className="w-4 h-4 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            Rechercher
-          </span>
-          <kbd className="px-1.5 py-0.5 text-[10px] bg-white rounded border border-hairline text-text-secondary">⌘K</kbd>
-        </div>
-
-        {/* Navigation Group: Menu */}
-        <div className="space-y-1">
-          <p className="hidden lg:block px-3 text-[11px] font-semibold tracking-wider text-text-label uppercase">
-            Menu
+        {forbiddenRedirect ? (
+          <p
+            role="alert"
+            className="rounded-[14px] bg-critical-tint p-2 text-xs text-critical-text"
+          >
+            Accès refusé pour ce profil.
           </p>
-          <nav aria-label="Menu principal" className="space-y-1">
-            {menu.map((item) => {
-              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={item.label}
-                  className={`w-full flex items-center justify-center lg:justify-between px-3 py-2.5 rounded-[14px] text-sm transition font-medium ${
-                    isActive
-                      ? "bg-primary text-white shadow-sm"
-                      : "text-text-secondary hover:text-text-primary hover:bg-well"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    {item.icon(isActive)}
-                    <span className="hidden lg:inline truncate">{item.label}</span>
-                  </div>
-                  {isActive ? (
-                    <svg className="hidden lg:block w-4 h-4 ml-1 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        ) : null}
+
+        {/* Navigation Group: Principal */}
+        <nav aria-label="Menu principal" className="space-y-1">
+          {navItems.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            const isAllowed = currentRole ? isRouteAllowedForRole(item.href, currentRole) : true;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                aria-disabled={!isAllowed}
+                className={`w-full flex items-center justify-center lg:justify-between px-3 py-2.5 rounded-[14px] text-sm transition font-medium ${
+                  isActive
+                    ? "bg-primary text-white shadow-sm"
+                    : isAllowed
+                    ? "text-text-secondary hover:text-text-primary hover:bg-well"
+                    : "opacity-40 text-text-muted hover:bg-transparent cursor-not-allowed"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  {item.icon(isActive)}
+                  <span className="hidden lg:inline truncate">{item.label}</span>
+                </div>
+                {isActive ? (
+                  <svg className="hidden lg:block w-4 h-4 ml-1 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Navigation Group: Autres */}
         {autres.length > 0 ? (
@@ -277,13 +285,13 @@ export function Sidebar({ user }: SidebarProps) {
 
       {/* User Card (strictly pseudonymous per AGENTS.md §4) */}
       <div className="border-t border-hairline pt-3 mt-4">
-        <div className="flex items-center justify-center lg:justify-between p-2 rounded-[14px]">
+        <div className="flex flex-col gap-2 p-2 rounded-[14px]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-primary-tint text-primary font-bold text-xs flex items-center justify-center shrink-0">
               {currentRole === "NURSE" ? "INF" : currentRole === "INTERN" ? "INT" : currentRole === "ADMIN" ? "ADM" : currentRole === "NEPHROLOGIST" ? "NEP" : "…"}
             </div>
             <div className="hidden lg:flex flex-col min-w-0 leading-tight">
-              <span className="text-sm font-semibold text-text-primary truncate">
+              <span className="text-sm font-semibold text-text-primary whitespace-nowrap">
                 {user?.roleLabel ?? (user?.role ? getRoleLabel(user.role) : sessionUser?.role ? getRoleLabel(sessionUser.role) : "Chargement du profil")}
               </span>
               <span className="text-xs text-text-secondary truncate">
@@ -291,7 +299,15 @@ export function Sidebar({ user }: SidebarProps) {
               </span>
             </div>
           </div>
-          <button type="button" onClick={logout} className="text-xs text-text-secondary underline underline-offset-2">Déconnexion</button>
+          <div className="hidden lg:flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={logout}
+              className="text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 transition"
+            >
+              Déconnexion
+            </button>
+          </div>
         </div>
       </div>
     </aside>

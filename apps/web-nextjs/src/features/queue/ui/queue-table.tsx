@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { formatTime } from "@/features/patients/model/format";
+import { formatDeviceName } from "@/features/devices/model/format";
 import type { ApiQueueItem, ClinicalStatus } from "../model/types";
 import { QueueStatusPill } from "./queue-status-pill";
 
@@ -77,7 +78,7 @@ export function QueueTable({ queue }: QueueTableProps) {
                     <QueueStatusPill status={item.status} />
                   </td>
                   <td className="py-3 pr-4 font-mono text-xs text-text-secondary" title={item.deviceId}>
-                    {item.deviceId.slice(0, 8)}
+                    {formatDeviceName(item.deviceId)}
                   </td>
                   <td className="py-3 text-sm">
                     {item.idPseudo ? (

@@ -1,5 +1,5 @@
-import { MetricCard } from "@/components/ui/metric-card";
-import { Sparkline } from "@/components/charts/chart-primitives";
+import { Card } from "@/components/ui/card";
+import { Sparkline } from "@/components/charts/sparkline";
 import { formatDecimal, formatSignedPercent } from "../model/format";
 import type { BaselineFeatures, SessionView } from "../model/types";
 
@@ -8,6 +8,77 @@ export interface MetricsGridProps {
   sessions?: SessionView[];
   baseline: BaselineFeatures | null;
   className?: string;
+}
+
+const DELTA_STYLES: Record<string, string> = {
+  positive: "text-normal-text bg-normal-tint",
+  negative: "text-critical-text bg-critical-tint",
+  neutral: "text-text-secondary bg-well",
+  warning: "text-warning-text bg-warning-tint",
+};
+
+interface MetricTileProps {
+  label: string;
+  value: string;
+  unit?: string;
+  delta?: {
+    text: string;
+    type?: "positive" | "negative" | "neutral" | "warning";
+  };
+  sparklineValues?: number[];
+  sparklineColor: string;
+  sparklineLabel: string;
+  sparklineUnit: string;
+}
+
+function MetricTile({
+  label,
+  value,
+  unit,
+  delta,
+  sparklineValues,
+  sparklineColor,
+  sparklineLabel,
+  sparklineUnit,
+}: MetricTileProps) {
+  return (
+    <Card className="rounded-[28px] bg-surface p-4 shadow-[var(--shadow-card)] min-h-[170px] flex flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] font-medium text-text-label tracking-wide">{label}</p>
+          {delta ? (
+            <span
+              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                DELTA_STYLES[delta.type ?? "neutral"]
+              }`}
+            >
+              {delta.text}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex items-baseline gap-1.5 mt-1">
+          <span className="text-3xl font-medium tracking-tight text-text-primary font-tabular">
+            {value}
+          </span>
+          {unit ? <span className="text-sm font-normal text-text-muted">{unit}</span> : null}
+        </div>
+      </div>
+
+      {sparklineValues && sparklineValues.length > 1 ? (
+        <div className="mt-2">
+          <Sparkline
+            values={sparklineValues}
+            colorVar={sparklineColor}
+            label={sparklineLabel}
+            unit={sparklineUnit}
+            height={56}
+          />
+        </div>
+      ) : (
+        <div className="h-[56px]" />
+      )}
+    </Card>
+  );
 }
 
 export function MetricsGrid({
@@ -92,22 +163,18 @@ export function MetricsGrid({
       : undefined;
 
   return (
-    <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${className}`}>
-      <MetricCard
+    <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 items-start ${className}`}>
+      <MetricTile
         label="Énergie RMS"
         value={session?.rmsG !== null && session?.rmsG !== undefined ? formatDecimal(session.rmsG, 3) : "—"}
         unit={session?.rmsG !== null && session?.rmsG !== undefined ? "g" : undefined}
         delta={rmsDeltaProps}
-        sparkline={
-          rmsValues.length > 1 ? (
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Historique</span>
-              <Sparkline values={rmsValues} color="#2B7A6F" label="Évolution RMS" />
-            </div>
-          ) : undefined
-        }
+        sparklineValues={rmsValues}
+        sparklineColor="var(--primary)"
+        sparklineLabel="Évolution RMS"
+        sparklineUnit="g"
       />
-      <MetricCard
+      <MetricTile
         label="Pic spectral"
         value={
           session?.peakFreqHz !== null && session?.peakFreqHz !== undefined
@@ -116,17 +183,12 @@ export function MetricsGrid({
         }
         unit={session?.peakFreqHz !== null && session?.peakFreqHz !== undefined ? "Hz" : undefined}
         delta={freqDeltaProps}
-        caption="Fréquence dominante (Welch)"
-        sparkline={
-          freqValues.length > 1 ? (
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Historique</span>
-              <Sparkline values={freqValues} color="#F4C752" label="Évolution pic spectral" />
-            </div>
-          ) : undefined
-        }
+        sparklineValues={freqValues}
+        sparklineColor="var(--accent)"
+        sparklineLabel="Évolution pic spectral"
+        sparklineUnit="Hz"
       />
-      <MetricCard
+      <MetricTile
         label="Appui moyen"
         value={
           session?.avgPressureKpa !== null && session?.avgPressureKpa !== undefined
@@ -135,17 +197,12 @@ export function MetricsGrid({
         }
         unit={session?.avgPressureKpa !== null && session?.avgPressureKpa !== undefined ? "kPa" : undefined}
         delta={pressureDeltaProps}
-        caption="Pression mesurée au capteur"
-        sparkline={
-          pressureValues.length > 1 ? (
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Historique</span>
-              <Sparkline values={pressureValues} color="#23A26D" label="Évolution appui moyen" />
-            </div>
-          ) : undefined
-        }
+        sparklineValues={pressureValues}
+        sparklineColor="var(--normal)"
+        sparklineLabel="Évolution appui moyen"
+        sparklineUnit="kPa"
       />
-      <MetricCard
+      <MetricTile
         label="Artéfacts"
         value={
           session?.artifactPct !== null && session?.artifactPct !== undefined
@@ -154,15 +211,10 @@ export function MetricsGrid({
         }
         unit={session?.artifactPct !== null && session?.artifactPct !== undefined ? "%" : undefined}
         delta={artifactDeltaProps}
-        caption="de la durée d’acquisition"
-        sparkline={
-          artifactValues.length > 1 ? (
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Historique</span>
-              <Sparkline values={artifactValues} color="#6F6CF2" label="Évolution artéfacts" />
-            </div>
-          ) : undefined
-        }
+        sparklineValues={artifactValues}
+        sparklineColor="var(--artifact)"
+        sparklineLabel="Évolution artéfacts"
+        sparklineUnit="%"
       />
     </div>
   );

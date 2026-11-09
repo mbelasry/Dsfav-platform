@@ -5,7 +5,7 @@ export interface ProtocolCardProps {
 export function ProtocolCard({ className = "" }: ProtocolCardProps) {
   return (
     <div
-      className={`bg-[#FDF6DF] text-text-primary rounded-[28px] p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(20,27,52,0.04)] min-h-[220px] ${className}`}
+      className={`bg-accent-tint text-text-primary rounded-[28px] p-6 flex flex-col justify-between shadow-[var(--shadow-card)] min-h-[220px] ${className}`}
     >
       <div className="flex items-center justify-between mb-4">
         <div className="w-11 h-11 rounded-full bg-warning-tint text-warning-text flex items-center justify-center shrink-0">

@@ -222,7 +222,7 @@ export function CaptureClient({
       {/* ROW 1: 3 cards (4 + 4 + 4) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {/* Card 1: Appui sur la FAV */}
-        <div className="bg-surface rounded-[28px] p-6 shadow-[0_1px_2px_rgba(20,27,52,0.04)] flex flex-col justify-between min-h-[220px]">
+        <div className="bg-surface rounded-[28px] p-6 shadow-[var(--shadow-card)] flex flex-col justify-between min-h-[220px]">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="w-11 h-11 rounded-full bg-normal-tint text-normal-text flex items-center justify-center shrink-0">
@@ -251,7 +251,11 @@ export function CaptureClient({
               </span>
             </div>
 
-            <PressureGauge value={pressureKpa} thresholds={effectiveThresholds} />
+            <PressureGauge
+              value={pressureKpa}
+              thresholds={effectiveThresholds}
+              className="[&>div:last-child]:flex-col [&>div:last-child]:items-start [&>div:last-child]:gap-1"
+            />
           </div>
 
           <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between">

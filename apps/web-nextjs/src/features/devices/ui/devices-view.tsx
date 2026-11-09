@@ -14,6 +14,7 @@ import { MetricCard } from "@/components/ui/metric-card";
 import { ProgressPill } from "@/components/ui/progress-pill";
 import {
   batteryStatus,
+  formatDeviceName,
   formatLastSeen,
   formatPercent,
   formatSignedPercent,
@@ -371,8 +372,7 @@ export function DevicesView({
                     <tr key={entry.id} className="align-top">
                       <td className="py-3 pr-4 font-mono text-sm text-text-primary">
                         {devices.find((device) => device.id === entry.entityId)?.serialNumber ??
-                          entry.entityId ??
-                          "—"}
+                          formatDeviceName(entry.entityId)}
                       </td>
                       <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
                         {formatLastSeen(entry.at) ?? entry.at}

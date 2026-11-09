@@ -22,18 +22,18 @@ export function QualityCard({ metrics, className = "" }: QualityCardProps) {
 
   return (
     <div
-      className={`bg-surface text-text-primary rounded-[28px] p-6 flex flex-col justify-between shadow-[0_1px_2px_rgba(20,27,52,0.04)] space-y-4 ${className}`}
+      className={`bg-surface text-text-primary rounded-[28px] p-6 flex flex-col justify-between shadow-[var(--shadow-card)] space-y-4 ${className}`}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-text-primary">Qualité en cours</h3>
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#EEEDFE] text-[#4B47C9]">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-artifact-tint text-artifact-text">
           Artéfacts {formattedArtifactPct} %
         </span>
       </div>
 
       <div className="space-y-3">
         {/* Metric tile 1: Durée propre */}
-        <div className="bg-[#F5F6FA] rounded-[20px] p-4 space-y-2">
+        <div className="bg-well rounded-[20px] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-text-label">Durée propre</span>
             <div className="flex items-baseline gap-1 font-tabular">
@@ -67,7 +67,7 @@ export function QualityCard({ metrics, className = "" }: QualityCardProps) {
         </div>
 
         {/* Metric tile 2: RMS */}
-        <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex items-center justify-between">
+        <div className="bg-well rounded-[20px] p-4 flex items-center justify-between">
           <div>
             <span className="text-xs font-medium text-text-label">Énergie RMS</span>
             <p className="text-xs text-text-muted">Bande 15–450 Hz</p>
@@ -79,7 +79,7 @@ export function QualityCard({ metrics, className = "" }: QualityCardProps) {
         </div>
 
         {/* Metric tile 3: Peak frequency */}
-        <div className="bg-[#F5F6FA] rounded-[20px] p-4 flex items-center justify-between">
+        <div className="bg-well rounded-[20px] p-4 flex items-center justify-between">
           <div>
             <span className="text-xs font-medium text-text-label">Fréquence dominante</span>
             <p className="text-xs text-text-muted">Pic spectral (Welch)</p>

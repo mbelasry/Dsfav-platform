@@ -14,18 +14,43 @@ export interface ClinicalSettingsProps {
   onApprove: (proposalId: string) => Promise<void>;
 }
 
+interface SettingMeta {
+  label: string;
+  unit?: string;
+}
+
+const SETTINGS_METADATA: Record<string, SettingMeta> = {
+  deviationScore: { label: "Seuil de déviation", unit: "σ" },
+  thresholdSigma: { label: "Seuil de déviation", unit: "σ" },
+  pressureMinKpa: { label: "Pression minimale", unit: "kPa" },
+  pressureLowKpa: { label: "Pression minimale recommandée", unit: "kPa" },
+  pressureHighKpa: { label: "Pression maximale recommandée", unit: "kPa" },
+  pressureMaxKpa: { label: "Pression maximale", unit: "kPa" },
+  motionRmsG: { label: "Seuil de mouvement", unit: "g" },
+  motionThresholdG: { label: "Seuil de mouvement", unit: "g" },
+  cleanDurationSec: { label: "Durée propre minimale", unit: "s" },
+  cleanTimeMinSec: { label: "Durée propre minimale", unit: "s" },
+  durationSec: { label: "Durée d'acquisition", unit: "s" },
+  captureDurationSec: { label: "Durée d'acquisition", unit: "s" },
+  batteryWarningPct: { label: "Alerte batterie", unit: "%" },
+  batteryWarnPct: { label: "Alerte batterie", unit: "%" },
+  batteryBlockPct: { label: "Blocage batterie", unit: "%" },
+  gainTolerancePct: { label: "Tolérance d'écart de gain", unit: "%" },
+  consecutiveAlerts: { label: "Alertes consécutives requises", unit: "séances" },
+  stdFloorPct: { label: "Plancher d'écart-type", unit: "%" },
+};
+
 function thresholdLabel(key: string): string {
-  const labels: Record<string, string> = {
-    deviationScore: "Seuil de déviation",
-    thresholdSigma: "Seuil de déviation",
-    pressureMinKpa: "Pression minimale",
-    pressureMaxKpa: "Pression maximale",
-    motionRmsG: "Seuil de mouvement",
-    cleanDurationSec: "Durée propre minimale",
-    batteryWarningPct: "Alerte batterie",
-    batteryBlockPct: "Blocage batterie",
-  };
-  return labels[key] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase());
+  return (
+    SETTINGS_METADATA[key]?.label ??
+    key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
+  );
+}
+
+function formatSettingValue(key: string, value: number): string {
+  const meta = SETTINGS_METADATA[key];
+  const formatted = Number(value).toString().replace(".", ",");
+  return meta?.unit ? `${formatted} ${meta.unit}` : formatted;
 }
 
 export function ClinicalSettings({
@@ -109,7 +134,7 @@ export function ClinicalSettings({
               <div key={key} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <dt className="text-sm font-medium text-text-primary">{thresholdLabel(key)}</dt>
                 <dd className="flex items-center gap-3 text-sm text-text-secondary">
-                  <span>{value}</span>
+                  <span className="font-tabular font-medium text-text-primary">{formatSettingValue(key, value)}</span>
                   <span className="rounded-full bg-warning-tint px-3 py-1 text-xs font-medium text-warning-text">
                     À calibrer au banc
                   </span>

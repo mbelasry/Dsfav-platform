@@ -83,3 +83,19 @@ export function toneBarClass(tone: ThresholdTone): string {
   if (tone === "warning") return "bg-warning";
   return "bg-primary";
 }
+
+export function formatDeviceName(deviceId: string | null | undefined): string {
+  if (!deviceId) return "—";
+  if (deviceId === "dev-01-001") return "DSFAV-UNIT-01";
+  if (deviceId === "dev-01-002") return "DSFAV-UNIT-02";
+  if (deviceId.startsWith("DSFAV-")) return deviceId;
+  const match = deviceId.match(/dev-(\d+)-(\d+)/i);
+  if (match && match[2]) {
+    return `DSFAV-UNIT-${match[2].padStart(2, "0")}`;
+  }
+  const simpleMatch = deviceId.match(/dev-?0?(\d+)/i);
+  if (simpleMatch && simpleMatch[1]) {
+    return `DSFAV-UNIT-${simpleMatch[1].padStart(2, "0")}`;
+  }
+  return `Appareil ${deviceId.slice(0, 8)}`;
+}
