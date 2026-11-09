@@ -23,7 +23,11 @@ Method: screenshots of the running app (`docs/visual/screens/before-*.png`, `aud
 | Clinical settings | Raw English keys shown ("Pressure Low Kpa", "Clean Time Min Sec", "Motion Threshold G"). Numbers use a decimal point. Thresholds not grouped or sorted, no units. The user must type a draft UUID to validate: it should be a list with an Approve button. Disabled buttons give no reason. |
 | Other pages | Not yet screenshotted: devices, notes, baseline history, bench history, training bench, audit log, users. Task T-w17 audits them. |
 
-## Plan
+## Plan (revised 2026-11-09: no full UI change)
 
-1. T-w16 (running): real charts, dates, demo playback on capture and patient detail.
-2. T-w17: adopt a real component kit (shadcn/ui pattern on the installed Radix, class-variance-authority, tailwind-merge, Recharts, TanStack Table, lucide, sonner), keep the Soft Bento tokens, migrate every page, audit the remaining pages with screenshots, and fix the items above.
+The owner wants the graph and medical parts on proper libraries, not a new design for the whole app.
+
+1. T-w16 (running): data and behavior (dates from the API, demo playback, live signal, spectrogram, French decimals).
+2. T-w17: replace hand-drawn charts with Recharts (trends, sparklines, bars), keep uPlot for the live signal, and an ECharts heatmap for the spectrogram if the owner approves the dependency. Plus the cheap page fixes listed above.
+
+No mature medical-specific React chart library exists that fits (checked: Medplum, Terra UI, NHS React components, Carbon, Medical UI CLI); the approach is general chart libraries with clinical components on top.
