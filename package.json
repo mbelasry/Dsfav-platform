@@ -21,6 +21,8 @@
     "visual:gen": "pnpm --filter @dsfav/visual gen",
     "previews": "node tools/previews/generateDsfavPreviews.ts",
     "context-pack": "node tools/context-pack/build.mjs",
-    "academic": "node tools/academic/build.mjs"
+    "academic": "node tools/academic/build.mjs",
+    "demo:reset": "node scripts/demo/reset-demo.mjs --seed",
+    "demo:up": "node scripts/demo/up.mjs"
   }
 }
