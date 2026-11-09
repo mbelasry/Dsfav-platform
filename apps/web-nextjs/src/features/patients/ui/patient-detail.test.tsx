@@ -221,4 +221,43 @@ describe("PatientDetail", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("[UC8] history chart: renders N points with axis labels, dates in French, baseline line, accessible table with the same values", () => {
+    const patient = buildPatient();
+    render(<PatientDetail patient={patient} thresholdSigma={3.4} />);
+
+    // N points
+    const points = screen.getAllByTestId("rms-chart-point");
+    expect(points.length).toBe(patient.sessions.length);
+
+    // Axis labels in g
+    expect(screen.getAllByText(/0,200 g|0,150 g|0,100 g|g\b/).length).toBeGreaterThan(0);
+
+    // Dates in French (dd/MM)
+    expect(screen.getAllByText("03/11").length).toBeGreaterThan(0);
+
+    // Baseline line chip
+    expect(screen.getByText("Baseline 0,145 g")).toBeInTheDocument();
+
+    // Accessible table
+    const table = screen.getByRole("table", { name: "Valeurs RMS par séance" });
+    expect(table).toBeInTheDocument();
+    expect(table).toHaveTextContent("0,145 g");
+    expect(table).toHaveTextContent("0,089 g");
+  });
+
+  it("formats calculated deviation with French decimal comma on the deviation card", () => {
+    const patient = buildPatient({
+      latestStatus: "UNUSUAL_EVOLUTION",
+      sessions: buildSessions("UNUSUAL_EVOLUTION"),
+    });
+    // Set deviation score with decimals like 21.73
+    patient.sessions[patient.sessions.length - 1]!.deviationScore = 21.73;
+
+    render(<PatientDetail patient={patient} thresholdSigma={3.4} />);
+
+    // Must be formatted with comma "21,73"
+    expect(screen.getByText("21,73")).toBeInTheDocument();
+    expect(screen.queryByText("21.73")).not.toBeInTheDocument();
+  });
 });

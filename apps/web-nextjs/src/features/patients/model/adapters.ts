@@ -18,6 +18,11 @@ function toSessionView(measurement: ApiMeasurementRecord): SessionView {
   return {
     measurementId: measurement.measurementId ?? measurement.id ?? "",
     recordedAt: measurement.recordedAt ?? null,
+    stftPreview:
+      measurement.stft_preview ??
+      (Array.isArray((measurement as Record<string, unknown>).spectrogramJson)
+        ? ((measurement as Record<string, unknown>).spectrogramJson as number[][])
+        : null),
     status: measurement.status,
     rejectReason: measurement.rejectReason ?? null,
     rmsG: numberOrNull(features?.rms) ?? numberOrNull(measurement.rmsValue),

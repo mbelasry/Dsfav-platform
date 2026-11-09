@@ -34,6 +34,7 @@ export function serializeHistory(rows: HistoryMeasurementRow[]) {
       const passed = row.status !== 'REJECTED_QUALITY';
       return {
         measurementId: row.id,
+        recordedAt: row.recordedAt.toISOString(),
         status: row.status,
         rejectReason: row.rejectReason,
         quality_gate: {
@@ -58,7 +59,7 @@ export function serializeHistory(rows: HistoryMeasurementRow[]) {
           alert_label: alertLabel(row.status),
           clinical_explanation: row.baselineDeviationScore === null
             ? 'Référence en cours de constitution, aucune alerte.'
-            : `Écart calculé : ${row.baselineDeviationScore.toFixed(2)}.`,
+            : `Écart calculé : ${row.baselineDeviationScore.toFixed(2).replace('.', ',')}.`,
           disclaimer: CLINICAL_DISCLAIMER,
         },
         disclaimer: CLINICAL_DISCLAIMER,

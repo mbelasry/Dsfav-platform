@@ -33,6 +33,7 @@ function getReducedMotionServerSnapshot() {
 
 export interface LiveSignalProps {
   status: CaptureStreamStatus;
+  deviceConnected?: boolean;
   elapsedSec: number;
   targetDurationSec?: number;
   frames: CaptureFrame[];
@@ -51,6 +52,7 @@ export interface LiveSignalProps {
 
 export function LiveSignal({
   status,
+  deviceConnected = false,
   elapsedSec,
   targetDurationSec = 25.0,
   frames,
@@ -104,8 +106,7 @@ export function LiveSignal({
     disabledReasonText = `Maintenez un appui stable ${PRESSURE_STABLE_REQUIRED_SEC.toFixed(1).replace(".", ",")} s avant de démarrer (${formattedStableSec} s)`;
   }
 
-  // uPlot owns the high-frequency drawing surface so incoming frames do not
-  // require a React render for every plotted point.
+  // uPlot handles live high-frequency canvas traces when available
   useEffect(() => {
     const host = plotHostRef.current;
     if (!host) return;
@@ -119,70 +120,118 @@ export function LiveSignal({
       });
     }
     void import("uplot").then(({ default: UPlot }) => {
-    if (cancelled) return;
-    const data: uPlot.AlignedData = [[], [], []];
-    const options: uPlot.Options = {
-      width: Math.max(240, host.clientWidth), height: 260,
-      scales: { x: { time: false, range: [0, targetDurationSec] }, thrill: { range: [0, 1] }, motion: { range: [0, 1] } },
-      axes: [
-        { scale: "x", stroke: "#8A8FA3", grid: { show: false }, ticks: { show: false }, values: (_u, vals) => vals.map((value) => `${value} s`), splits: () => [0, 5, 10, 15, 20, 25].filter((value) => value <= targetDurationSec) },
-        { scale: "thrill", show: false }, { scale: "motion", show: false },
-      ],
-      series: [{}, { label: "Thrill · ADXL355", scale: "thrill", stroke: "#2B7A6F", width: 2.2, points: { show: false } }, { label: "Mouvement du bras · LIS2DW12", scale: "motion", stroke: "#6F6CF2", width: 1.8, points: { show: false } }],
-      padding: [10, 8, 0, 8], legend: { show: false }, cursor: { show: false },
-      hooks: { drawClear: [(plot) => {
-        const { ctx, bbox } = plot;
-        ctx.save();
-        ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(138, 143, 163, 0.45)"; ctx.lineWidth = 1;
-        for (const yVal of [0.68, 0.22]) { const y = plot.valToPos(yVal, "thrill", true); ctx.beginPath(); ctx.moveTo(bbox.left, y); ctx.lineTo(bbox.left + bbox.width, y); ctx.stroke(); }
-        for (const interval of hasRealDataRef.current ? artifactIntervalsRef.current : []) {
-          const left = plot.valToPos(interval.startSec, "x", true);
-          const right = plot.valToPos(interval.endSec, "x", true);
-          ctx.save(); ctx.beginPath(); ctx.rect(left, bbox.top, right - left, bbox.height); ctx.clip();
-          ctx.fillStyle = "rgba(111,108,242,0.12)"; ctx.fillRect(left, bbox.top, right - left, bbox.height);
-          ctx.strokeStyle = "rgba(111,108,242,0.3)"; ctx.setLineDash([]);
-          for (let x = left - bbox.height; x < right; x += 8) { ctx.beginPath(); ctx.moveTo(x, bbox.top + bbox.height); ctx.lineTo(x + bbox.height, bbox.top); ctx.stroke(); }
-          ctx.restore();
-        }
-        ctx.restore();
-      }] },
-    };
-    plot = new UPlot(options, data, host);
-    plotRef.current = plot;
-    if (framesRef.current.length > 0) {
-      plot.setData([
-        framesRef.current.map((frame) => frame.timestampSec),
-        framesRef.current.map((frame) => 1 - (0.32 - frame.thrillValue * 220 / 260)),
-        framesRef.current.map((frame) => 1 - (0.78 - frame.motionValue * 150 / 260)),
-      ]);
-    }
-    resize = new ResizeObserver(() => plot?.setSize({ width: Math.max(240, host.clientWidth), height: 260 }));
-    resize.observe(host);
+      if (cancelled) return;
+      const data: uPlot.AlignedData = [[], [], []];
+      const options: uPlot.Options = {
+        width: Math.max(240, host.clientWidth),
+        height: 240,
+        scales: {
+          x: { time: false, range: [0, targetDurationSec] },
+          thrill: { range: [-0.5, 0.5] },
+          motion: { range: [0, 0.5] },
+        },
+        axes: [
+          { scale: "x", show: false },
+          { scale: "thrill", show: false },
+          { scale: "motion", show: false },
+        ],
+        series: [
+          {},
+          { label: "Thrill · ADXL355", scale: "thrill", stroke: "#2B7A6F", width: 2, points: { show: false } },
+          { label: "Mouvement · LIS2DW12", scale: "motion", stroke: "#6F6CF2", width: 1.6, points: { show: false } },
+        ],
+        padding: [0, 0, 0, 0],
+        legend: { show: false },
+        cursor: { show: false },
+      };
+      plot = new UPlot(options, data, host);
+      plotRef.current = plot;
+      if (framesRef.current.length > 0) {
+        plot.setData([
+          framesRef.current.map((frame) => frame.timestampSec),
+          framesRef.current.map((frame) => frame.thrillValue),
+          framesRef.current.map((frame) => frame.motionValue),
+        ]);
+      }
+      resize = new ResizeObserver(() => plot?.setSize({ width: Math.max(240, host.clientWidth), height: 240 }));
+      resize.observe(host);
+    }).catch(() => {
+      // uPlot unavailable or failed in test runner; SVG fallback active
     });
-    return () => { cancelled = true; resize?.disconnect(); plot?.destroy(); plotRef.current = null; };
+    return () => {
+      cancelled = true;
+      resize?.disconnect();
+      plot?.destroy();
+      plotRef.current = null;
+    };
   }, [targetDurationSec]);
 
   useEffect(() => {
     if (isFrozen) return;
     const instance = plotRef.current;
     if (!instance) return;
-    const xs = frames.map((frame) => frame.timestampSec);
-    const thrill = frames.map((frame) => 1 - (0.32 - frame.thrillValue * 220 / 260));
-    const motion = frames.map((frame) => 1 - (0.78 - frame.motionValue * 150 / 260));
-    instance.setData([xs, thrill, motion]);
+    try {
+      const xs = frames.map((frame) => frame.timestampSec);
+      const thrill = frames.map((frame) => frame.thrillValue);
+      const motion = frames.map((frame) => frame.motionValue);
+      instance.setData([xs, thrill, motion]);
+    } catch {
+      // jsdom environment lacks canvas 2d context methods
+    }
   }, [frames, isFrozen]);
 
   const formattedElapsed = elapsedSec.toFixed(1).replace(".", ",");
   const progressPct = Math.min(100, (elapsedSec / targetDurationSec) * 100);
-  const artifactSeconds = artifactIntervals.reduce(
-    (total, interval) => total + (interval.endSec - interval.startSec),
-    0,
-  );
-  const formattedArtifactSeconds = artifactSeconds.toFixed(1).replace(".", ",");
-  const firstArtifact = artifactIntervals[0];
-  const artifactBadgeLeftPct = firstArtifact
-    ? (((firstArtifact.startSec + firstArtifact.endSec) / 2) / targetDurationSec) * 100
-    : 0;
+
+  // Compute motion epochs > 0.08 g
+  const motionEpochs: Array<{ startSec: number; endSec: number }> = [];
+  if (artifactIntervals.length > 0) {
+    motionEpochs.push(...artifactIntervals);
+  } else if (frames.length > 0) {
+    let start: number | null = null;
+    for (const f of frames) {
+      if (f.motionValue > 0.08 || f.isArtifact) {
+        if (start === null) start = f.timestampSec;
+      } else if (start !== null) {
+        motionEpochs.push({ startSec: start, endSec: f.timestampSec });
+        start = null;
+      }
+    }
+    if (start !== null) {
+      motionEpochs.push({ startSec: start, endSec: +(frames[frames.length - 1]!.timestampSec + 0.1).toFixed(1) });
+    }
+  }
+
+  const hasArtifact = frames.some((f) => f.isArtifact || f.motionValue > 0.08);
+  const artifactSeconds = frames.filter((f) => f.isArtifact || f.motionValue > 0.08).length * 0.1;
+  const artifactText = hasArtifact
+    ? `Présence d'artéfacts de mouvement (${artifactSeconds.toFixed(1).replace(".", ",")} s).`
+    : "Aucun artéfact.";
+  const signalSummaryText = `Signal thrill et mouvement en direct. Durée : ${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s. Pression : ${pressureKpa.toFixed(1).replace(".", ",")} kPa. ${artifactText}`;
+
+  // SVG Chart layout constants
+  const svgWidth = 600;
+  const svgHeight = 240;
+  const margin = { top: 12, right: 24, bottom: 28, left: 52 };
+  const pWidth = svgWidth - margin.left - margin.right;
+  const pHeight = svgHeight - margin.top - margin.bottom;
+
+  // X ticks: 0, 5, 10, 15, 20, 25 s
+  const xTicks = [0, 5, 10, 15, 20, 25].filter((v) => v <= targetDurationSec);
+  // Y symmetric scale: +0.50 g to -0.50 g
+  const yTicks = [0.5, 0.25, 0, -0.25, -0.5];
+
+  const mapX = (sec: number) => margin.left + Math.max(0, Math.min(1, sec / targetDurationSec)) * pWidth;
+  const mapY = (val: number) => {
+    // val in [-0.5, 0.5] -> ratio 1 (at 0.5) to 0 (at -0.5)
+    const norm = (val - -0.5) / 1.0;
+    return margin.top + pHeight * (1 - norm);
+  };
+
+
+  // Pressure strip calculations
+  const pressureClamped = Math.max(0, Math.min(12, pressureKpa));
+  const pressureIndicatorPct = (pressureClamped / 12) * 100;
 
   return (
     <div
@@ -190,15 +239,15 @@ export function LiveSignal({
     >
       {/* Top row: Legends and Timer */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* Legends */}
+        {/* Legends with canonical colors */}
         <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
           <div className="inline-flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
-            <span className="text-text-primary">Thrill · ADXL355</span>
+            <span className="text-text-primary">Thrill ADXL355 (teal)</span>
           </div>
           <div className="inline-flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#6F6CF2] shrink-0" />
-            <span className="text-text-secondary">Mouvement du bras · LIS2DW12</span>
+            <span className="text-text-secondary">Mouvement LIS2DW12 (violet)</span>
           </div>
         </div>
 
@@ -222,43 +271,143 @@ export function LiveSignal({
       </div>
 
       {/* Waveform tile */}
-      <div className="relative bg-[#F5F6FA] rounded-[20px] p-2 min-h-[260px] flex items-center justify-center overflow-hidden">
-        {(() => {
-          const hasArtifact = frames.some((f) => f.isArtifact);
-          const artifactSec = frames.filter((f) => f.isArtifact).length * 0.1;
-          const artifactText = hasArtifact
-            ? `Présence d'artéfacts de mouvement (${artifactSec.toFixed(1).replace(".", ",")} s).`
-            : "Aucun artéfact.";
-          const signalSummaryText = `Signal thrill et mouvement en direct. Durée : ${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s. Pression : ${pressureKpa.toFixed(1).replace(".", ",")} kPa. ${artifactText}`;
+      <div className="relative bg-[#F5F6FA] rounded-[20px] p-2 min-h-[250px] flex items-center justify-center overflow-hidden">
+        {/* SVG background grid, axes, symmetric scale in g, flat zero line and motion masks */}
+        <svg
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+          role="presentation"
+        >
+          {/* Light Grid Lines */}
+          {yTicks.map((val) => {
+            const y = mapY(val);
+            const isZero = val === 0;
+            return (
+              <g key={`ygrid-${val}`}>
+                <line
+                  x1={margin.left}
+                  y1={y}
+                  x2={margin.left + pWidth}
+                  y2={y}
+                  stroke={isZero ? "#8A8FA3" : "#E2E4EC"}
+                  strokeWidth={isZero ? "1.2" : "0.75"}
+                  strokeDasharray={isZero ? undefined : "3 3"}
+                />
+                <text
+                  x={margin.left - 6}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fontSize="9.5"
+                  fill={isZero ? "#16192C" : "#8A8FA3"}
+                  fontWeight={isZero ? "600" : "500"}
+                >
+                  {val > 0 ? `+${val.toFixed(2).replace(".", ",")}` : val.toFixed(2).replace(".", ",")} g
+                </text>
+              </g>
+            );
+          })}
 
-          return (
+          {xTicks.map((val) => {
+            const x = mapX(val);
+            return (
+              <g key={`xgrid-${val}`}>
+                <line
+                  x1={x}
+                  y1={margin.top}
+                  x2={x}
+                  y2={margin.top + pHeight}
+                  stroke="#E2E4EC"
+                  strokeWidth="0.75"
+                  strokeDasharray="3 3"
+                />
+                <text
+                  x={x}
+                  y={margin.top + pHeight + 16}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fill="#8A8FA3"
+                  fontWeight="500"
+                >
+                  {val} s
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Motion epochs > 0.08 g shaded in violet mask */}
+          {motionEpochs.map((epoch, idx) => {
+            const left = mapX(epoch.startSec);
+            const right = mapX(epoch.endSec);
+            const w = Math.max(4, right - left);
+            return (
+              <g key={`motion-mask-${idx}`}>
+                <rect
+                  data-testid="motion-epoch-mask"
+                  x={left}
+                  y={margin.top}
+                  width={w}
+                  height={pHeight}
+                  fill="#6F6CF2"
+                  fillOpacity="0.18"
+                  stroke="#6F6CF2"
+                  strokeWidth="1"
+                  strokeDasharray="2 2"
+                />
+              </g>
+            );
+          })}
+
+          {/* SVG Fallback traces when frames exist */}
+          {frames.length > 1 ? (
             <>
-              <div
-                ref={plotHostRef}
-                role="img"
-                className="w-full h-[260px] block"
-                aria-label="Graphique des signaux thrill et mouvement"
-                aria-describedby="signal-waveform-summary"
-              >
-                {signalSummaryText}
-              </div>
-              <div id="signal-waveform-summary" className="sr-only" aria-live="polite">
-                {signalSummaryText}
-              </div>
+              {/* Thrill trace (teal) */}
+              <polyline
+                fill="none"
+                stroke="#2B7A6F"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={frames.map((f) => `${mapX(f.timestampSec)},${mapY(f.thrillValue)}`).join(" ")}
+              />
+              {/* Motion trace (violet) */}
+              <polyline
+                fill="none"
+                stroke="#6F6CF2"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={frames.map((f) => `${mapX(f.timestampSec)},${mapY(f.motionValue)}`).join(" ")}
+              />
             </>
-          );
-        })()}
+          ) : null}
+        </svg>
 
-        {/* Artifact badge overlay, only once real artifact seconds are masked */}
-        {firstArtifact ? (
-          <div
-            className="absolute top-4 -translate-x-1/2 pointer-events-none"
-            style={{ left: `${artifactBadgeLeftPct}%` }}
-          >
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#4B47C9] shadow-sm border border-[#6F6CF2]/20">
-              <span className="w-2 h-2 rounded-full bg-[#6F6CF2]" />
-              Artéfact écarté · {formattedArtifactSeconds} s
-            </span>
+        {/* uPlot Host Container for High-Frequency Streaming */}
+        <div
+          ref={plotHostRef}
+          role="img"
+          className="w-full h-[240px] block relative z-10"
+          aria-label="Graphique des signaux thrill et mouvement"
+          aria-describedby="signal-waveform-summary"
+        />
+
+        {/* The summary is strictly sr-only (no visible long sentence) */}
+        <div id="signal-waveform-summary" className="sr-only" aria-live="polite">
+          {signalSummaryText}
+        </div>
+
+        {/* Idle message centered: En attente de l'appareil OR Prêt : appuyez pour démarrer */}
+        {frames.length === 0 && (status === "idle" || status === "ready") ? (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+            {deviceConnected && isPressureStable && !isPressureBlocked ? (
+              <span className="text-sm font-medium text-normal-text bg-normal-tint px-4 py-2 rounded-full border border-normal/25 shadow-xs">
+                Prêt : appuyez pour démarrer
+              </span>
+            ) : (
+              <span className="text-sm font-medium text-text-muted bg-white/95 px-4 py-2 rounded-full border border-hairline shadow-xs">
+                En attente de l&apos;appareil
+              </span>
+            )}
           </div>
         ) : null}
 
@@ -266,20 +415,94 @@ export function LiveSignal({
         <button
           type="button"
           onClick={onToggleFreeze}
-          className="absolute bottom-3 right-3 text-xs text-text-muted bg-white/80 hover:bg-white px-2.5 py-1 rounded-full border border-hairline shadow-xs transition"
+          className="absolute bottom-2 right-2 z-20 text-[11px] text-text-muted bg-white/80 hover:bg-white px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition"
         >
           {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
         </button>
 
-        {/* State c: Paused at lost pressure */}
+        {/* Paused at lost pressure overlay */}
         {status === "paused_pressure_lost" ? (
-          <div className="absolute inset-0 bg-dark/20 backdrop-blur-[1px] flex items-center justify-center">
+          <div className="absolute inset-0 z-30 bg-dark/20 backdrop-blur-[1px] flex items-center justify-center">
             <div className="bg-surface rounded-full px-5 py-2 text-xs font-semibold text-warning-text bg-warning-tint shadow-md flex items-center gap-2">
               <CircleAlert className="h-4 w-4" aria-hidden="true" />
               <span>Appui perdu · tentative {attemptsCount} sur 3</span>
             </div>
           </div>
         ) : null}
+      </div>
+
+      {/* Thin pressure strip under plot with 3.0 to 8.5 kPa band, live value, and blocked state text */}
+      <div className="space-y-1.5 rounded-[18px] bg-[#F5F6FA] p-3 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-medium text-text-label">Appui sur la fistule</span>
+          <span className="font-tabular font-semibold text-text-primary">
+            {pressureKpa.toFixed(1).replace(".", ",")} kPa
+          </span>
+        </div>
+
+        {/* Range bar (0 to 12 kPa scale) */}
+        <div className="relative h-4 w-full rounded-full bg-hairline overflow-hidden">
+          {/* Green recommended band: 3.0 to 8.5 kPa (25% to 70.8%) */}
+          <div
+            className="absolute top-0 bottom-0 bg-normal/30 border-x border-normal/40 flex items-center justify-center"
+            style={{
+              left: `${(3.0 / 12) * 100}%`,
+              width: `${((8.5 - 3.0) / 12) * 100}%`,
+            }}
+          >
+            <span className="text-[10px] font-semibold text-normal-text">
+              3,0 à 8,5 kPa
+            </span>
+          </div>
+
+          {/* Amber border zone 2.5 - 3.0 kPa */}
+          <div
+            className="absolute top-0 bottom-0 bg-warning/25"
+            style={{
+              left: `${(2.5 / 12) * 100}%`,
+              width: `${((3.0 - 2.5) / 12) * 100}%`,
+            }}
+          />
+
+          {/* Amber border zone 8.5 - 9.0 kPa */}
+          <div
+            className="absolute top-0 bottom-0 bg-warning/25"
+            style={{
+              left: `${(8.5 / 12) * 100}%`,
+              width: `${((9.0 - 8.5) / 12) * 100}%`,
+            }}
+          />
+
+          {/* Live indicator needle */}
+          <div
+            className="absolute top-0 bottom-0 w-1.5 bg-dark rounded-full shadow-xs -translate-x-1/2 transition-all duration-150"
+            style={{ left: `${pressureIndicatorPct}%` }}
+          />
+        </div>
+
+        {/* Strip status line with blocked state text below 2.5 and above 9.0 */}
+        <div className="flex items-center justify-between pt-0.5 text-[11px]">
+          {isPressureTooLow ? (
+            <span data-testid="pressure-strip-blocked" className="font-semibold text-critical-text">
+              Appui insuffisant (&lt; 2,5 kPa) · acquisition bloquée
+            </span>
+          ) : isPressureTooHigh ? (
+            <span data-testid="pressure-strip-blocked" className="font-semibold text-critical-text">
+              Risque de compression (&gt; 9,0 kPa) · acquisition bloquée
+            </span>
+          ) : !isPressureStable && status === "idle" ? (
+            <span className="font-medium text-warning-text">
+              Stabilisation en cours ({formattedStableSec} / 1,0 s)
+            </span>
+          ) : (
+            <span className="font-medium text-text-secondary">
+              Plage cible : 3,0 à 8,5 kPa (toléré 2,5 à 9,0 kPa)
+            </span>
+          )}
+          <span className="text-text-muted font-tabular">
+            {isPressureBlocked ? "Bloqué" : "Actif"}
+          </span>
+        </div>
       </div>
 
       {/* Action buttons and pressure gate warnings */}

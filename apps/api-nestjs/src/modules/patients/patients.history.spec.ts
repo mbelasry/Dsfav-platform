@@ -19,6 +19,8 @@ describe('patient measurement history', () => {
     ];
     const history = serializeHistory(rows);
     expect(history.map((measurement) => measurement.measurementId)).toEqual(['new', 'old']);
+    expect(history[0].recordedAt).toEqual('2026-02-02T00:00:00.000Z');
+    expect(history[1].recordedAt).toEqual('2026-02-01T00:00:00.000Z');
     expect(history[0]).toEqual(expect.objectContaining({
       measurementId: 'new',
       status: 'NORMAL',
@@ -32,7 +34,11 @@ describe('patient measurement history', () => {
         message: expect.any(String),
       },
       features: { rms: 0.15, peak_to_peak: 0.62, dominant_freq_hz: 68, stenosis_ratio: 0.32 },
-      baseline_comparison: expect.objectContaining({ deviation_score: 1.2, status: 'NORMAL' }),
+      baseline_comparison: expect.objectContaining({
+        deviation_score: 1.2,
+        status: 'NORMAL',
+        clinical_explanation: 'Écart calculé : 1,20.',
+      }),
       disclaimer: CLINICAL_DISCLAIMER,
     }));
 

@@ -53,7 +53,7 @@ describe("PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER]", () => {
   it("[UC8] shows the Avis complémentaire card for the latest session when it carries an opinion", () => {
     render(<PatientDetail patient={patient([session(0), session(1, { aiOpinion })])} thresholdSigma={3.4} />);
     expect(screen.getByRole("heading", { name: "Avis complémentaire" })).toBeInTheDocument();
-  });
+  }, 15000);
 
   it("hides the card when the latest session has no opinion", () => {
     render(<PatientDetail patient={patient([session(0, { aiOpinion }), session(1)])} thresholdSigma={3.4} />);

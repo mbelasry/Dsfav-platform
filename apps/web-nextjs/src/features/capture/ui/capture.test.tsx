@@ -495,4 +495,124 @@ describe("Capture screen rework 3 (measurement creation, neutral TO_CONFIRM head
     expect(screen.getByText("0,142")).toBeInTheDocument();
     expect(screen.getByText("68")).toBeInTheDocument();
   });
+
+  it("[UC1] [UC5] live-signal renders axes, grid, legend and the idle message without any frames; the verbose sentence is sr-only", () => {
+    render(
+      <LiveSignal
+        status="idle"
+        deviceConnected={false}
+        elapsedSec={0}
+        frames={[]}
+        pressureKpa={0}
+        isFrozen={false}
+        onToggleFreeze={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    // Axes and ticks
+    expect(screen.getAllByText(/0 s|25 s/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/0,00 g|\+0,50 g|-0,50 g/i).length).toBeGreaterThan(0);
+
+    // Legend
+    expect(screen.getByText(/Thrill ADXL355/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mouvement LIS2DW12/i)).toBeInTheDocument();
+
+    // Idle message
+    expect(screen.getByText("En attente de l'appareil")).toBeInTheDocument();
+
+    // Summary sentence is sr-only
+    const summary = screen.getByText(/signal thrill et mouvement en direct/i);
+    expect(summary).toHaveClass("sr-only");
+  });
+
+  it("[UC4] motion epochs above 0.08 g draw the mask element for those seconds", () => {
+    const framesWithMotion: CaptureFrame[] = [
+      { timestampSec: 0.5, thrillValue: 0.1, motionValue: 0.02, pressureKpa: 4.8, isArtifact: false },
+      { timestampSec: 1.0, thrillValue: 0.1, motionValue: 0.09, pressureKpa: 4.8, isArtifact: true },
+      { timestampSec: 1.5, thrillValue: 0.1, motionValue: 0.11, pressureKpa: 4.8, isArtifact: true },
+      { timestampSec: 2.0, thrillValue: 0.1, motionValue: 0.03, pressureKpa: 4.8, isArtifact: false },
+    ];
+
+    render(
+      <LiveSignal
+        status="capturing"
+        deviceConnected={true}
+        elapsedSec={2.0}
+        frames={framesWithMotion}
+        pressureKpa={4.8}
+        isFrozen={false}
+        onToggleFreeze={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    const masks = screen.getAllByTestId("motion-epoch-mask");
+    expect(masks.length).toBeGreaterThan(0);
+  });
+
+  it("[UC2] pressure strip shows the 3.0 to 8.5 kPa band; blocked state text below 2.5 and above 9.0", () => {
+    // Low pressure: < 2.5 kPa
+    const { unmount } = render(
+      <LiveSignal
+        status="idle"
+        deviceConnected={true}
+        elapsedSec={0}
+        frames={[]}
+        pressureKpa={1.8}
+        isFrozen={false}
+        onToggleFreeze={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/3,0 à 8,5 kPa/i)).toBeInTheDocument();
+    expect(screen.getByTestId("pressure-strip-blocked")).toHaveTextContent(/< 2,5 kPa/);
+    unmount();
+
+    // High pressure: > 9.0 kPa
+    render(
+      <LiveSignal
+        status="idle"
+        deviceConnected={true}
+        elapsedSec={0}
+        frames={[]}
+        pressureKpa={10.2}
+        isFrozen={false}
+        onToggleFreeze={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/3,0 à 8,5 kPa/i)).toBeInTheDocument();
+    expect(screen.getByTestId("pressure-strip-blocked")).toHaveTextContent(/> 9,0 kPa/);
+  });
+
+  it("demo mode: switching it on feeds the recorded frames and reaches a result", () => {
+    vi.useFakeTimers();
+
+    render(<CaptureClient initialPressure={0} />);
+
+    // Toggle demo mode
+    const demoBtn = screen.getByRole("button", { name: /mode démonstration : désactivé/i });
+    fireEvent.click(demoBtn);
+
+    // Verify Données simulées badge appears
+    expect(screen.getAllByText(/données simulées/i).length).toBeGreaterThan(0);
+
+    // Advance timers so it auto-starts and finishes 25 s playback + 500ms analysis
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+
+    // Reaches result card
+    expect(screen.getByText(/durée propre/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/mode démonstration/i).length).toBeGreaterThan(0);
+  }, 15000);
 });

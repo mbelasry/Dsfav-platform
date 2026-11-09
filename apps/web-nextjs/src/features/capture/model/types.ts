@@ -66,6 +66,9 @@ export interface CaptureResult {
   rejectionReason?: "mouvement du bras" | "pression insuffisante" | "risque de compression" | string;
   explanation?: string;
   historyRmsBaseline?: number;
+  baselinePeakFreqHz?: number;
+  baselineStenosisRatio?: number;
+  stftPreview?: number[][] | null;
   demo?: boolean;
 }
 

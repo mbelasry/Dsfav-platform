@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { Disclaimer } from "@/components/shared/disclaimer";
@@ -130,6 +130,16 @@ export function CaptureClient({
     }
   }
 
+  // Demo playback auto-start when mode is switched on
+  useEffect(() => {
+    if (isDemoMode && status === "idle") {
+      const timer = setTimeout(() => {
+        startCapture();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isDemoMode, startCapture, status]);
+
   const showResultCard = status === "completed" || status === "rejected" || status === "analyzing";
 
   return (
@@ -154,7 +164,13 @@ export function CaptureClient({
         </div>
 
         {/* Demo mode control; live mode carries no synthetic patient, device or pressure data */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isDemoMode ? (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-warning-tint text-warning-text border border-warning/30">
+              Données simulées
+            </span>
+          ) : null}
+
           <button
             type="button"
             aria-pressed={isDemoMode}
@@ -312,6 +328,7 @@ export function CaptureClient({
           <div className="lg:col-span-8">
             <LiveSignal
               status={status}
+              deviceConnected={device?.connected ?? false}
               elapsedSec={elapsedSec}
               targetDurationSec={targetDurationSec}
               frames={frames}

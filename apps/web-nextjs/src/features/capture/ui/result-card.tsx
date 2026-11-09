@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { PillButton } from "@/components/ui/pill-button";
 import { AiOpinionCard } from "@/features/ai";
+import { Spectrogram } from "@/components/charts/spectrogram";
 import type { CaptureResult } from "../model/types";
 
 export interface ResultCardProps {
@@ -307,32 +308,87 @@ export function ResultCard({
             </div>
           ) : null}
 
-          {/* Baseline vs today pill-bar chart for RMS (not shown before medical confirmation) */}
-          {result.historyRmsBaseline !== undefined && !isToConfirm && (
-            <div className="bg-[#F5F6FA] rounded-[20px] p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-text-label">Comparaison RMS à la baseline</span>
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-text-secondary">
-                    <span className="w-3 h-3 rounded-full bg-hairline border border-text-muted/30" />
-                    Référence : {result.historyRmsBaseline.toFixed(3).replace(".", ",")} g
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
-                    <span className={`w-3 h-3 rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`} />
-                    Aujourd’hui : {formattedRms} g
-                  </span>
+          {/* Baseline vs today comparison mini-bars (valeur / référence for RMS, fréquence, ratio) */}
+          {(result.historyRmsBaseline !== undefined || result.baselinePeakFreqHz !== undefined) && !isToConfirm && (
+            <div className="bg-[#F5F6FA] rounded-[20px] p-4 space-y-3">
+              <span className="text-xs font-medium text-text-label">Comparaison valeur / référence (baseline)</span>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                {/* 1. RMS */}
+                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
+                  <div className="flex justify-between text-[11px] text-text-secondary">
+                    <span>RMS</span>
+                    <span className="font-tabular font-medium text-text-primary">
+                      {formattedRms} g / {((result.historyRmsBaseline ?? 0.145).toFixed(3)).replace(".", ",")} g
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
+                    <div
+                      style={{ width: `${Math.min(100, (result.rmsG / 0.25) * 100)}%` }}
+                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-text-muted">
+                    <span>Valeur</span>
+                    <span>Réf.</span>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-3 pt-1">
-                <div className="h-4 flex-1 bg-hairline rounded-full overflow-hidden">
-                  <div
-                    style={{ width: `${Math.min(100, (result.rmsG / 0.25) * 100)}%` }}
-                    className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
-                  />
+
+                {/* 2. Fréquence dominante */}
+                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
+                  <div className="flex justify-between text-[11px] text-text-secondary">
+                    <span>Fréquence</span>
+                    <span className="font-tabular font-medium text-text-primary">
+                      {formattedFreq} Hz / {Math.round(result.baselinePeakFreqHz ?? 68)} Hz
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
+                    <div
+                      style={{ width: `${Math.min(100, (result.peakFreqHz / 250) * 100)}%` }}
+                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-text-muted">
+                    <span>Valeur</span>
+                    <span>Réf.</span>
+                  </div>
+                </div>
+
+                {/* 3. Ratio */}
+                <div className="space-y-1 bg-surface p-2.5 rounded-[14px]">
+                  <div className="flex justify-between text-[11px] text-text-secondary">
+                    <span>Rapport sténose</span>
+                    <span className="font-tabular font-medium text-text-primary">
+                      {(result.stenosisRatio ?? 0.32).toFixed(2).replace(".", ",")} / {((result.baselineStenosisRatio ?? 0.32).toFixed(2)).replace(".", ",")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 h-2 w-full bg-hairline rounded-full overflow-hidden">
+                    <div
+                      style={{ width: `${Math.min(100, ((result.stenosisRatio ?? 0.32) / 2.0) * 100)}%` }}
+                      className={`h-full rounded-full ${isNormal ? "bg-primary" : "bg-warning-text"}`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-text-muted">
+                    <span>Valeur</span>
+                    <span>Réf.</span>
+                  </div>
                 </div>
               </div>
             </div>
           )}
+
+          {/* Compact spectrogram from stft_preview */}
+          {result.stftPreview && result.stftPreview.length > 0 ? (
+            <div className="bg-[#F5F6FA] rounded-[20px] p-4">
+              <Spectrogram
+                matrix={result.stftPreview}
+                dominantFreqHz={result.peakFreqHz}
+                height={140}
+                compact
+                title="Spectrogramme du signal propre (stft_preview)"
+              />
+            </div>
+          ) : null}
         </div>
       )}
 

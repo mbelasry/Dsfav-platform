@@ -66,3 +66,13 @@ export const DEMO_DEVICE: DeviceInfo = {
   firmwareVersion: "1.3.2",
   estimatedMeasuresLeft: 24,
 };
+
+// Simulated 16 freq bins x 25 time steps STFT matrix (values 0.0 to 1.0)
+export const DEMO_STFT_PREVIEW: number[][] = Array.from({ length: 16 }, (_, row) =>
+  Array.from({ length: 25 }, (_, col) => {
+    // Energy peak around row 3 (approx 75 Hz) and row 7 (approx 180 Hz)
+    const baseEnergy = Math.exp(-Math.pow(row - 3, 2) / 4) * 0.8 + Math.exp(-Math.pow(row - 7, 2) / 3) * 0.5;
+    const pulse = 0.2 * Math.sin((col / 25) * Math.PI * 4);
+    return Math.max(0.05, Math.min(1.0, +(baseEnergy + pulse).toFixed(3)));
+  }),
+);

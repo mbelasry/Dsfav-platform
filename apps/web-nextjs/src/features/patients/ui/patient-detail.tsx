@@ -20,6 +20,7 @@ import { ReviewStatusPill } from "./review-status-pill";
 import { RmsHistoryChart } from "./rms-history-chart";
 import { SessionsCard } from "./sessions-card";
 import { SynthesisCard } from "./synthesis-card";
+import { Spectrogram } from "@/components/charts/spectrogram";
 
 export interface PatientDetailProps {
   patient: PatientDetailView;
@@ -138,9 +139,25 @@ export function PatientDetail({
             baseline={patient.baselineFeatures}
             className="lg:col-span-5"
           />
-          <MetricsGrid session={exploitable} baseline={patient.baselineFeatures} className="lg:col-span-4" />
+          <MetricsGrid
+            session={exploitable}
+            sessions={patient.sessions}
+            baseline={patient.baselineFeatures}
+            className="lg:col-span-4"
+          />
           <SessionsCard sessions={patient.sessions} className="lg:col-span-3" />
         </div>
+      ) : null}
+
+      {exploitable ? (
+        <Card className="space-y-3">
+          <Spectrogram
+            matrix={exploitable.stftPreview}
+            dominantFreqHz={exploitable.peakFreqHz}
+            height={220}
+            title="Spectrogramme de la dernière séance valide (temps / fréquence)"
+          />
+        </Card>
       ) : null}
 
       {latest ? (

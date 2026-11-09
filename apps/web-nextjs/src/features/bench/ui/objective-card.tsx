@@ -123,6 +123,43 @@ export function ObjectiveCard({
         />
       </div>
 
+      {typeof objective?.rmsG === "number" || typeof objective?.peakFreqHz === "number" ? (
+        <div className="space-y-3 rounded-[20px] bg-well p-4">
+          <p className="text-[13px] font-medium text-text-label">Profil vibratoire mesuré</p>
+          <div className="space-y-2">
+            {typeof objective?.rmsG === "number" ? (
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs text-text-secondary">
+                  <span>Énergie RMS</span>
+                  <span className="font-tabular font-medium text-text-primary">{formatFr(objective.rmsG, 3)} g</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-hairline overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-300"
+                    style={{ width: `${Math.min(100, (objective.rmsG / 0.3) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {typeof objective?.peakFreqHz === "number" ? (
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs text-text-secondary">
+                  <span>Spectre fréquentiel (0 à 400 Hz)</span>
+                  <span className="font-tabular font-medium text-text-primary">Pic à {Math.round(objective.peakFreqHz)} Hz</span>
+                </div>
+                <div className="relative h-2 w-full rounded-full bg-hairline overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#F4C752] transition-all duration-300"
+                    style={{ width: `${Math.min(100, (objective.peakFreqHz / 400) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-[20px] bg-accent-tint p-4 text-sm text-text-secondary">
         <p className="font-medium text-text-primary">
           {`Profil attendu : ${expectedProfileText(result?.expectedProfile)}`}

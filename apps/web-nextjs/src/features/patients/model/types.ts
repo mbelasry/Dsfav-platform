@@ -36,6 +36,7 @@ export interface ApiMeasurementComparison {
 export type ApiMeasurementRecord = Partial<ApiMeasurement> & {
   id?: string;
   recordedAt?: string | null;
+  stft_preview?: number[][];
   captureDurationSec?: number | null;
   cleanDurationSec?: number | null;
   avgPressureKpa?: number | null;
@@ -69,6 +70,7 @@ export interface SessionView {
   /** optional explainable second opinion; never changes the status */
   aiOpinion?: AiOpinion | null;
   recordedAt: string | null;
+  stftPreview?: number[][] | null;
   status: ClinicalStatus;
   rejectReason: string | null;
   rmsG: number | null;

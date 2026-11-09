@@ -26,6 +26,11 @@ function comparisonCaption(
   return "Pas de comparaison disponible";
 }
 
+function formatDeviationScore(score: number): string {
+  const hasTwoDecimals = Math.round(score * 100) % 10 !== 0;
+  return formatDecimal(score, hasTwoDecimals ? 2 : 1);
+}
+
 export function DeviationCard({
   status,
   deviationScore,
@@ -57,7 +62,7 @@ export function DeviationCard({
         <div className="space-y-2">
           <div className="flex flex-wrap items-baseline gap-3">
             <span className="text-6xl font-medium tracking-tight text-text-primary font-tabular">
-              {deviationScore === null ? "—" : formatDecimal(deviationScore, 1)}
+              {deviationScore === null ? "—" : formatDeviationScore(deviationScore)}
             </span>
             <span className="text-base text-text-muted">σ</span>
             {thresholdSigma !== undefined ? (

@@ -1152,6 +1152,10 @@ components:
         measurementId:
           type: string
           format: uuid
+        recordedAt:
+          type: string
+          format: date-time
+          description: "Horodatage de la mesure"
         status:
           $ref: "#/components/schemas/Status"
         rejectReason:
