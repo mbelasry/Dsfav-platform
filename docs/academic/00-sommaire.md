@@ -36,6 +36,12 @@ Chaque **lot de travail** (LT) documente une étape réalisée : le problème tr
 | [LT-12](LT-12-web-app.md) | Application web et système de design | M5 | terminé |
 | [LT-13](LT-13-banc-formation.md) | Banc de formation et concordance | M7 | terminé |
 | [LT-14](LT-14-integration-demo.md) | Intégration et démonstration en 8 étapes | M6-M7 | terminé |
+| [LT-15](LT-15-interfaces-graphiques.md) | Interfaces et graphiques médicaux | M5 | terminé |
+| [LT-16](LT-16-droits-securite.md) | Droits, authentification et durcissement | M6 | terminé |
+| [LT-17](LT-17-ia-explicable.md) | Couche d’IA explicable | M2 / M5 | terminé |
+| [LT-18](LT-18-firmware-protocole.md) | Protocole appareil et squelette de firmware | H3 | terminé sur PC |
+| [LT-19](LT-19-banc-etude-virtuelle.md) | Kit d’étude sur banc et étude virtuelle | M9 | en cours |
+| [LT-20](LT-20-integration-limites.md) | Intégration, limites et suite | synthèse | terminé |
 
 Lots suivants (prévus, `pre-dev/10-build-plan.md` §3) : M1 gel du contrat, M2 moteur de traitement du signal, M3 cœur du backend, M4 simulateur, M5 interfaces web, M6 flotte et synchronisation, M7 banc d'essai, M8 intégration matérielle, M9 étude sur banc et validation.
 
