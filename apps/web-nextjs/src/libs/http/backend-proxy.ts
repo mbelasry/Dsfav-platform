@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 export function getApiBaseUrl(): string {
-  return process.env.API_URL ?? "http://localhost:3001";
+  return process.env.API_URL ?? "http://localhost:3101";
 }
 
 export async function proxyToBackend(

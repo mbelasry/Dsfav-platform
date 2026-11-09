@@ -49,3 +49,7 @@ Effect: `gate.py` uses aligned 1 s epochs and subtracts the per-axis median befo
 ## D-012 · 2026-11-08 · Browser offline queue removed; capture resumes by measurement id
 Why: the browser never holds the raw capture. The device keeps it and syncs through `POST /devices/sync`, already proven by the [NO-LOSS] API e2e and the simulator link-drop step. The old `libs/offline/queue.ts` payload (deviceSerial, patient, rawB64) cannot be built from the WebSocket capture session, so it was dead code.
 Effect: `libs/offline` deleted. `features/capture` keeps `measurementId`, patient pseudonym and device in sessionStorage and resumes the same server measurement after a reload, API loss or re-login, never creating a second one. Proven by `e2e/tests/offline.spec.ts` (run on a production build because dev hot reload aborts the page).
+
+## D-013 · 2026-11-09 · DSFAV dev ports: API 3101, web 3000 (3001 is taken by another project)
+Why: the API and web defaulted to port 3001, which another project on the dev machine uses. The web login then posted to the wrong server and answered "Identifiant ou mot de passe incorrect" although the credentials were right.
+Effect: defaults in `libs/env/client.ts`, `libs/http/backend-proxy.ts`, `.env.example` files and `main.ts` are now 3101. `apps/web-nextjs/.env.local` (git-ignored) must set `API_URL`, `NEXT_PUBLIC_API_URL` and `JWT_SECRET=dev-only-local`. The capture socket default in `use-capture-socket.ts` still says 3001 and is fixed by T-w16.
