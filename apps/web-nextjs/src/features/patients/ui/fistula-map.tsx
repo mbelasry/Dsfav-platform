@@ -37,6 +37,18 @@ const GEOMETRY = {
   },
 } as const;
 
+/** Illustrated brachial fistula (public/fistula-brachio-arm.webp, 2000 x 1116): the zones are laid over the picture. */
+const PHOTO = {
+  image: "/fistula-brachio-arm.webp",
+  /* the picture has wide empty margins: the view is cropped to the arm */
+  box: "60 140 1880 680",
+  scale: 3.85,
+  artery: "M320 458 C380 540 440 590 503 590 C640 640 760 690 900 650 C1050 600 1200 590 1362 645",
+  vein: "M503 587 C580 560 640 495 740 488 C800 480 840 500 900 515 C1000 545 1150 540 1280 525",
+  anastomosis: { cx: 503, cy: 587 },
+  sensor: { cx: 813, cy: 502 },
+} as const;
+
 export interface FistulaMapProps {
   fistulaType: string;
   armSide: string;
@@ -108,7 +120,9 @@ function buildDetail(zone: ZoneId, baseline: BaselineFeatures | null, latest: Se
 export function FistulaMap({ fistulaType, armSide, baseline, latest, className = "" }: FistulaMapProps) {
   const [zone, setZone] = useState<ZoneId>("anastomosis");
   const [hover, setHover] = useState<ZoneId | null>(null);
-  const site = /BRACHIO|brachio/.test(fistulaType) ? GEOMETRY.elbow : GEOMETRY.wrist;
+  const isPhoto = /BRACHIO|brachio/.test(fistulaType);
+  const site = isPhoto ? PHOTO : GEOMETRY.wrist;
+  const k = isPhoto ? PHOTO.scale : 1;
   const mirrored = armSide === "RIGHT";
   const detail = latest ? buildDetail(zone, baseline, latest) : null;
   const when = latest ? formatSessionDate(latest.recordedAt) : null;
@@ -135,35 +149,46 @@ export function FistulaMap({ fistulaType, armSide, baseline, latest, className =
 
         <div className={`rounded-[20px] bg-well p-3 ${mirrored ? "-scale-x-100" : ""}`}>
           <svg
-            viewBox="0 0 520 150"
+            viewBox={isPhoto ? PHOTO.box : "0 0 520 150"}
             role="img"
             aria-label={`Schéma interactif de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}. Choisissez une zone avec les boutons sous le schéma.`}
             className="block h-auto w-full select-none"
           >
-            <path d={site.outline} fill="var(--bg-surface)" stroke="var(--hairline)" strokeWidth="2" strokeLinejoin="round" />
-            <path d={site.crease} fill="none" stroke="var(--hairline)" strokeWidth="1.5" strokeLinecap="round" />
-            <path d={site.artery} fill="none" stroke="var(--critical)" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
-            <path d={site.vein} fill="none" stroke="var(--cyan)" strokeWidth="7" strokeLinecap="round" opacity="0.9" />
-            <ellipse {...site.thrill} fill="var(--accent)" opacity="0.28" />
+            {isPhoto ? (
+              /* multiply blends the picture's white ground into the card surface */
+              <image href={PHOTO.image} width="2000" height="1116" style={{ mixBlendMode: "multiply" }} />
+            ) : (
+              <>
+                <path d={GEOMETRY.wrist.outline} fill="var(--bg-surface)" stroke="var(--hairline)" strokeWidth="2" strokeLinejoin="round" />
+                <path d={GEOMETRY.wrist.crease} fill="none" stroke="var(--hairline)" strokeWidth="1.5" strokeLinecap="round" />
+                <path d={GEOMETRY.wrist.artery} fill="none" stroke="var(--critical)" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+                <path d={GEOMETRY.wrist.vein} fill="none" stroke="var(--cyan)" strokeWidth="7" strokeLinecap="round" opacity="0.9" />
+                <ellipse {...GEOMETRY.wrist.thrill} fill="var(--accent)" opacity="0.28" />
+              </>
+            )}
 
             {/* focus halos: a quiet opacity change, no looping animation */}
             <g className="transition-opacity duration-200" aria-hidden="true">
-              <path d={site.artery} fill="none" stroke="var(--critical)" strokeWidth="14" strokeLinecap="round" opacity={halo("artery") * 0.18} />
-              <path d={site.vein} fill="none" stroke="var(--cyan)" strokeWidth="16" strokeLinecap="round" opacity={halo("vein") * 0.22} />
-              <circle {...site.anastomosis} r="20" fill="none" stroke="var(--accent)" strokeWidth="3" opacity={halo("anastomosis")} />
-              <circle {...site.sensor} r="17" fill="none" stroke="var(--primary)" strokeWidth="3" opacity={halo("sensor")} />
+              <path d={site.artery} fill="none" stroke="var(--critical)" strokeWidth={14 * k} strokeLinecap="round" opacity={halo("artery") * 0.18} />
+              <path d={site.vein} fill="none" stroke="var(--cyan)" strokeWidth={16 * k} strokeLinecap="round" opacity={halo("vein") * 0.22} />
+              <circle {...site.anastomosis} r={20 * k} fill="none" stroke="var(--accent)" strokeWidth={3 * k} opacity={halo("anastomosis")} />
+              <circle {...site.sensor} r={17 * k} fill="none" stroke="var(--primary)" strokeWidth={3 * k} opacity={halo("sensor")} />
             </g>
 
-            <circle {...site.anastomosis} r="11" fill="var(--accent-tint)" stroke="var(--accent)" strokeWidth="3" />
-            <circle {...site.anastomosis} r="4" fill="var(--warning-text)" />
-            <circle {...site.sensor} r="8" fill="var(--bg-surface)" stroke="var(--primary)" strokeWidth="3" />
-            <circle {...site.sensor} r="2.5" fill="var(--primary)" />
+            {isPhoto ? null : (
+              <>
+                <circle {...site.anastomosis} r="11" fill="var(--accent-tint)" stroke="var(--accent)" strokeWidth="3" />
+                <circle {...site.anastomosis} r="4" fill="var(--warning-text)" />
+                <circle {...site.sensor} r="8" fill="var(--bg-surface)" stroke="var(--primary)" strokeWidth="3" />
+                <circle {...site.sensor} r="2.5" fill="var(--primary)" />
+              </>
+            )}
 
             {/* pointer hotspots, on top; larger than the marks so they are easy to hit */}
-            <path d={site.artery} fill="none" stroke="transparent" strokeWidth="22" strokeLinecap="round" {...hotspot("artery")} />
-            <path d={site.vein} fill="none" stroke="transparent" strokeWidth="24" strokeLinecap="round" {...hotspot("vein")} />
-            <circle {...site.anastomosis} r="22" fill="transparent" {...hotspot("anastomosis")} />
-            <circle {...site.sensor} r="20" fill="transparent" {...hotspot("sensor")} />
+            <path d={site.artery} fill="none" stroke="transparent" strokeWidth={22 * k} strokeLinecap="round" {...hotspot("artery")} />
+            <path d={site.vein} fill="none" stroke="transparent" strokeWidth={24 * k} strokeLinecap="round" {...hotspot("vein")} />
+            <circle {...site.anastomosis} r={22 * k} fill="transparent" {...hotspot("anastomosis")} />
+            <circle {...site.sensor} r={20 * k} fill="transparent" {...hotspot("sensor")} />
           </svg>
         </div>
 
