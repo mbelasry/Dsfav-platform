@@ -1,10 +1,43 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NotesPage } from "./notes-page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 afterEach(cleanup);
+
+describe("Notes page workspace layout [UC8]", () => {
+  const rows = [
+    { idPseudo: "PT-CAS-8841", kind: "NOTE" as const, createdAt: "2026-11-10T09:00:00Z", text: "Thrill stable." },
+    { idPseudo: "PT-CAS-8841", kind: "FOLLOW_UP" as const, createdAt: "2026-11-09T09:00:00Z", text: "Revoir avec le néphrologue" },
+  ];
+  const patients = [
+    { idPseudo: "PT-CAS-8841", fistula: "FAV radio-céphalique", side: "gauche" },
+    { idPseudo: "PT-CAS-4471", fistula: "FAV brachio-céphalique", side: "droite" },
+  ];
+
+  it("[UC8] lists the patients as links, the selected one marked as current", () => {
+    render(<NotesPage patients={patients} selectedPatient="PT-CAS-8841" rows={rows} />);
+    const nav = screen.getByRole("navigation", { name: /patients/i });
+    const current = within(nav).getByRole("link", { name: /PT-CAS-8841/ });
+    expect(current).toHaveAttribute("href", "/notes?idPseudo=PT-CAS-8841");
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: /PT-CAS-4471/ })).toHaveAttribute("href", "/notes?idPseudo=PT-CAS-4471");
+    expect(within(nav).getByText(/FAV brachio-céphalique/)).toBeInTheDocument();
+  });
+
+  it("[UC8] the timeline can be filtered to notes or follow-up intents", () => {
+    render(<NotesPage patients={patients} selectedPatient="PT-CAS-8841" rows={rows} />);
+    expect(screen.getByText("Thrill stable.")).toBeInTheDocument();
+    expect(screen.getByText("Revoir avec le néphrologue")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /suivis/i }));
+    expect(screen.queryByText("Thrill stable.")).toBeNull();
+    expect(screen.getByText("Revoir avec le néphrologue")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /notes/i }));
+    expect(screen.getByText("Thrill stable.")).toBeInTheDocument();
+    expect(screen.queryByText("Revoir avec le néphrologue")).toBeNull();
+  });
+});
 
 describe("Notes page composer and dates [UC8]", () => {
   it("[UC8] a nephrologist can write a note for the selected patient", async () => {
