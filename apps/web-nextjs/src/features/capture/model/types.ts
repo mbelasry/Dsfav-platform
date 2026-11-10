@@ -26,6 +26,8 @@ export interface DeviceInfo {
   macTail: string;
   firmwareVersion: string;
   estimatedMeasuresLeft: number;
+  /** ISO time of the last contact; absent for demo devices */
+  lastSeenAt?: string;
 }
 
 export interface CaptureFrame {

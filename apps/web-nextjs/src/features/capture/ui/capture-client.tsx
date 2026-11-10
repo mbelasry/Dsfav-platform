@@ -24,6 +24,8 @@ import { DEMO_DEVICE, DEMO_INITIAL_PRESSURE_KPA, DEMO_PATIENTS } from "../data/d
 export interface CaptureClientProps {
   initialPressure?: number;
   initialPatient?: PatientSummary;
+  /** Real patients from the API (live mode) */
+  initialPatients?: PatientSummary[];
   initialDevice?: DeviceInfo | null;
   pressureThresholds?: Partial<ClinicalPressureThresholds>;
   useFixture?: boolean;
@@ -32,15 +34,17 @@ export interface CaptureClientProps {
 export function CaptureClient({
   initialPressure = 0,
   initialPatient,
+  initialPatients,
   initialDevice = null,
   pressureThresholds,
   useFixture = false,
 }: CaptureClientProps) {
+  const livePatients = initialPatients ?? (initialPatient ? [initialPatient] : []);
   const [patient, setPatient] = useState<PatientSummary | null>(
     useFixture ? (DEMO_PATIENTS[0] ?? null) : (initialPatient ?? null),
   );
   const [patientsList, setPatientsList] = useState<PatientSummary[]>(
-    useFixture ? DEMO_PATIENTS : initialPatient ? [initialPatient] : [],
+    useFixture ? DEMO_PATIENTS : livePatients,
   );
   const [device, setDevice] = useState<DeviceInfo | null>(
     useFixture ? DEMO_DEVICE : initialDevice,
@@ -123,7 +127,7 @@ export function CaptureClient({
       setDevice(DEMO_DEVICE);
       setSimulatedPressure(DEMO_INITIAL_PRESSURE_KPA);
     } else {
-      setPatientsList(initialPatient ? [initialPatient] : []);
+      setPatientsList(livePatients);
       setPatient(initialPatient ?? null);
       setDevice(initialDevice);
       setSimulatedPressure(0);

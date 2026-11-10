@@ -19,6 +19,11 @@ export function PatientPicker({
   const [isOpen, setIsOpen] = useState(false);
   const [customInput, setCustomInput] = useState("");
 
+  const query = customInput.trim().toUpperCase();
+  const visiblePatients = query
+    ? patientsList.filter((p) => p.idPseudo.toUpperCase().includes(query))
+    : patientsList;
+
   function handleCustomSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = customInput.trim().toUpperCase();
@@ -66,7 +71,7 @@ export function PatientPicker({
         {isOpen ? (
           <div
             role="listbox"
-            className="absolute left-0 mt-2 w-72 bg-surface rounded-2xl p-2 shadow-lg border border-hairline z-40 space-y-2 animate-in fade-in zoom-in-95"
+            className="absolute left-0 mt-2 w-80bg-surface rounded-2xl p-2 shadow-lg border border-hairline z-40 space-y-2 animate-in fade-in zoom-in-95"
           >
             <form onSubmit={handleCustomSubmit} className="p-1">
               <label htmlFor="patient-search-input" className="sr-only">
@@ -75,15 +80,22 @@ export function PatientPicker({
               <input
                 id="patient-search-input"
                 type="text"
-                placeholder="Ex. PT-CAS-9277"
+                placeholder="Filtrer ou saisir un code"
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
                 className="w-full h-10 px-3 text-sm rounded-xl bg-well border border-hairline font-mono uppercase focus:outline-none focus:ring-2 focus:ring-primary text-text-primary"
               />
             </form>
 
-            <div className="max-h-48 overflow-y-auto space-y-1">
-              {patientsList.map((patient) => {
+            <div className="max-h-64 overflow-y-auto space-y-1">
+              {visiblePatients.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-text-secondary">
+                  {patientsList.length === 0
+                    ? "Aucun patient enregistré. Saisissez un code pour en créer un."
+                    : "Aucun patient ne correspond. Entrée pour utiliser ce code."}
+                </p>
+              ) : null}
+              {visiblePatients.map((patient) => {
                 const isSelected = currentPatient?.idPseudo === patient.idPseudo;
                 return (
                   <button
@@ -106,8 +118,8 @@ export function PatientPicker({
                       </div>
                     </div>
                     {patient.baselineStatus === "BUILDING" ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning-tint text-warning-text font-semibold">
-                        2/3
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning-tint whitespace-nowrap shrink-0 text-warning-text font-semibold">
+                        Référence en cours
                       </span>
                     ) : null}
                   </button>

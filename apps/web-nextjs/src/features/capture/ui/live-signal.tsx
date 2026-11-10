@@ -422,7 +422,7 @@ export function LiveSignal({
               </span>
             ) : (
               <span className="text-sm font-medium text-text-muted bg-white/95 px-4 py-2 rounded-full border border-hairline shadow-xs">
-                En attente de l&apos;appareil
+                {deviceConnected ? "Posez le capteur sur la FAV" : "En attente de l'appareil"}
               </span>
             )}
           </div>

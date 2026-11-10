@@ -8,9 +8,60 @@ export interface DeviceCardProps {
   className?: string;
 }
 
+function lastSeenLabel(iso?: string): string {
+  if (!iso) return "Jamais vu";
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (minutes < 1) return "à l’instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `il y a ${hours} h`;
+  return `il y a ${Math.round(hours / 24)} j`;
+}
+
 export function DeviceCard({ device, onRetryConnection, className = "" }: DeviceCardProps) {
-  // State l: Device not found
-  if (!device || !device.connected) {
+  // Registered in the fleet but not reachable now: show what is known, say what to do.
+  if (device && !device.connected) {
+    return (
+      <div
+        className={`bg-dark text-white rounded-[28px] p-6 flex flex-col justify-between relative overflow-hidden min-h-[220px] shadow-sm ${className}`}
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-text-muted">{device.name}</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-warning-tint text-warning-text font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-warning-text" />
+              Hors ligne
+            </span>
+          </div>
+          <p className="text-sm text-text-muted">
+            Appareil enregistré, en attente de connexion Wi-Fi. Allumez le boîtier et approchez-le du poste.
+          </p>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <dt className="text-text-muted">Dernier contact</dt>
+            <dd className="mt-0.5 font-medium">{lastSeenLabel(device.lastSeenAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-text-muted">Dernière batterie connue</dt>
+            <dd className="mt-0.5 font-medium font-tabular">{device.batteryPct} %</dd>
+          </div>
+        </dl>
+        {onRetryConnection ? (
+          <button
+            type="button"
+            onClick={onRetryConnection}
+            className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition"
+          >
+            Réessayer la détection
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  // No device known at all
+  if (!device) {
     return (
       <div
         className={`bg-dark text-white rounded-[28px] p-6 flex flex-col justify-between relative overflow-hidden min-h-[220px] shadow-sm ${className}`}
