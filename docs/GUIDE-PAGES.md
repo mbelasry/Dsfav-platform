@@ -81,3 +81,48 @@ Home page after login: nurse `/capture`, nephrologist `/dashboard`, intern `/tra
 | 30-day plan | `docs/PLAN-30-JOURS.md` |
 | Academic reports (French, with PDFs) | `docs/academic/` |
 | Visual map (architecture, API, database) | `pnpm visual` (control room on port 4600) |
+
+## Tour
+
+Screenshots taken by `e2e/tests/tour.spec.ts` on the demo data (`pnpm demo:reset -- --yes`). Retake them with:
+`cd e2e && WEB_URL=http://localhost:3000 pnpm exec playwright test tests/tour.spec.ts --workers=1 --timeout=240000`.
+
+### 1. Login
+![Login](visual/screens/tour-login.png)
+Email and password. In development the four demo accounts are listed.
+
+### 2. Nurse
+**Capture** (`/capture`, demo mode on): live thrill and motion traces, pressure strip with the 3.0 to 8.5 kPa zone, quality card, result.
+![Capture](visual/screens/tour-nurse-capture.png)
+**Dashboard**: the day's queue with status filters.
+![Dashboard](visual/screens/tour-nurse-dashboard.png)
+**Patients** and **patient detail**: trend of RMS per session against the baseline, metric tiles, session list, spectrogram, notes.
+![Patients](visual/screens/tour-nurse-patients.png)
+![Patient detail](visual/screens/tour-nurse-patient-detail.png)
+**Devices** (view only for the nurse).
+![Devices](visual/screens/tour-nurse-devices.png)
+
+### 3. Nephrologist
+**Dashboard**, then **Clinical settings** (thresholds marked "à calibrer au banc", proposals), **Notes and follow-ups**, **Baseline history**, **Bench history**, **Audit log**.
+![Nephrologist dashboard](visual/screens/tour-nephro-dashboard.png)
+![Clinical settings](visual/screens/tour-nephro-settings.png)
+![Notes](visual/screens/tour-nephro-notes.png)
+![Baseline history](visual/screens/tour-nephro-baseline-history.png)
+![Bench history](visual/screens/tour-nephro-bench-history.png)
+![Audit log](visual/screens/tour-nephro-audit.png)
+
+### 4. Intern
+**Training bench**: configure the phantom, describe the palpation, then compare (the server hides the objective data until the palpation is saved). **Bench history**.
+![Training bench](visual/screens/tour-intern-training-bench.png)
+![Intern bench history](visual/screens/tour-intern-bench-history.png)
+
+### 5. Admin
+**Devices** (calibration), **Users**, **Audit log**, **Clinical settings** (drafts only).
+![Admin devices](visual/screens/tour-admin-devices.png)
+![Admin users](visual/screens/tour-admin-users.png)
+![Admin audit](visual/screens/tour-admin-audit.png)
+![Admin settings](visual/screens/tour-admin-settings.png)
+
+### 6. Refused access
+A role that opens a page it may not use is redirected to its home page with a French message.
+![Forbidden](visual/screens/tour-forbidden.png)
