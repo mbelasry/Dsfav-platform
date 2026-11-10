@@ -28,19 +28,26 @@ export function ForearmVisual({
   className = "",
 }: ForearmVisualProps) {
   const mirrored = armSide === "RIGHT";
+  const drawing = /BRACHIO|brachio/.test(fistulaType) ? "/fistula-brachio.svg" : "/fistula-radio-cephalic.svg";
 
   return (
     <Card className={`flex flex-col gap-4 p-5 md:flex-row md:items-center ${className}`}>
-      <div className="flex shrink-0 items-center justify-center rounded-[16px] bg-well px-4 py-3 md:w-[320px]">
+      <div className="flex shrink-0 flex-col items-center justify-center gap-2 rounded-[16px] bg-well px-4 py-3 md:w-[320px]">
         <Image
-          src="/fistula-arm.svg"
+          src={drawing}
           alt={`Schéma de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}`}
           width={420}
           height={110}
           unoptimized
           priority
-          className={`h-[72px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
+          className={`h-[84px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
         />
+        <ul aria-hidden="true" className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-text-secondary">
+          <li className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-critical" />Artère</li>
+          <li className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-cyan" />Veine</li>
+          <li className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-primary" />Capteur</li>
+          <li className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent" />Anastomose</li>
+        </ul>
       </div>
 
       <div className="min-w-0 flex-1 space-y-2">
