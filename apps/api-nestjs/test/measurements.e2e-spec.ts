@@ -13,6 +13,7 @@ import { BaselineService } from '../src/modules/baseline/baseline.service.js';
 
 const patientPseudo = 'PT-CAS-8841';
 const deviceId = 'dev-01-001';
+const ISOLATED_PATIENT_ID = 'p-test-iso-001';
 const baselineFixtureKeys = ['test-lifecycle-init-001', 'test-lifecycle-abandoned-001', 'test-lifecycle-analysed-001'];
 
 function simulatorCapture(): Buffer {
@@ -63,6 +64,9 @@ describe('Measurements [UC6] [UC3]', () => {
   afterAll(async () => {
     await prisma.measurement.deleteMany({ where: { id: { in: createdMeasurementIds } } });
     await prisma.measurement.deleteMany({ where: { idempotencyKey: { in: baselineFixtureKeys } } });
+    await prisma.measurement.deleteMany({ where: { patientId: ISOLATED_PATIENT_ID } });
+    await prisma.baselineVersion.deleteMany({ where: { patientId: ISOLATED_PATIENT_ID } });
+    await prisma.patientPseudo.deleteMany({ where: { id: ISOLATED_PATIENT_ID } });
     await app.close();
   }, 30000);
 
@@ -105,8 +109,14 @@ describe('Measurements [UC6] [UC3]', () => {
     const after = await request(app.getHttpServer()).get('/queue').set('Authorization', `Bearer ${nurseToken}`).expect(200);
     expect(after.body.some((row: { measurementId: string }) => row.measurementId === abandonedId)).toBe(false);
 
+    // Dedicated patient: the shared demo patients keep their own baseline state (demo data must not change).
+    await prisma.patientPseudo.upsert({
+      where: { id: ISOLATED_PATIENT_ID },
+      update: { baselineLocked: false },
+      create: { id: ISOLATED_PATIENT_ID, idPseudo: 'PT-TEST-ISO', fistulaType: 'BRACHIO_CEPHALIC', armSide: 'RIGHT', baselineLocked: false },
+    });
     const common = {
-      patientId: 'p-4471-001', deviceId, operatorId: 'u-nurse-001', rejectReason: RejectReason.NONE,
+      patientId: ISOLATED_PATIENT_ID, deviceId, operatorId: 'u-nurse-001', rejectReason: RejectReason.NONE,
       captureDurationSec: 25, cleanDurationSec: 24, avgPressureKpa: 5.4, artifactRatioPct: 0,
       rmsValue: 0.15, highLowEnergyRatio: 0.31, dominantFreqHz: 69,
     };
@@ -116,7 +126,7 @@ describe('Measurements [UC6] [UC3]', () => {
       data: { ...common, idempotencyKey: baselineFixtureKeys[2], state: MeasurementState.ANALYSED, status: null },
     });
     await app.get(BaselineService).finalizeMeasurement(candidate.id, 'u-nurse-001', AlertStatus.NORMAL);
-    expect((await prisma.patientPseudo.findUniqueOrThrow({ where: { id: 'p-4471-001' } })).baselineLocked).toBe(false);
+    expect((await prisma.patientPseudo.findUniqueOrThrow({ where: { id: ISOLATED_PATIENT_ID } })).baselineLocked).toBe(false);
   });
 });
 
