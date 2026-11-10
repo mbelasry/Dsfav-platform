@@ -20,16 +20,16 @@ export function ProtocolCard({ className = "" }: ProtocolCardProps) {
 
   return (
     <div
-      className={`bg-accent-tint text-text-primary rounded-[28px] p-6 flex flex-col justify-between gap-4 shadow-[var(--shadow-card)] min-h-[220px] ${className}`}
+      className={`bg-surface text-text-primary rounded-[28px] p-6 flex flex-col gap-4 shadow-[var(--shadow-card)] min-h-[220px] ${className}`}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-warning-text uppercase tracking-wider">Avant la mesure</span>
-        <span className="text-xs text-text-secondary" aria-live="polite">
+        <span className="text-xs font-semibold text-text-label">Avant la mesure</span>
+        <span className={`text-xs font-medium ${remaining === 0 ? "text-normal-text" : "text-text-secondary"}`} aria-live="polite">
           {remaining === 0 ? "Tout est prêt" : `${remaining} à vérifier`}
         </span>
       </div>
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-1">
         {STEPS.map((label, index) => (
           <li key={label}>
             <button
@@ -37,14 +37,14 @@ export function ProtocolCard({ className = "" }: ProtocolCardProps) {
               role="checkbox"
               aria-checked={done[index]}
               onClick={() => setDone((prev) => prev.map((value, i) => (i === index ? !value : value)))}
-              className="flex w-full items-center gap-2.5 text-left text-xs font-medium text-text-primary focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[14px] px-2 text-left text-sm font-medium text-text-primary transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition ${
-                  done[index] ? "bg-normal-tint text-normal-text border-normal-text/30" : "bg-surface border-hairline text-transparent"
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  done[index] ? "border-normal-text/30 bg-normal-tint text-normal-text" : "border-hairline bg-surface text-transparent"
                 }`}
               >
-                <Check className="w-3 h-3" aria-hidden="true" />
+                <Check className="h-3 w-3" aria-hidden="true" />
               </span>
               <span className={done[index] ? "text-text-secondary" : undefined}>{label}</span>
             </button>
@@ -52,9 +52,9 @@ export function ProtocolCard({ className = "" }: ProtocolCardProps) {
         ))}
       </ul>
 
-      <div className="pt-2 text-[11px] text-text-secondary border-t border-warning-text/15">
+      <p className="mt-auto border-t border-hairline pt-3 text-xs text-text-secondary">
         Durée 25 s. Appui stable 1,0 s requis avant le top départ.
-      </div>
+      </p>
     </div>
   );
 }

@@ -258,29 +258,34 @@ export function LiveSignal({
           </div>
         </div>
 
-        {/* Big timer & progress & freeze button */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onToggleFreeze}
-            className="text-[11px] text-text-muted bg-well hover:bg-hairline px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition shrink-0"
-          >
-            {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
-          </button>
-          <div className="flex items-baseline gap-1 font-tabular">
-            <span className="text-3xl lg:text-4xl font-medium tracking-tight text-text-primary">
-              {formattedElapsed}
-            </span>
-            <span className="text-sm font-normal text-text-muted">
-              / {targetDurationSec.toFixed(1).replace(".", ",")} s
-            </span>
-          </div>
-          <div className="w-24 sm:w-32 h-2.5 bg-hairline rounded-full overflow-hidden">
-            <div
-              style={{ width: `${progressPct}%` }}
-              className="h-full bg-primary rounded-full transition-all duration-100"
-            />
-          </div>
+        <button
+          type="button"
+          onClick={onToggleFreeze}
+          className="min-h-9 shrink-0 cursor-pointer rounded-full border border-hairline bg-well px-3 text-xs text-text-secondary transition-colors hover:bg-hairline focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
+        </button>
+      </div>
+
+      {/* Timer and a real progress bar on one line, the bar taking the remaining width */}
+      <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-baseline gap-1 font-tabular">
+          <span className="text-3xl lg:text-4xl font-medium tracking-tight text-text-primary">{formattedElapsed}</span>
+          <span className="text-sm font-normal text-text-muted">/ {targetDurationSec.toFixed(1).replace(".", ",")} s</span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Progression de la mesure"
+          aria-valuemin={0}
+          aria-valuemax={targetDurationSec}
+          aria-valuenow={Math.min(targetDurationSec, Math.round(elapsedSec * 10) / 10)}
+          aria-valuetext={`${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s`}
+          className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hairline"
+        >
+          <div
+            style={{ width: `${progressPct}%` }}
+            className="h-full rounded-full bg-primary transition-[width] duration-100"
+          />
         </div>
       </div>
 
@@ -433,7 +438,10 @@ export function LiveSignal({
       />
 
       {/* Action buttons and pressure gate warnings */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+      <div
+        data-testid="capture-actions"
+        className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center justify-between gap-4 rounded-b-[28px] border-t border-hairline bg-surface px-6 py-4 shadow-[0_-6px_12px_-10px_rgba(20,27,52,0.18)] lg:-mx-7 lg:-mb-7 lg:px-7"
+      >
         {/* Left side: status / warning text */}
         <div className="text-xs">
           {disabledReasonText ? (

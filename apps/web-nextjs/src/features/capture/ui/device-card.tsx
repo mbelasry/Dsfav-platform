@@ -23,7 +23,7 @@ export function DeviceCard({ device, onRetryConnection, className = "" }: Device
   if (device && !device.connected) {
     return (
       <div
-        className={`bg-dark text-white rounded-[28px] p-6 flex flex-col justify-between relative overflow-hidden min-h-[220px] shadow-sm ${className}`}
+        className={`bg-dark text-white rounded-[28px] p-6 flex flex-col gap-5 relative overflow-hidden min-h-[220px] shadow-sm ${className}`}
       >
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -37,14 +37,14 @@ export function DeviceCard({ device, onRetryConnection, className = "" }: Device
             Appareil enregistré, en attente de connexion Wi-Fi. Allumez le boîtier et approchez-le du poste.
           </p>
         </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+        <dl className="grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-xs">
           <div>
             <dt className="text-text-muted">Dernier contact</dt>
-            <dd className="mt-0.5 font-medium">{lastSeenLabel(device.lastSeenAt)}</dd>
+            <dd className="mt-0.5 text-sm font-medium">{lastSeenLabel(device.lastSeenAt)}</dd>
           </div>
           <div>
             <dt className="text-text-muted">Dernière batterie connue</dt>
-            <dd className="mt-0.5 font-medium font-tabular">{device.batteryPct} %</dd>
+            <dd className="mt-0.5 text-sm font-medium font-tabular">{device.batteryPct} %</dd>
           </div>
         </dl>
         {onRetryConnection ? (
