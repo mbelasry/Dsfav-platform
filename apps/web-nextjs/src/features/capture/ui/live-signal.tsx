@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type uPlot from "uplot";
 import { CircleAlert } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
@@ -71,6 +71,8 @@ export function LiveSignal({
 }: LiveSignalProps) {
   const plotHostRef = useRef<HTMLDivElement | null>(null);
   const plotRef = useRef<uPlot | null>(null);
+  // Real pixel width of the plot host: the SVG grid overlay uses it as its viewBox so grid and canvas stay aligned 1:1.
+  const [hostWidthPx, setHostWidthPx] = useState(600);
   const framesRef = useRef(frames);
   const artifactIntervalsRef = useRef(artifactIntervals);
   const hasRealDataRef = useRef(frames.length > 0);
@@ -120,28 +122,32 @@ export function LiveSignal({
     void import("uplot").then(({ default: UPlot }) => {
       if (cancelled) return;
       const hostWidth = Math.max(240, host.clientWidth);
+      setHostWidthPx(hostWidth);
       const padLeft = 48;
       const padRight = 20;
       const padBottom = 24;
       const padTop = 16;
       const data: uPlot.AlignedData = [[], [], []];
+      // A canvas cannot resolve CSS variables: read the real colors from the theme.
+      const css = getComputedStyle(document.documentElement);
+      const thrillColor = css.getPropertyValue("--primary").trim() || "#1f7a64";
+      const motionColor = css.getPropertyValue("--artifact").trim() || "#6c63ff";
       const options: uPlot.Options = {
         width: hostWidth,
         height: 240,
         scales: {
           x: { time: false, range: [0, targetDurationSec] },
-          thrill: { range: [-0.5, 0.5] },
-          motion: { range: [0, 0.5] },
+          // One shared g scale, so both traces read against the same axis labels.
+          g: { range: [-0.5, 0.5] },
         },
         axes: [
           { scale: "x", show: false },
-          { scale: "thrill", show: false },
-          { scale: "motion", show: false },
+          { scale: "g", show: false },
         ],
         series: [
           {},
-          { label: "Thrill · ADXL355", scale: "thrill", stroke: "var(--primary)", width: 2, points: { show: false } },
-          { label: "Mouvement · LIS2DW12", scale: "motion", stroke: "var(--artifact)", width: 1.6, points: { show: false } },
+          { label: "Thrill · ADXL355", scale: "g", stroke: thrillColor, width: 2, points: { show: false } },
+          { label: "Mouvement · LIS2DW12", scale: "g", stroke: motionColor, width: 1.6, points: { show: false } },
         ],
         padding: [padTop, padRight, padBottom, padLeft],
         legend: { show: false },
@@ -156,7 +162,11 @@ export function LiveSignal({
           framesRef.current.map((frame) => frame.motionValue),
         ]);
       }
-      resize = new ResizeObserver(() => plot?.setSize({ width: Math.max(240, host.clientWidth), height: 240 }));
+      resize = new ResizeObserver(() => {
+        const width = Math.max(240, host.clientWidth);
+        plot?.setSize({ width, height: 240 });
+        setHostWidthPx(width);
+      });
       resize.observe(host);
     }).catch(() => {
       // uPlot unavailable or failed in test runner; SVG fallback active
@@ -213,7 +223,7 @@ export function LiveSignal({
   const signalSummaryText = `Signal thrill et mouvement en direct. Durée : ${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s. Pression : ${pressureKpa.toFixed(1).replace(".", ",")} kPa. ${artifactText}`;
 
   // SVG Chart layout constants (48px left margin, 24px bottom margin preventing label overlap)
-  const svgWidth = 600;
+  const svgWidth = hostWidthPx;
   const svgHeight = 240;
   const margin = { top: 16, right: 20, bottom: 24, left: 48 };
   const pWidth = svgWidth - margin.left - margin.right;
@@ -275,7 +285,7 @@ export function LiveSignal({
       </div>
 
       {/* Waveform tile */}
-      <div className="relative bg-well rounded-[20px] p-2 min-h-[250px] flex items-center justify-center overflow-hidden">
+      <div className="relative bg-well rounded-[20px] min-h-[240px] flex items-center justify-center overflow-hidden">
         {/* SVG background grid, axes, symmetric scale in g, flat zero line and motion masks */}
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -371,29 +381,6 @@ export function LiveSignal({
             );
           })}
 
-          {/* SVG Fallback traces when frames exist */}
-          {frames.length > 1 ? (
-            <>
-              {/* Thrill trace (teal) */}
-              <polyline
-                fill="none"
-                stroke="var(--primary)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={frames.map((f) => `${mapX(f.timestampSec)},${mapY(f.thrillValue)}`).join(" ")}
-              />
-              {/* Motion trace (violet) */}
-              <polyline
-                fill="none"
-                stroke="var(--artifact)"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={frames.map((f) => `${mapX(f.timestampSec)},${mapY(f.motionValue)}`).join(" ")}
-              />
-            </>
-          ) : null}
         </svg>
 
         {/* uPlot Host Container for High-Frequency Streaming */}

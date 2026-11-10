@@ -71,7 +71,7 @@ export function PatientPicker({
         {isOpen ? (
           <div
             role="listbox"
-            className="absolute left-0 mt-2 w-80bg-surface rounded-2xl p-2 shadow-lg border border-hairline z-40 space-y-2 animate-in fade-in zoom-in-95"
+            className="absolute left-0 mt-2 w-80 bg-surface rounded-2xl p-2 shadow-lg border border-hairline z-40 space-y-2 animate-in fade-in zoom-in-95"
           >
             <form onSubmit={handleCustomSubmit} className="p-1">
               <label htmlFor="patient-search-input" className="sr-only">

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/shell/page-title";
+import { formatSessionDate } from "@/features/patients/model/format";
+import { NotesComposer, type AddNoteForPatient } from "./notes-composer";
 
 export interface ClinicalNoteRow {
   idPseudo: string;
@@ -13,11 +15,14 @@ export function NotesPage({
   patients,
   selectedPatient,
   unavailable = false,
+  onAddNote,
 }: {
   rows: ClinicalNoteRow[];
   patients: string[];
   selectedPatient?: string;
   unavailable?: boolean;
+  /** Present only for roles allowed to write notes */
+  onAddNote?: AddNoteForPatient;
 }) {
   const currentPatient = selectedPatient || (patients.length > 0 ? patients[0] : undefined);
 
@@ -47,6 +52,9 @@ export function NotesPage({
           Afficher
         </button>
       </form>
+      {onAddNote && currentPatient && !unavailable ? (
+        <NotesComposer key={currentPatient} idPseudo={currentPatient} onAddNote={onAddNote} />
+      ) : null}
       <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
         <table className="w-full text-left text-sm">
           <thead className="bg-well text-text-secondary">
@@ -60,10 +68,14 @@ export function NotesPage({
           <tbody>
             {rows.map((row, index) => (
               <tr key={`${row.idPseudo}-${row.createdAt}-${index}`} className="border-t border-hairline">
-                <td className="p-3 font-mono text-xs">{row.idPseudo}</td>
-                <td className="p-3">{row.kind === "NOTE" ? "Note clinique" : "Intention de suivi"}</td>
+                <td className="p-3 font-mono text-xs whitespace-nowrap">
+                  <Link href={`/patients/${row.idPseudo}`} className="text-primary underline-offset-4 hover:underline">
+                    {row.idPseudo}
+                  </Link>
+                </td>
+                <td className="p-3 whitespace-nowrap">{row.kind === "NOTE" ? "Note clinique" : "Intention de suivi"}</td>
                 <td className="p-3">{row.text ?? "—"}</td>
-                <td className="p-3 font-tabular text-xs">{row.createdAt}</td>
+                <td className="p-3 font-tabular text-xs whitespace-nowrap">{formatSessionDate(row.createdAt) ?? "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -92,7 +104,9 @@ export function NotesPage({
           </div>
         ) : null}
       </div>
-      <p className="text-xs text-text-secondary">Une intention de suivi ne crée pas de demande d’examen.</p>
+      <p className="text-xs text-text-secondary">
+        Une intention de suivi ne crée pas de demande d’examen. Elle se documente depuis la fiche du patient, liée à une mesure.
+      </p>
     </section>
   );
 }

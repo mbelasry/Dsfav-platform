@@ -1,8 +1,37 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NotesPage } from "./notes-page";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 afterEach(cleanup);
+
+describe("Notes page composer and dates [UC8]", () => {
+  it("[UC8] a nephrologist can write a note for the selected patient", async () => {
+    const onAddNote = vi.fn().mockResolvedValue(undefined);
+    render(<NotesPage patients={["PT-CAS-8841"]} selectedPatient="PT-CAS-8841" rows={[]} onAddNote={onAddNote} />);
+    const save = screen.getByRole("button", { name: /enregistrer la note/i });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/nouvelle note pour PT-CAS-8841/i), { target: { value: "Thrill stable, à revoir lundi." } });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    await waitFor(() => expect(onAddNote).toHaveBeenCalledWith({ idPseudo: "PT-CAS-8841", text: "Thrill stable, à revoir lundi." }));
+    expect(await screen.findByText(/note enregistrée/i)).toBeInTheDocument();
+  });
+
+  it("[UC8] without the add-note action (read-only role) no composer is shown", () => {
+    render(<NotesPage patients={["PT-CAS-8841"]} selectedPatient="PT-CAS-8841" rows={[]} />);
+    expect(screen.queryByRole("button", { name: /enregistrer la note/i })).toBeNull();
+  });
+
+  it("[UC8] dates are readable, never raw ISO strings", () => {
+    render(<NotesPage patients={["PT-CAS-8841"]} selectedPatient="PT-CAS-8841" rows={[
+      { idPseudo: "PT-CAS-8841", kind: "NOTE", createdAt: "2026-11-10T08:50:00.000Z", text: "Note." },
+    ]} />);
+    expect(screen.queryByText(/2026-11-10T08:50/)).toBeNull();
+    expect(screen.getByText(/^10\/11 \d{2}:\d{2}$/)).toBeInTheDocument();
+  });
+});
 
 describe("Notes page", () => {
   it("[UC8] shows the selected patient's notes and follow-up intents", () => {

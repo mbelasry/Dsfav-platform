@@ -41,6 +41,7 @@ export async function addPatientNoteAction(input: AddNoteInput): Promise<void> {
     }),
   );
   revalidatePath(`/patients/${input.idPseudo}`);
+  revalidatePath("/notes");
 }
 
 export async function rebaselinePatientAction(input: RebaselineInput): Promise<void> {
