@@ -2,6 +2,27 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it } from "vitest";
 import { AuditLogPage, UserListPage } from "./admin-pages";
 
+describe("Audit filters [UC13]", () => {
+  afterEach(cleanup);
+  const rows = [
+    { id: "a1", action: "CLINICAL_NOTE_CREATED", entity: "ClinicalNote", entityId: "n1", actorRole: "NEPHROLOGIST" as const, at: "2026-11-10T09:00:00Z", after: null },
+    { id: "a2", action: "DEVICE_CALIBRATED", entity: "Device", entityId: "dev-01-001", actorRole: "ADMIN" as const, at: "2026-11-10T08:00:00Z", after: null },
+  ];
+  it("[UC13] category chips filter the log and show French event names", () => {
+    render(<AuditLogPage rows={rows} />);
+    expect(screen.getByText("Note clinique ajoutée")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Appareils/ }));
+    expect(screen.queryByText("Note clinique ajoutée")).toBeNull();
+    expect(screen.getByText("Appareil étalonné")).toBeInTheDocument();
+    expect(screen.getByTestId("audit-count")).toHaveTextContent("1 affiché sur 1");
+  });
+  it("[UC13] dates show day, month, year and time, not raw ISO", () => {
+    render(<AuditLogPage rows={rows} />);
+    expect(screen.queryByText(/2026-11-10T/)).toBeNull();
+    expect(screen.getAllByText(/^10\/11\/2026 \d{2}:\d{2}$/).length).toBe(2);
+  });
+});
+
 describe("Admin pages", () => {
   afterEach(cleanup);
 
@@ -16,9 +37,12 @@ describe("Admin pages", () => {
       after: { calibrationGain: 1.02, reason: "Contrôle au banc" },
     }]} />);
     const table = screen.getByRole("table");
-    expect(within(table).getByText("ADMIN")).toBeInTheDocument();
+    expect(within(table).getByText("Administrateur")).toBeInTheDocument();
     expect(within(table).getByText("device-1")).toBeInTheDocument();
-    expect(within(table).getByText("calibrationGain: 1.02 · reason: Contrôle au banc")).toBeInTheDocument();
+    expect(within(table).getByText("Appareil étalonné")).toBeInTheDocument();
+    expect(within(table).getByText("Gain")).toBeInTheDocument();
+    expect(within(table).getByText("1,02")).toBeInTheDocument();
+    expect(within(table).getByText("Contrôle au banc")).toBeInTheDocument();
     expect(within(table).queryByText(/@|nom|courriel/i)).not.toBeInTheDocument();
   });
 

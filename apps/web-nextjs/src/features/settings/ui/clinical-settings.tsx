@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/shell/page-title";
+import { formatDateTime } from "@/libs/format/datetime";
 import type { UserRole } from "@/libs/auth/session";
 
 export interface ConfigProposalItem {
@@ -55,6 +57,27 @@ function thresholdLabel(key: string): string {
     SETTINGS_METADATA[key]?.label ??
     key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
   );
+}
+
+const SETTING_GROUPS: Array<{ title: string; keys: string[] }> = [
+  { title: "Pression de contact", keys: ["pressureMinKpa", "pressureLowKpa", "pressureHighKpa", "pressureMaxKpa"] },
+  {
+    title: "Qualité du signal",
+    keys: ["motionThresholdG", "motionRmsG", "cleanTimeMinSec", "cleanDurationSec", "durationSec", "captureDurationSec", "stdFloorPct"],
+  },
+  { title: "Détection et référence", keys: ["thresholdSigma", "deviationScore", "consecutiveAlerts"] },
+  { title: "Appareils", keys: ["batteryWarnPct", "batteryWarningPct", "batteryBlockPct", "gainTolerancePct"] },
+];
+
+function groupThresholds(thresholds: Record<string, number>): Array<{ title: string; entries: Array<[string, number]> }> {
+  const used = new Set<string>();
+  const groups = SETTING_GROUPS.map((group) => {
+    const entries = group.keys.filter((key) => key in thresholds).map((key) => [key, thresholds[key] as number] as [string, number]);
+    entries.forEach(([key]) => used.add(key));
+    return { title: group.title, entries };
+  }).filter((group) => group.entries.length > 0);
+  const others = Object.entries(thresholds).filter(([key]) => !used.has(key));
+  return others.length ? [...groups, { title: "Autres paramètres", entries: others }] : groups;
 }
 
 function formatSettingValue(key: string, value: number): string {
@@ -133,38 +156,47 @@ export function ClinicalSettings({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-text-primary">Paramètres cliniques</h1>
-        <p className="mt-2 text-sm text-text-secondary">Les seuils sont des paramètres à valider au banc.</p>
-      </header>
+      <PageTitle first="Paramètres" rest="cliniques" subtitle="Les seuils sont des paramètres à valider au banc, jamais des vérités cliniques." />
+
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex rounded-full bg-primary-tint px-3 py-1 text-sm font-semibold text-primary">
+            {activeVersion === null ? "Aucune configuration active." : `Version ${activeVersion}`}
+            {activeDate ? ` · ${formatDateTime(activeDate)?.slice(0, 10)}` : ""}
+          </span>
+          <span className="text-xs text-text-secondary">Configuration active, appliquée à toutes les mesures.</span>
+        </div>
+
+        {Object.entries(thresholds).length ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {groupThresholds(thresholds).map((group) => (
+              <section key={group.title} className="rounded-[20px] bg-surface p-5 shadow-[var(--shadow-card)]">
+                <h2 className="text-sm font-semibold text-text-primary">{group.title}</h2>
+                <dl className="mt-2 divide-y divide-hairline">
+                  {group.entries.map(([key, value]) => (
+                    <div key={key} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <dt className="text-sm text-text-secondary">{thresholdLabel(key)}</dt>
+                      <dd className="flex items-center gap-2">
+                        <span className="font-tabular text-sm font-semibold text-text-primary">{formatSettingValue(key, value)}</span>
+                        <span className="rounded-full bg-warning-tint px-2.5 py-0.5 text-[11px] font-medium text-warning-text">
+                          À calibrer au banc
+                        </span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+        ) : <p className="text-sm text-text-secondary">Aucun seuil disponible dans la configuration active.</p>}
+      </div>
 
       <Card className="space-y-5">
-        <h2 className="text-lg font-semibold text-text-primary">Configuration active</h2>
-        <p className="text-sm text-text-secondary">
-          {activeVersion === null ? "Aucune configuration active." : `Version ${activeVersion}`}
-          {activeDate ? ` · ${new Date(activeDate).toLocaleDateString("fr-FR")}` : ""}
-        </p>
-        {Object.entries(thresholds).length ? (
-          <dl className="divide-y divide-hairline">
-            {Object.entries(thresholds).map(([key, value]) => (
-              <div key={key} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <dt className="text-sm font-medium text-text-primary">{thresholdLabel(key)}</dt>
-                <dd className="flex items-center gap-3 text-sm text-text-secondary">
-                  <span className="font-tabular font-medium text-text-primary">{formatSettingValue(key, value)}</span>
-                  <span className="rounded-full bg-warning-tint px-3 py-1 text-xs font-medium text-warning-text">
-                    À calibrer au banc
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : <p className="text-sm text-text-secondary">Aucun seuil disponible dans la configuration active.</p>}
-
         {role === "ADMIN" ? (
-          <p className="border-t border-hairline pt-4 text-sm text-text-secondary">Brouillons : à venir</p>
+          <p className="text-sm text-text-secondary">Brouillons : à venir</p>
         ) : (
           <>
-            <form onSubmit={propose} className="space-y-4 border-t border-hairline pt-4">
+            <form onSubmit={propose} className="space-y-4">
               <div className="space-y-1">
                 <label htmlFor="deviation-threshold" className="text-sm font-medium text-text-primary">
                   Nouveau seuil de déviation (écarts-types)
@@ -177,7 +209,7 @@ export function ClinicalSettings({
                   required
                   value={threshold}
                   onChange={(event) => setThreshold(event.target.value)}
-                  className="w-full max-w-xs rounded-xl border border-hairline bg-surface px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className="min-h-11 w-full max-w-xs rounded-xl border border-hairline bg-surface px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 />
               </div>
               <div className="space-y-1">
@@ -193,12 +225,12 @@ export function ClinicalSettings({
                   className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 />
               </div>
-              <button type="submit" disabled={isSaving || !confidenceNote.trim()} className="rounded-full border border-hairline px-4 py-2 text-sm font-medium text-text-primary disabled:opacity-50">
+              <button type="submit" disabled={isSaving || !confidenceNote.trim()} className="min-h-11 cursor-pointer rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                 {isSaving ? "Enregistrement…" : "Enregistrer le brouillon"}
               </button>
             </form>
 
-            <div className="space-y-4 border-t border-hairline pt-4">
+            <div className="space-y-4 border-t border-hairline pt-5">
               <div>
                 <h3 className="text-sm font-semibold text-text-primary">
                   Propositions en attente d’approbation

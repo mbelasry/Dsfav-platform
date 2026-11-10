@@ -2,10 +2,29 @@
 
 import { useMemo, useState } from "react";
 import type { components } from "@dsfav/shared-types";
+import { Search } from "lucide-react";
 import { PageTitle } from "@/components/shell/page-title";
+import { formatDateTime } from "@/libs/format/datetime";
+import {
+  AUDIT_CATEGORIES,
+  actionInfo,
+  describeDetails,
+  entityLabel,
+  roleLabel,
+  type AuditCategory,
+} from "./audit-labels";
 
 export type AuditViewRow = components["schemas"]["AuditEventSummary"];
 export type UserViewRow = components["schemas"]["AdminUserSummary"];
+
+const CATEGORY_TONE: Record<AuditCategory, string> = {
+  notes: "bg-normal-tint text-normal-text",
+  references: "bg-periwinkle-tint text-artifact-text",
+  devices: "bg-primary-tint text-primary",
+  measures: "bg-warning-tint text-warning-text",
+  settings: "bg-accent-tint text-warning-text",
+  other: "bg-well text-text-secondary",
+};
 
 export function AuditLogPage({
   rows = [],
@@ -22,28 +41,32 @@ export function AuditLogPage({
   const [cursor, setCursor] = useState<string | null>(nextCursor);
   const [visibleCount, setVisibleCount] = useState<number>(50);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [action, setAction] = useState("");
-  const [entity, setEntity] = useState("");
-  const [entityId, setEntityId] = useState("");
+  const [category, setCategory] = useState<AuditCategory | "all">("all");
+  const [query, setQuery] = useState("");
   const [date, setDate] = useState("");
 
-  const filteredRows = useMemo(
-    () =>
-      items.filter(
-        (row) =>
-          (!action || row.action.toLowerCase().includes(action.toLowerCase())) &&
-          (!entity || row.entity.toLowerCase().includes(entity.toLowerCase())) &&
-          (!entityId || (row.entityId && row.entityId.toLowerCase().includes(entityId.toLowerCase()))) &&
-          (!date || row.at.startsWith(date)),
-      ),
-    [items, action, entity, entityId, date],
-  );
+  const counts = useMemo(() => {
+    const result: Record<string, number> = {};
+    for (const row of items) {
+      const key = actionInfo(row.action).category;
+      result[key] = (result[key] ?? 0) + 1;
+    }
+    return result;
+  }, [items]);
 
-  const displayedRows = useMemo(
-    () => filteredRows.slice(0, visibleCount),
-    [filteredRows, visibleCount],
-  );
+  const filteredRows = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return items.filter((row) => {
+      const info = actionInfo(row.action);
+      if (category !== "all" && info.category !== category) return false;
+      if (date && !row.at.startsWith(date)) return false;
+      if (!needle) return true;
+      return [info.label, row.action, entityLabel(row.entity), row.entityId ?? "", roleLabel(row.actorRole)]
+        .some((value) => value.toLowerCase().includes(needle));
+    });
+  }, [items, category, query, date]);
 
+  const displayedRows = useMemo(() => filteredRows.slice(0, visibleCount), [filteredRows, visibleCount]);
   const hasMore = visibleCount < filteredRows.length || (Boolean(cursor) && Boolean(onLoadMore));
 
   async function handleLoadMore() {
@@ -64,57 +87,114 @@ export function AuditLogPage({
     }
   }
 
+  const chipClass = (active: boolean) =>
+    `min-h-11 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary ${
+      active ? "bg-primary text-white" : "bg-surface text-text-secondary hover:bg-well"
+    }`;
+
   return (
     <section className="space-y-6">
-      <PageTitle first="Journal d’audit" subtitle="Consultation des événements de sécurité et de configuration." />
-      <div className="flex flex-wrap gap-3" aria-label="Filtres du journal d’audit">
-        <label className="space-y-1 text-sm"><span>Action</span><input className="block min-h-11 rounded-lg border border-hairline px-3" value={action} onChange={(event) => setAction(event.target.value)} /></label>
-        <label className="space-y-1 text-sm"><span>Entité</span><input className="block min-h-11 rounded-lg border border-hairline px-3" value={entity} onChange={(event) => setEntity(event.target.value)} /></label>
-        <label className="space-y-1 text-sm"><span>Identifiant d’entité</span><input className="block min-h-11 rounded-lg border border-hairline px-3" value={entityId} onChange={(event) => setEntityId(event.target.value)} /></label>
-        <label className="space-y-1 text-sm"><span>Date</span><input className="block min-h-11 rounded-lg border border-hairline px-3" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+      <PageTitle first="Journal d’audit" subtitle="Qui a fait quoi, et quand. Aucune donnée personnelle n’y figure." />
+
+      <div className="space-y-3" aria-label="Filtres du journal d’audit">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")} className={chipClass(category === "all")}>
+            Tout ({items.length})
+          </button>
+          {AUDIT_CATEGORIES.filter((entry) => counts[entry.id]).map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              aria-pressed={category === entry.id}
+              onClick={() => setCategory(entry.id)}
+              className={chipClass(category === entry.id)}
+            >
+              {entry.label} ({counts[entry.id]})
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="relative block min-w-64 flex-1 sm:max-w-md">
+            <span className="sr-only">Rechercher dans le journal</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Rechercher un événement, un appareil, un patient…"
+              className="min-h-11 w-full rounded-full border border-hairline bg-surface pl-9 pr-4 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-text-secondary">
+            Jour
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+              className="min-h-11 rounded-full border border-hairline bg-surface px-4 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-text-secondary">
-        <span data-testid="audit-count">
-          {displayedRows.length} affiché{displayedRows.length > 1 ? "s" : ""} sur {filteredRows.length}
-        </span>
-        {cursor ? <span className="font-mono text-[11px] text-text-muted">Curseur actif</span> : null}
-      </div>
+      <p className="text-xs text-text-secondary" data-testid="audit-count">
+        {displayedRows.length} affiché{displayedRows.length > 1 ? "s" : ""} sur {filteredRows.length}
+      </p>
 
-      <div className="max-h-[2200px] overflow-y-auto overflow-x-auto rounded-xl border border-hairline bg-surface">
+      <div className="overflow-x-auto rounded-[20px] bg-surface shadow-[var(--shadow-card)]">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-well text-text-secondary">
+          <thead className="bg-well text-xs uppercase tracking-wider text-text-label">
             <tr>
-              <th className="p-3">Action</th>
-              <th className="p-3">Entité</th>
-              <th className="p-3">Identifiant</th>
-              <th className="p-3">Profil acteur</th>
-              <th className="p-3">Date</th>
-              <th className="p-3">Modifications</th>
+              <th className="p-3 pl-5 font-semibold">Date</th>
+              <th className="p-3 font-semibold">Événement</th>
+              <th className="p-3 font-semibold">Acteur</th>
+              <th className="p-3 font-semibold">Cible</th>
+              <th className="p-3 pr-5 font-semibold">Détails</th>
             </tr>
           </thead>
           <tbody>
-            {displayedRows.map((row) => (
-              <tr key={row.id} className="border-t border-hairline hover:bg-well/40">
-                <td className="p-3 font-mono text-xs">{row.action}</td>
-                <td className="p-3">{row.entity}</td>
-                <td className="p-3 font-mono text-xs">{row.entityId ?? "—"}</td>
-                <td className="p-3 font-mono text-xs">{row.actorRole}</td>
-                <td className="p-3 font-tabular text-xs">{row.at}</td>
-                <td className="p-3 text-xs">
-                  {row.after
-                    ? Object.entries(row.after)
-                        .map(([key, value]) => `${key}: ${value}`)
-                        .join(" · ")
-                    : "—"}
-                </td>
-              </tr>
-            ))}
+            {displayedRows.map((row) => {
+              const info = actionInfo(row.action);
+              const details = describeDetails(row.after as Record<string, unknown> | null);
+              return (
+                <tr key={row.id} className="border-t border-hairline align-top hover:bg-well/50">
+                  <td className="whitespace-nowrap p-3 pl-5 font-tabular text-xs text-text-secondary">
+                    {formatDateTime(row.at) ?? "—"}
+                  </td>
+                  <td className="p-3">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${CATEGORY_TONE[info.category]}`}>
+                      {info.label}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap p-3 text-text-primary">{roleLabel(row.actorRole)}</td>
+                  <td className="p-3">
+                    <span className="block text-text-primary">{entityLabel(row.entity)}</span>
+                    <span className="block max-w-[14rem] truncate font-mono text-xs text-text-muted" title={row.entityId ?? undefined}>
+                      {row.entityId ?? "—"}
+                    </span>
+                  </td>
+                  <td className="p-3 pr-5 text-xs">
+                    {details.length === 0 ? (
+                      <span className="text-text-muted">—</span>
+                    ) : (
+                      <dl className="space-y-0.5">
+                        {details.map((detail) => (
+                          <div key={detail.label} className="flex gap-1.5">
+                            <dt className="text-text-muted">{detail.label}</dt>
+                            <dd className="text-text-primary">{detail.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         {displayedRows.length === 0 ? (
-          <p className="p-4 text-sm text-text-secondary">
-            {unavailable ? "Journal d’audit indisponible." : "Aucun événement disponible pour ces filtres."}
+          <p className="p-6 text-sm text-text-secondary">
+            {unavailable ? "Journal d’audit indisponible." : "Aucun événement pour ces filtres."}
           </p>
         ) : null}
       </div>
@@ -125,7 +205,7 @@ export function AuditLogPage({
             type="button"
             onClick={() => void handleLoadMore()}
             disabled={isLoadingMore}
-            className="rounded-full border border-hairline bg-surface px-5 py-2 text-sm font-medium text-text-primary hover:bg-well disabled:opacity-50"
+            className="min-h-11 cursor-pointer rounded-full border border-hairline bg-surface px-6 text-sm font-medium text-text-primary transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
           >
             {isLoadingMore ? "Chargement…" : "Charger plus"}
           </button>

@@ -23,6 +23,28 @@ describe("ClinicalSettings", () => {
     expect(screen.getByText("Pression minimale")).toBeInTheDocument();
   });
 
+  it("[AUTHZ-MATRIX] groups thresholds by theme, pressure in ascending order, with readable date", () => {
+    render(
+      <ClinicalSettings
+        role="NEPHROLOGIST"
+        {...EMPTY_PROPS}
+        thresholds={{ pressureMaxKpa: 9, pressureMinKpa: 2.5, pressureLowKpa: 3, pressureHighKpa: 8.5, thresholdSigma: 3.4, motionThresholdG: 0.08 }}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Pression de contact" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Qualité du signal" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Détection et référence" })).toBeInTheDocument();
+    const pressure = screen.getByRole("heading", { name: "Pression de contact" }).closest("section")!;
+    const labels = Array.from(pressure.querySelectorAll("dt")).map((node) => node.textContent);
+    expect(labels).toEqual([
+      "Pression minimale",
+      "Pression minimale recommandée",
+      "Pression maximale recommandée",
+      "Pression maximale",
+    ]);
+    expect(screen.getByText(/Version 3 · 01\/11\/2026/)).toBeInTheDocument();
+  });
+
   it.each(["NURSE", "INTERN"] as const)("[AUTHZ-MATRIX] refuses %s access", (role) => {
     render(<ClinicalSettings role={role} {...EMPTY_PROPS} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Accès réservé au néphrologue et à l’administrateur.");

@@ -110,10 +110,14 @@ export function DevicesView({
           if (battery === null) {
             return (
               <>
-                <p className="text-sm font-medium text-text-secondary">
+                <p className="text-sm font-medium text-text-primary">
                   {formatPercent(device.lastBatteryPct)}
                 </p>
-                <p className="text-xs text-text-muted">Seuils indisponibles</p>
+                <ProgressPill
+                  value={device.lastBatteryPct}
+                  colorClass="bg-text-muted"
+                  className="mt-2 max-w-[160px]"
+                />
               </>
             );
           }
@@ -166,7 +170,7 @@ export function DevicesView({
           const continuity = info.getValue();
           if (!continuity) return <span className="text-sm text-text-muted">—</span>;
           return (
-            <span className="text-sm text-text-secondary">
+            <span className="whitespace-nowrap text-sm text-text-secondary">
               {`${continuity.uniquePatients} patient${
                 continuity.uniquePatients === 1 ? "" : "s"
               } · ${continuity.crossDevicePatients} inter-appareils`}
@@ -184,10 +188,9 @@ export function DevicesView({
           if (gain === null) {
             return (
               <>
-                <p className="text-sm font-medium text-text-secondary">
+                <p className="font-tabular text-sm font-medium text-text-primary">
                   {formatSignedPercent((device.calibrationGain - 1) * 100)}
                 </p>
-                <p className="text-xs text-text-muted">Seuils indisponibles</p>
               </>
             );
           }
@@ -221,7 +224,7 @@ export function DevicesView({
           value={lowBatteryCount === null ? "—" : lowBatteryCount}
           caption={
             thresholds === null
-              ? "Seuils indisponibles"
+              ? "Seuil non configuré"
               : `Seuil ${formatPercent(thresholds.batteryWarnPct)}`
           }
         />
@@ -230,7 +233,7 @@ export function DevicesView({
           value={gainOutCount === null ? "—" : gainOutCount}
           caption={
             thresholds === null
-              ? "Seuils indisponibles"
+              ? "Seuil non configuré"
               : `Tolérance ${formatPercent(thresholds.gainTolerancePct)}`
           }
         />
@@ -320,7 +323,7 @@ export function DevicesView({
         </Card>
 
         {flaggedDevice ? (
-          <Card variant="dark" className="space-y-4">
+          <Card variant="dark" className="space-y-4 self-start">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs uppercase tracking-wider text-text-muted">
                 {flaggedDevice.serialNumber}

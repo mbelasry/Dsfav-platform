@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { PageTitle } from "@/components/shell/page-title";
+import { PatientNav } from "@/components/shared/patient-nav";
 import { NotesComposer, type AddNoteForPatient } from "./notes-composer";
 import { NotesTimeline } from "./notes-timeline";
 
@@ -42,36 +42,7 @@ export function NotesPage({
       <PageTitle first="Notes et suivis" subtitle="Notes cliniques et intentions de suivi, patient par patient." />
 
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <nav aria-label="Patients" className="space-y-2 lg:sticky lg:top-6 lg:self-start">
-          <p className="px-1 text-xs font-semibold uppercase tracking-wider text-text-label">Patients</p>
-          <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-            {options.map((option) => {
-              const isCurrent = option.idPseudo === currentPatient;
-              return (
-                <li key={option.idPseudo} className="shrink-0 lg:shrink">
-                  <Link
-                    href={`/notes?idPseudo=${encodeURIComponent(option.idPseudo)}`}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={`block rounded-[16px] px-4 py-3 transition focus-visible:ring-2 focus-visible:ring-primary ${
-                      isCurrent
-                        ? "bg-primary text-white shadow-sm"
-                        : "bg-surface text-text-primary shadow-[var(--shadow-card)] hover:bg-well"
-                    }`}
-                  >
-                    <span className="block whitespace-nowrap font-mono text-sm font-medium">{option.idPseudo}</span>
-                    {option.fistula ? (
-                      <span className={`block whitespace-nowrap text-xs ${isCurrent ? "text-white/80" : "text-text-secondary"}`}>
-                        {option.fistula}
-                        {option.side ? ` ${option.side}` : ""}
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-            {options.length === 0 ? <li className="px-1 text-sm text-text-secondary">Aucun patient disponible.</li> : null}
-          </ul>
-        </nav>
+        <PatientNav options={options} current={currentPatient} basePath="/notes" />
 
         <div className="min-w-0 space-y-5">
           {currentPatient ? (
