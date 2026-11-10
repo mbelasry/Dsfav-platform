@@ -61,3 +61,9 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 
 - **Devices page says "Configuration indisponible" (2026-11-10, tour).** The active clinical configuration has no battery or gain thresholds (canonical spec: warn below 20 %, block below 15 %), so the fleet cards show "Seuils indisponibles". Add `batteryWarnPct`, `batteryBlockPct` and `gainTolerancePct` to the config values and the seed, or hide the banner.
 - **Notes page shows raw ISO dates (2026-11-09T02:37:59.360Z) and wraps the pseudonym over two lines (2026-11-10, tour).** Format dates in French (dd/MM/yyyy HH:mm) and add `whitespace-nowrap` to the pseudonym cell.
+
+- **Metric tiles on the patient page show flat sparklines (2026-11-10, LT-21).** With 2 sessions the lines carry no information; unslop says stat cards are numbers. Remove them or show them only from 5 sessions, and update the sparkline tests.
+- **Devices page values are seed values and not live (2026-11-10, LT-21).** Battery 95/78/54/12 and the gain of UNIT-04 come from `prisma/seed.ts`; last sync is when the seed or tests ran; the 8 failed items of UNIT-01 are leftovers of negative tests. Add a 30 s auto-refresh, make `demo:reset` clear test-made failed sync items, and run the simulator to produce real battery and sync values.
+- **Acquisition layout (2026-11-10, LT-21).** Three equal top cards and pressure shown twice (card and strip). At 900 px high the sticky footer covers the bottom of the chart; shrink the top row so the whole chart fits.
+- **Design context files (2026-11-10, LT-21).** `hallmark audit` was not run on the reworked pages and `impeccable document` has not produced `DESIGN.md`.
+- Resolved: raw ISO dates and the wrapped pseudonym on the notes page (2026-11-10, LT-21).

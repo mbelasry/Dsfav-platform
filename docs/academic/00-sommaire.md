@@ -42,6 +42,7 @@ Chaque **lot de travail** (LT) documente une étape réalisée : le problème tr
 | [LT-18](LT-18-firmware-protocole.md) | Protocole appareil et squelette de firmware | H3 | terminé sur PC |
 | [LT-19](LT-19-banc-etude-virtuelle.md) | Kit d’étude sur banc et étude virtuelle | M9 | terminé |
 | [LT-20](LT-20-integration-limites.md) | Intégration, limites et suite | synthèse | terminé |
+| [LT-21](LT-21-refonte-ecrans-competences-conception.md) | Refonte des écrans avec les compétences de conception | M5 (reprise 2) | terminé (finitions listées) |
 
 Lots suivants (prévus, `pre-dev/10-build-plan.md` §3) : M1 gel du contrat, M2 moteur de traitement du signal, M3 cœur du backend, M4 simulateur, M5 interfaces web, M6 flotte et synchronisation, M7 banc d'essai, M8 intégration matérielle, M9 étude sur banc et validation.
 

@@ -53,3 +53,7 @@ Effect: `libs/offline` deleted. `features/capture` keeps `measurementId`, patien
 ## D-013 · 2026-11-09 · DSFAV dev ports: API 3101, web 3000 (3001 is taken by another project)
 Why: the API and web defaulted to port 3001, which another project on the dev machine uses. The web login then posted to the wrong server and answered "Identifiant ou mot de passe incorrect" although the credentials were right.
 Effect: defaults in `libs/env/client.ts`, `libs/http/backend-proxy.ts`, `.env.example` files and `main.ts` are now 3101. `apps/web-nextjs/.env.local` (git-ignored) must set `API_URL`, `NEXT_PUBLIC_API_URL` and `JWT_SECRET=dev-only-local`. The capture socket default in `use-capture-socket.ts` still says 3001 and is fixed by T-w16.
+
+## D-014 · 2026-11-10 · Modern design skills are mandatory for UI work
+Why: screens built from neighbouring components without a design pass showed raw ISO dates and enum codes, buried primary actions and 2000 px pages (LT-21). The owner asked for the modern skills (unslop, impeccable, hallmark), not ui-ux-pro-max, and for the theme tokens to be used.
+Effect: `.claude/skills/dsfav-design/SKILL.md` names which skill applies (design-taste-frontend only for brand pages, never clinical screens); AGENTS.md section 5 rule 9 and CLAUDE.md state the rule; `tools/briefs/gen.mjs` lists the skills in every web brief; the done report quotes one rule applied per skill. A UI task needs a real browser screenshot and zero console errors.
