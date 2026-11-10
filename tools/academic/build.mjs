@@ -29,7 +29,7 @@ function cover(meta) {
   <div class="kicker">Projet DSFAV · Dossier technique</div>
   <div class="lot">${esc(meta.lot)}</div>
   <h1 class="ctitle">${esc(meta.titre)}</h1>
-  <dl><dt>Jalon</dt><dd>${esc(meta.jalon)}</dd><dt>Statut</dt><dd>${esc(meta.statut)}</dd><dt>Date</dt><dd>${esc(meta.date)}</dd><dt>Encadrement</dt><dd>Pr. S. EL MOUMNI</dd></dl>
+  <dl><dt>Jalon</dt><dd>${esc(meta.jalon)}</dd><dt>Statut</dt><dd>${esc(meta.statut)}</dd><dt>Date</dt><dd>${esc(meta.date)}</dd><dt>Encadrement</dt><dd>Pr. ZAZ</dd></dl>
   <p class="disc">Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale.</p>
 </section>`;
 }

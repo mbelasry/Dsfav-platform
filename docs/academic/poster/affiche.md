@@ -3,7 +3,7 @@
 L'affiche finale est `affiche-dsfav.pdf` (et `affiche-dsfav.png`), générée depuis `affiche.html` par `node tools/poster/build.mjs`. Ce fichier donne le texte, avec la source de chaque chiffre. Les invites de génération sont dans `artifacts/DSFAV_POSTER_PROMPTS.md`.
 
 ## En-tête
-**DSFAV** · Mesurer et documenter le thrill d'une fistule artério-veineuse, sans comprimer la fistule. Prototype d'aide à la décision pour l'équipe de dialyse. Encadrement : Pr. S. EL MOUMNI et Pr. ZAZ (`docs/academic/00-sommaire.md`). La ligne des auteurs est à ajouter dans `affiche.html` (élément `#authors`, masqué tant qu'il est vide).
+**DSFAV** · Mesurer et documenter le thrill d'une fistule artério-veineuse, sans comprimer la fistule. Prototype d'aide à la décision pour l'équipe de dialyse. Encadrement : Pr. ZAZ (`docs/academic/00-sommaire.md`). La ligne des auteurs est à ajouter dans `affiche.html` (élément `#authors`, masqué tant qu'il est vide).
 
 ## Message
 Un capteur sur la fistule, 25 secondes de signal, une trace comparable d'une séance à l'autre. Données simulées, appareil virtuel.
