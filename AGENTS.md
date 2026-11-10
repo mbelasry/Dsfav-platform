@@ -61,7 +61,8 @@ pre-dev/  artifacts/    Specs and design system (read-only for workers)
 7. **Python runs through `uv`** (`uv run ...`). The bare `python` command on this machine is the Microsoft Store alias.
 8. **UI copy is French**, direct, no hype, no "AI score" without the measured evidence beside it.
 
-9. **Academic dossier.** Every closed milestone gets a report in `docs/academic/` (skill `dsfav-academic`), then `pnpm academic` and `pnpm context-pack`.
+9. **UI work uses the modern design skills.** Any visual change loads `dsfav-design`, which makes `unslop`, `impeccable` (product register, reads `PRODUCT.md`) and `hallmark` (audit and self-critique) mandatory. `design-taste-frontend` is for brand pages only, never clinical screens. `ui-ux-pro-max` is not used. Tokens and shared primitives only, no raw ISO dates or enum codes on screen, every state designed. A UI task is not done without a real browser screenshot and zero console errors. Briefs for web tasks list these skills, and the done report quotes one rule applied from each.
+10. **Academic dossier.** Every closed milestone gets a report in `docs/academic/` (skill `dsfav-academic`), then `pnpm academic` and `pnpm context-pack`.
 
 ## 6. Never
 

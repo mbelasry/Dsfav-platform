@@ -19,6 +19,10 @@ const SKILL_WHY = {
   'dsfav-dsp': 'DSP pipeline order, gate, golden tests, known defects',
   'dsfav-backend': 'NestJS, Prisma, contract-first, roles, audit',
   'dsfav-web': 'Next.js screens, design system, French copy, accessibility',
+  'dsfav-design': 'MANDATORY for any visual change: which modern design skills to load, DSFAV checklist, screenshot proof',
+  unslop: 'audit and fix AI-looking UI in nine passes; keep the chrome quiet',
+  impeccable: 'product-register design laws, states, hierarchy, polish; reads PRODUCT.md',
+  hallmark: 'anti-slop audit with six-axis self-critique, honest copy, in-place edits only',
   'dsfav-academic': 'academic report structure and source-citation rule',
 };
 const SKILLS = {
@@ -63,7 +67,7 @@ for (const n of nums) {
   const stubs = text.match(/## TDD Test Stubs\n([\s\S]*?)\n## /)?.[1].trim() ?? '';
   const tasks = [...text.matchAll(/<task [^>]*id="([^"]+)">\s*<name>([\s\S]*?)<\/name>\s*<files>([\s\S]*?)<\/files>\s*<action>([\s\S]*?)<\/action>\s*<verify>([\s\S]*?)<\/verify>\s*<done>([\s\S]*?)<\/done>/g)]
     .map((m) => ({ id: m[1], name: m[2].trim(), files: m[3].trim(), action: m[4].replace(/\n\s{4}/g, '\n').trim(), verify: m[5].trim(), done: m[6].trim() }));
-  const skills = SKILLS[n].map((s) => `dsfav-${s}`);
+  const skills = SKILLS[n].flatMap((s) => (s === 'web' ? ['dsfav-web', 'dsfav-design', 'unslop', 'impeccable', 'hallmark'] : [`dsfav-${s}`]));
   const agentNote = '';
 
   const brief = `# ${id} · build · ${row.title}

@@ -5,7 +5,7 @@ description: Build or change DSFAV Next.js screens (apps/web-nextjs): the 8 rout
 
 # dsfav-web
 
-Load `dsfav-context` and `dsfav-tdd` first. Design source: `artifacts/DSFAV_DESIGN.md` (tokens), `artifacts/DSFAV_GENERATION_PROMPTS_V4.md` (per-screen layout and state frames), `artifacts/DSFAV_FIXTURE.md` (the only mock data). Preview images: `artifacts/dsfav-ui-previews/`.
+Load `dsfav-context` and `dsfav-tdd` first. For any visual change also load `dsfav-design` (it makes `unslop`, `impeccable` and `hallmark` mandatory; not `ui-ux-pro-max`). Design source: `artifacts/DSFAV_DESIGN.md` (tokens), `artifacts/DSFAV_GENERATION_PROMPTS_V4.md` (per-screen layout and state frames), `artifacts/DSFAV_FIXTURE.md` (the only mock data). Preview images: `artifacts/dsfav-ui-previews/`.
 
 ## Structure
 
