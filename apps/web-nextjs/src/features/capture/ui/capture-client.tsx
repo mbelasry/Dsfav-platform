@@ -262,16 +262,11 @@ export function CaptureClient({
             />
           </div>
 
+          {/* Blocked pressure (too low / too high) is stated once, in the pressure strip below; this footer only confirms usable states. */}
           <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between">
-            {isPressureTooLow ? (
-              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
-                <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Appui insuffisant · repositionnez le capteur
-              </span>
-            ) : isPressureTooHigh ? (
-              <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-critical-tint text-critical-text">
-                <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Risque de compression · relâchez la pression
+            {isPressureTooLow || isPressureTooHigh ? (
+              <span className="text-xs text-text-secondary">
+                {isPressureTooLow ? "Repositionnez le capteur" : "Relâchez la pression"}
               </span>
             ) : activeZone.status === "normal" ? (
               <span role="status" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-normal-tint text-normal-text">

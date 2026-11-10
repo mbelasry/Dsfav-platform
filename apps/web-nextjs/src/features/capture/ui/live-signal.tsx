@@ -98,14 +98,11 @@ export function LiveSignal({
     hasRealDataRef.current = frames.length > 0;
   }, [artifactIntervals, frames]);
 
-  let disabledReasonText = "";
-  if (isPressureTooLow) {
-    disabledReasonText = `Appui insuffisant (${pressureKpa.toFixed(1).replace(".", ",")} kPa < ${minKpa.toFixed(1).replace(".", ",")} kPa). Augmentez la pression.`;
-  } else if (isPressureTooHigh) {
-    disabledReasonText = `Risque d'écrasement du thrill (${pressureKpa.toFixed(1).replace(".", ",")} kPa > ${maxKpa.toFixed(1).replace(".", ",")} kPa). Réduisez la pression.`;
-  } else if (!isPressureStable && status === "idle") {
-    disabledReasonText = `Maintenez la pression stable pendant 1,0 s (actuel : ${formattedStableSec} s).`;
-  }
+  // Blocked pressure is explained once, by the PressureStrip above; here only the stability wait is stated.
+  const disabledReasonText =
+    !isPressureBlocked && !isPressureStable && status === "idle"
+      ? `Maintenez la pression stable pendant 1,0 s (actuel : ${formattedStableSec} s).`
+      : "";
 
   // uPlot setup with non-overlapping padding
   useEffect(() => {
@@ -452,11 +449,9 @@ export function LiveSignal({
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         {/* Left side: status / warning text */}
         <div className="text-xs">
-          {(isPressureBlocked || !isPressureStable) && status === "idle" ? (
-            <span className={`font-semibold ${isPressureTooHigh ? "text-critical-text" : "text-warning-text"}`}>
-              {disabledReasonText}
-            </span>
-          ) : (
+          {disabledReasonText ? (
+            <span className="font-semibold text-warning-text">{disabledReasonText}</span>
+          ) : isPressureBlocked ? null : (
             <span className="text-text-muted">
               Maintenez une pression stable entre {lowKpa.toFixed(1).replace(".", ",")} et {highKpa.toFixed(1).replace(".", ",")} kPa
             </span>
