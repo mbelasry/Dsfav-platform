@@ -156,6 +156,9 @@ export class MeasurementsService {
     const rows = await this.prisma.measurement.findMany({
       where: {
         state: MeasurementState.ANALYSED,
+        // Triage queue = patient measurements only; bench (phantom) sessions have no patient.
+        source: 'PATIENT',
+        patientId: { not: null },
         recordedAt: { gte: today },
         ...(status ? { status } : {}),
         ...(deviceId ? { deviceId } : {}),

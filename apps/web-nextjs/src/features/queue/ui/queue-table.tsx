@@ -9,10 +9,15 @@ import { QueueStatusPill } from "./queue-status-pill";
 
 export interface QueueTableProps {
   queue: ApiQueueItem[];
+  /** Controlled filter shared with the summary tiles. Falls back to local state when omitted. */
+  statusFilter?: ClinicalStatus | "ALL";
+  onStatusFilterChange?: (status: ClinicalStatus | "ALL") => void;
 }
 
-export function QueueTable({ queue }: QueueTableProps) {
-  const [statusFilter, setStatusFilter] = useState<ClinicalStatus | "ALL">("ALL");
+export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilterChange }: QueueTableProps) {
+  const [localFilter, setLocalFilter] = useState<ClinicalStatus | "ALL">("ALL");
+  const statusFilter = controlledFilter ?? localFilter;
+  const setStatusFilter = onStatusFilterChange ?? setLocalFilter;
 
   if (queue.length === 0) {
     return (

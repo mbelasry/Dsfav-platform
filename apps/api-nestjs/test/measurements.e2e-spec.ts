@@ -91,6 +91,21 @@ describe('Measurements [UC6] [UC3]', () => {
     expect((await prisma.$queryRawUnsafe<Array<{ state: string }>>('SELECT "state"::text AS state FROM "Measurement" WHERE "id" = $1', measurementId))[0]?.state).toBe('ANALYSED');
   });
 
+  it('[UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue', async () => {
+    const benchRow = await prisma.measurement.create({
+      data: {
+        deviceId, operatorId: 'u-intern-001', source: 'BENCH', patientId: null,
+        idempotencyKey: 'test-queue-bench-001', state: MeasurementState.ANALYSED, status: AlertStatus.BASELINE_BUILDING,
+        rejectReason: RejectReason.NONE, captureDurationSec: 25, cleanDurationSec: 24, avgPressureKpa: 5.4, artifactRatioPct: 0,
+        rmsValue: 0.15, highLowEnergyRatio: 0.31, dominantFreqHz: 69,
+      },
+    });
+    createdMeasurementIds.push(benchRow.id);
+    const queue = await request(app.getHttpServer()).get('/queue').set('Authorization', `Bearer ${nurseToken}`).expect(200);
+    expect(queue.body.some((row: { measurementId: string }) => row.measurementId === benchRow.id)).toBe(false);
+    expect(queue.body.every((row: { idPseudo: string | null }) => row.idPseudo !== null)).toBe(true);
+  });
+
   it('[UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline', async () => {
     const abandoned = await request(app.getHttpServer())
       .post('/measurements').set('Authorization', `Bearer ${nurseToken}`)

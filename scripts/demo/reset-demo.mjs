@@ -69,6 +69,10 @@ export function buildResetQueries({ demoPatientPseudos, demoPatientIds }) {
   const idsList = demoPatientIds.map((id) => `'${id}'`).join(', ');
 
   const queries = [
+    // 0. Bench (phantom) sessions left by training runs, tests and the virtual study: they belong to no patient.
+    `DELETE FROM "BenchSession" WHERE "measurementId" IN (SELECT id FROM "Measurement" WHERE "source" = 'BENCH' AND "patientId" IS NULL)`,
+    `DELETE FROM "Measurement" WHERE "source" = 'BENCH' AND "patientId" IS NULL`,
+
     // 1. BenchSession rows referencing demo measurements
     `DELETE FROM "BenchSession" WHERE "measurementId" IN (SELECT id FROM "Measurement" WHERE "patientId" IN (${idsList}))`,
 

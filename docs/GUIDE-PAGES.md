@@ -41,7 +41,7 @@ Home page after login: nurse `/capture`, nephrologist `/dashboard`, intern `/tra
 | Login | `/login` | Email and password; lists the demo accounts in development | Wrong credentials give one generic message |
 | Capture | `/capture` | The nurse picks a patient pseudonym and runs a 25 s measurement. Live signal, pressure gauge, quality gate, result card | Pressure zones 2.5/3.0/8.5/9.0 kPa; 1 s stable pressure before start; motion above 0.08 g in a 1 s window is excluded; under 12 s clean time means rejected; at most 3 repositioning attempts |
 | Result card | inside Capture | Status, features (RMS, dominant frequency, ratio), explanation with numbers, optional *Avis complémentaire* | Statuses: NORMAL, TO_CONFIRM, UNUSUAL_EVOLUTION, REJECTED_QUALITY, BASELINE_BUILDING |
-| Dashboard | `/dashboard` | Today's queue with status filters | No alert while the baseline is building |
+| Dashboard | `/dashboard` | Today's patient queue. Five tiles count the queue per status (inhabituelle, à confirmer, à refaire, référence en cours, correcte); clicking a tile filters the table below, clicking it again clears the filter | No alert while the baseline is building. Bench (phantom) sessions never appear here |
 | Patients | `/patients` | List of pseudonymised patients with baseline state | No name, birth date or contact data anywhere |
 | Patient detail | `/patients/PT-CAS-8841` | Trend chart with the baseline mean, accessible data table, sessions, notes, re-baseline | Baseline = first 3 valid sessions, then locked; only a nephrologist re-baselines, with a reason and an audit event |
 | Notes | `/notes` | Clinical notes and follow-up intents per patient | Nephrologist only |
@@ -94,7 +94,7 @@ Email and password. In development the four demo accounts are listed.
 ### 2. Nurse
 **Capture** (`/capture`, demo mode on): live thrill and motion traces, pressure strip with the 3.0 to 8.5 kPa zone, quality card, result.
 ![Capture](visual/screens/tour-nurse-capture.png)
-**Dashboard**: the day's queue with status filters.
+**Dashboard**: the day's queue. Five count tiles (click one to filter the table) and the list of patients to review.
 ![Dashboard](visual/screens/tour-nurse-dashboard.png)
 **Patients** and **patient detail**: trend of RMS per session against the baseline, metric tiles, session list, spectrogram, notes.
 ![Patients](visual/screens/tour-nurse-patients.png)

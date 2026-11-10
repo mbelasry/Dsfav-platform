@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { Card } from "@/components/ui/card";
 import type { ApiQueueItem } from "../model/types";
-import { QueueTable } from "./queue-table";
-import { QuickActions } from "./quick-actions";
+import { QueueBoard } from "./queue-board";
 
 export interface DashboardViewProps {
   queue: ApiQueueItem[];
@@ -13,8 +12,6 @@ export interface DashboardViewProps {
 export function DashboardView({ queue, unavailable = false }: DashboardViewProps) {
   return (
     <div className="space-y-6">
-      <QuickActions queue={queue} />
-
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[13px] font-medium tracking-wide text-text-label">
@@ -31,7 +28,7 @@ export function DashboardView({ queue, unavailable = false }: DashboardViewProps
             </Link>
           </div>
         ) : (
-          <QueueTable queue={queue} />
+          <QueueBoard queue={queue} />
         )}
       </Card>
 

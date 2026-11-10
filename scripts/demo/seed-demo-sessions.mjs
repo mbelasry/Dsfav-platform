@@ -107,6 +107,9 @@ export async function seedDemoSessions() {
   try {
     const now = Date.now();
     const DAY = 24 * 60 * 60 * 1000;
+    // The dashboard shows the queue of TODAY: the most recent demo sessions are dated today at morning hours (never in the future).
+    const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    const today = (hour, minute = 0) => new Date(Math.min(startOfToday.getTime() + (hour * 60 + minute) * 60 * 1000, now - 60 * 1000));
 
     // Plan for PT-CAS-8841:
     // 8 valid sessions spread over 6 weeks with progressive rise:
@@ -151,19 +154,19 @@ export async function seedDemoSessions() {
       },
       {
         scenario: 'low_pressure',
-        date: new Date(now - 5 * DAY),
+        date: today(7, 40),
         note: '[Données synthétiques] Mesure rejetée (REJECTED_QUALITY). Pression d\'appui insuffisante (< 2.5 kPa). Repositionnement demandé.',
         isRejected: true,
       },
       {
         scenario: 'moderate',
-        date: new Date(now - 3 * DAY),
+        date: today(8, 20),
         note: '[Données synthétiques] Statut UNUSUAL_EVOLUTION. Deuxième alerte consécutive au-dessus du seuil.',
         createFollowUp: true,
       },
       {
         scenario: 'moderate',
-        date: new Date(now - 1 * DAY),
+        date: today(9, 10),
         note: '[Données synthétiques] Session récente. Confirmation de l\'évolution inhabituelle. Programmation d\'un écho-Doppler.',
       },
     ];
@@ -221,7 +224,7 @@ export async function seedDemoSessions() {
       },
       {
         scenario: 'healthy',
-        date: new Date(now - 2 * DAY),
+        date: today(8, 50),
         note: '[Données synthétiques] Session 2/3 pour construction de la baseline. Encore 1 session requise avant verrouillage.',
       },
     ];
