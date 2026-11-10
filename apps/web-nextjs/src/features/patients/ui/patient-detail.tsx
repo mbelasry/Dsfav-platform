@@ -3,8 +3,9 @@ import { Disclaimer } from "@/components/shared/disclaimer";
 import { AiOpinionCard } from "@/features/ai";
 import { Card } from "@/components/ui/card";
 import { PageTitle } from "@/components/shell/page-title";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { countConsecutiveAbove, latestValidSession } from "../model/adapters";
-import { armSideLabel, fistulaLabel, formatDecimal, formatSignedPercent } from "../model/format";
+import { armSideLabel, fistulaLabel } from "../model/format";
 import type {
   AddNoteAction,
   FollowUpAction,
@@ -12,7 +13,7 @@ import type {
   RebaselineAction,
 } from "../model/types";
 import { DeviationCard } from "./deviation-card";
-import { ForearmVisual, type ForearmCallout } from "./forearm-visual";
+import { FistulaMap } from "./fistula-map";
 import { MetricsGrid } from "./metrics-grid";
 import { NotesCard, type NoteView } from "./notes-card";
 import { RebaselineModal } from "./rebaseline-modal";
@@ -32,34 +33,6 @@ export interface PatientDetailProps {
   onRebaseline?: RebaselineAction;
 }
 
-function buildCallouts(patient: PatientDetailView, latest: ReturnType<typeof latestValidSession>): ForearmCallout[] {
-  const callouts: ForearmCallout[] = [];
-  const baseline = patient.baselineFeatures;
-
-  if (baseline && latest?.peakFreqHz !== null && latest?.peakFreqHz !== undefined) {
-    callouts.push({
-      label: `Zone anastomotique · ${formatDecimal(baseline.peakFreqHz, 0)} → ${formatDecimal(latest.peakFreqHz, 0)} Hz`,
-      tone: "amber",
-    });
-  }
-
-  if (baseline && baseline.rmsG > 0 && latest?.rmsG !== null && latest?.rmsG !== undefined) {
-    callouts.push({
-      label: `Énergie RMS · ${formatSignedPercent(((latest.rmsG - baseline.rmsG) / baseline.rmsG) * 100)}`,
-      tone: "coral",
-    });
-  }
-
-  if (latest?.avgPressureKpa !== null && latest?.avgPressureKpa !== undefined) {
-    callouts.push({
-      label: `Appui moyen · ${formatDecimal(latest.avgPressureKpa, 1)} kPa`,
-      tone: "green",
-    });
-  }
-
-  return callouts;
-}
-
 export function PatientDetail({
   patient,
   thresholdSigma,
@@ -76,6 +49,15 @@ export function PatientDetail({
     thresholdSigma === undefined ? 0 : countConsecutiveAbove(patient.sessions, thresholdSigma);
 
   const subtitle = `${patient.idPseudo} · ${fistulaLabel(patient.fistulaType)} ${armSideLabel(patient.armSide)} · ${sessionCount} séances`;
+
+  const notesCard = (
+    <NotesCard
+      idPseudo={patient.idPseudo}
+      canAddNote={isNephrologist}
+      initialNotes={notes}
+      onAddNote={onAddNote}
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -105,57 +87,87 @@ export function PatientDetail({
         </Card>
       ) : null}
 
-      <ForearmVisual
-        fistulaType={patient.fistulaType}
-        armSide={patient.armSide}
-        callouts={buildCallouts(patient, exploitable)}
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
-        <DeviationCard
-          status={patient.latestStatus}
-          deviationScore={latest?.deviationScore ?? null}
-          thresholdSigma={thresholdSigma}
-          consecutiveAbove={consecutiveAbove}
-          baselineLocked={patient.baselineLocked}
-          baselineStep={patient.baselineStep}
-        />
-        <SynthesisCard
-          idPseudo={patient.idPseudo}
+      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
+        <FistulaMap
+          fistulaType={patient.fistulaType}
+          armSide={patient.armSide}
           baseline={patient.baselineFeatures}
           latest={exploitable}
-          canFollowUp={isNephrologist}
-          onRecordIntent={onRecordFollowUp}
+          className="xl:col-span-7"
         />
+        <div className="grid grid-cols-1 content-start gap-4 xl:col-span-5">
+          <DeviationCard
+            status={patient.latestStatus}
+            deviationScore={latest?.deviationScore ?? null}
+            thresholdSigma={thresholdSigma}
+            consecutiveAbove={consecutiveAbove}
+            baselineLocked={patient.baselineLocked}
+            baselineStep={patient.baselineStep}
+          />
+          <SynthesisCard
+            idPseudo={patient.idPseudo}
+            baseline={patient.baselineFeatures}
+            latest={exploitable}
+            canFollowUp={isNephrologist}
+            onRecordIntent={onRecordFollowUp}
+          />
+        </div>
       </div>
 
       {sessionCount > 0 ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-          <RmsHistoryChart
-            sessions={patient.sessions}
-            baseline={patient.baselineFeatures}
-            className="lg:col-span-5 min-w-0"
-          />
-          <MetricsGrid
-            session={exploitable}
-            sessions={patient.sessions}
-            baseline={patient.baselineFeatures}
-            className="lg:col-span-4 min-w-0"
-          />
-          <SessionsCard sessions={patient.sessions} className="lg:col-span-3 min-w-0" />
-        </div>
-      ) : null}
+        <Tabs defaultValue="trend" className="space-y-4">
+          <TabsList aria-label="Détails du suivi" className="max-w-full overflow-x-auto">
+            <TabsTrigger value="trend">Tendance</TabsTrigger>
+            <TabsTrigger value="spectrogram">Spectrogramme</TabsTrigger>
+            <TabsTrigger value="sessions">{`Séances (${sessionCount})`}</TabsTrigger>
+            <TabsTrigger value="notes">{`Notes (${notes?.length ?? 0})`}</TabsTrigger>
+          </TabsList>
 
-      {exploitable ? (
-        <Card className="space-y-3">
-          <Spectrogram
-            matrix={exploitable.stftPreview}
-            dominantFreqHz={exploitable.peakFreqHz}
-            height={240}
-            title="Spectrogramme de la dernière séance valide (temps / fréquence)"
-          />
-        </Card>
-      ) : null}
+          {/* All panels stay mounted (hidden when inactive) so charts keep their state and size. */}
+          <TabsContent value="trend" forceMount className="data-[state=inactive]:hidden">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+              <RmsHistoryChart
+                sessions={patient.sessions}
+                baseline={patient.baselineFeatures}
+                className="min-w-0 lg:col-span-7"
+              />
+              <MetricsGrid
+                session={exploitable}
+                sessions={patient.sessions}
+                baseline={patient.baselineFeatures}
+                className="min-w-0 lg:col-span-5"
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="spectrogram" forceMount className="data-[state=inactive]:hidden">
+            {exploitable ? (
+              <Card className="space-y-3">
+                <Spectrogram
+                  matrix={exploitable.stftPreview}
+                  dominantFreqHz={exploitable.peakFreqHz}
+                  height={240}
+                  title="Spectrogramme de la dernière séance valide (temps / fréquence)"
+                />
+              </Card>
+            ) : (
+              <Card>
+                <p className="text-sm text-text-secondary">Aucune séance valide à analyser pour le moment.</p>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="sessions" forceMount className="data-[state=inactive]:hidden">
+            <SessionsCard sessions={patient.sessions} />
+          </TabsContent>
+
+          <TabsContent value="notes" forceMount className="data-[state=inactive]:hidden">
+            {notesCard}
+          </TabsContent>
+        </Tabs>
+      ) : (
+        notesCard
+      )}
 
       {latest ? (
         <AiOpinionCard
@@ -164,13 +176,6 @@ export function PatientDetail({
           showDisclaimer={false}
         />
       ) : null}
-
-      <NotesCard
-        idPseudo={patient.idPseudo}
-        canAddNote={isNephrologist}
-        initialNotes={notes}
-        onAddNote={onAddNote}
-      />
 
       <div className="pt-2">
         <Disclaimer />
