@@ -8,9 +8,7 @@ statut: en cours
 
 # Dossier technique DSFAV
 
-**Dispositif de Suivi de la Fistule Artério-Veineuse**, outil d'aide à la décision pour la surveillance de l'abord vasculaire des patients hémodialysés.
-
-Encadrement : Pr. ZAZ (indiqué par le propriétaire du projet le 2026-11-10; la charte `pre-dev/00-project-charter.md` §3 nomme encore un autre superviseur).
+**Dispositif de Suivi de la Fistule Artério-Veineuse**, outil d'aide à la décision pour la surveillance de l'abord vasculaire des patients hémodialysés. Encadrement : Pr. ZAZ.
 
 > Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale.
 

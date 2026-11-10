@@ -84,6 +84,6 @@ async function expectApiPolicy(request: APIRequestContext, role: string) {
     const response = await request.get(`${API_URL}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    expect(response.status(), `${role} -> ${path}`).toBe(allowedRoles.includes(role as typeof allowedRoles[number]) ? 200 : 403);
+    expect(response.status(), `${role} -> ${path}`).toBe((allowedRoles as readonly string[]).includes(role) ? 200 : 403);
   }
 }
