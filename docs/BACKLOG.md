@@ -56,7 +56,6 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 
 - **Demo history is too uniform (2026-11-09, T-w19).** The seeded sessions of the same scenario have identical features (for example rms 0.145, ratio 0.32, 68 Hz for the three healthy ones), so the trend and sparklines look like clean steps. Add small seeded jitter (about 3 to 5 percent) to the simulator presets. Also the "moderate" preset lowers RMS (0.131 g) while raising the ratio; decide with the supervisor whether stenosis should raise or lower RMS in the model.
 
-- **Fistula card is taller than its content (2026-11-10, T-w21).** On the patient page the card has a large empty area around the small drawing; the drawing carries no measured data. Shrink the card to about 220 px or replace it with a real zone diagram when data exists. Also the first x tick of the RMS chart sits on top of the "0 g" label.
 
 - **No list route for threshold proposals (2026-11-10, T-w22).** The settings page can only show the proposal created in the current session; add `GET /config/threshold-proposals` (id, author role, date, proposed value, status) so a second nephrologist can approve from the list. Same gap as the missing config version history.
 

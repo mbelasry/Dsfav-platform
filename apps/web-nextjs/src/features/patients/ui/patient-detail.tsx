@@ -105,31 +105,28 @@ export function PatientDetail({
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-stretch">
-        <ForearmVisual
-          fistulaType={patient.fistulaType}
-          armSide={patient.armSide}
-          callouts={buildCallouts(patient, exploitable)}
-          className="xl:col-span-2 h-full"
-        />
+      <ForearmVisual
+        fistulaType={patient.fistulaType}
+        armSide={patient.armSide}
+        callouts={buildCallouts(patient, exploitable)}
+      />
 
-        <div className="space-y-4 flex flex-col justify-between">
-          <DeviationCard
-            status={patient.latestStatus}
-            deviationScore={latest?.deviationScore ?? null}
-            thresholdSigma={thresholdSigma}
-            consecutiveAbove={consecutiveAbove}
-            baselineLocked={patient.baselineLocked}
-            baselineStep={patient.baselineStep}
-          />
-          <SynthesisCard
-            idPseudo={patient.idPseudo}
-            baseline={patient.baselineFeatures}
-            latest={exploitable}
-            canFollowUp={isNephrologist}
-            onRecordIntent={onRecordFollowUp}
-          />
-        </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
+        <DeviationCard
+          status={patient.latestStatus}
+          deviationScore={latest?.deviationScore ?? null}
+          thresholdSigma={thresholdSigma}
+          consecutiveAbove={consecutiveAbove}
+          baselineLocked={patient.baselineLocked}
+          baselineStep={patient.baselineStep}
+        />
+        <SynthesisCard
+          idPseudo={patient.idPseudo}
+          baseline={patient.baselineFeatures}
+          latest={exploitable}
+          canFollowUp={isNephrologist}
+          onRecordIntent={onRecordFollowUp}
+        />
       </div>
 
       {sessionCount > 0 ? (

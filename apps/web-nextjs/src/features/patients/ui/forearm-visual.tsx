@@ -20,6 +20,7 @@ const TONE_CLASSES: Record<ForearmCallout["tone"], string> = {
   green: "bg-primary-tint text-primary",
 };
 
+/** Compact fistula strip: the drawing beside the type, the side and the latest changes. No empty area. */
 export function ForearmVisual({
   fistulaType,
   armSide,
@@ -29,15 +30,8 @@ export function ForearmVisual({
   const mirrored = armSide === "RIGHT";
 
   return (
-    <Card className={`flex flex-col justify-between h-full min-h-[220px] p-5 space-y-3 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[13px] font-medium tracking-wide text-text-label">Carte de la fistule</h2>
-        <span className="text-xs text-text-secondary">
-          {fistulaLabel(fistulaType)} · {armSideLabel(armSide)}
-        </span>
-      </div>
-
-      <div className="relative overflow-hidden rounded-[16px] bg-well px-4 py-4 flex-1 flex items-center justify-center">
+    <Card className={`flex flex-col gap-4 p-5 md:flex-row md:items-center ${className}`}>
+      <div className="flex shrink-0 items-center justify-center rounded-[16px] bg-well px-4 py-3 md:w-[320px]">
         <Image
           src="/fistula-arm.svg"
           alt={`Schéma de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}`}
@@ -45,22 +39,32 @@ export function ForearmVisual({
           height={110}
           unoptimized
           priority
-          className={`h-[110px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
+          className={`h-[72px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
         />
       </div>
 
-      {callouts.length > 0 ? (
-        <ul className="flex flex-wrap gap-2 pt-0.5">
-          {callouts.map((callout, index) => (
-            <li
-              key={index}
-              className={`rounded-full px-3 py-0.5 text-xs font-medium ${TONE_CLASSES[callout.tone]}`}
-            >
-              {callout.label}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[13px] font-medium tracking-wide text-text-label">Fistule</h2>
+          <span className="text-sm font-medium text-text-primary">
+            {fistulaLabel(fistulaType)} · {armSideLabel(armSide)}
+          </span>
+        </div>
+        {callouts.length > 0 ? (
+          <ul aria-label="Changements par rapport à la baseline" className="flex flex-wrap gap-2">
+            {callouts.map((callout, index) => (
+              <li
+                key={index}
+                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${TONE_CLASSES[callout.tone]}`}
+              >
+                {callout.label}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-text-secondary">Aucun changement à afficher pour le moment.</p>
+        )}
+      </div>
     </Card>
   );
 }

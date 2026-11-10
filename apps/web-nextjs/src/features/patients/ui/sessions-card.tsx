@@ -25,7 +25,7 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
   const total = rows.length;
 
   return (
-    <Card className={`space-y-3 ${className}`}>
+    <Card className={`space-y-3 overflow-hidden ${className}`}>
       <div className="flex items-center justify-between">
         <h2 className="text-[13px] font-medium tracking-wide text-text-label">Séances</h2>
         <span className="text-xs text-text-muted">{total} au total</span>
@@ -39,7 +39,7 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
             {visibleRows.map((session) => (
               <li
                 key={session.measurementId}
-                className="flex items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5 first:pt-0 last:pb-0"
               >
                 <span className="font-tabular text-xs sm:text-sm text-text-primary shrink-0">
                   {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
