@@ -1,34 +1,32 @@
-# DSFAV · Mesurer et documenter le thrill de fistule
+# DSFAV · affiche A2, version texte
 
-**Prototype d’aide à la décision pour l’équipe de dialyse**  
-Conçu autour d’un ESP32-C3, d’un traitement du signal contrôlé et d’une interface web. La décision d’examen reste médicale. (AGENTS.md, §1 et §4 règle 1.)
+L'affiche finale est `affiche-dsfav.pdf` (et `affiche-dsfav.png`), générée depuis `affiche.html` par `node tools/poster/build.mjs`. Ce fichier donne le texte, avec la source de chaque chiffre. Les invites de génération sont dans `artifacts/DSFAV_POSTER_PROMPTS.md`.
 
-## Architecture
+## En-tête
+**DSFAV** · Mesurer et documenter le thrill d'une fistule artério-veineuse, sans comprimer la fistule. Prototype d'aide à la décision pour l'équipe de dialyse. Encadrement : Pr. S. EL MOUMNI (`docs/academic/00-sommaire.md`). La ligne des auteurs est à ajouter dans `affiche.html` (élément `#authors`, masqué tant qu'il est vide).
 
-```mermaid
-flowchart LR
-  C[Capteurs du dispositif] --> S[Simulateur ou ESP32-C3]
-  S --> A[API NestJS]
-  A --> D[DSP Python]
-  D --> DB[(PostgreSQL)]
-  DB --> W[Interface Next.js]
-```
+## Message
+Un capteur sur la fistule, 25 secondes de signal, une trace comparable d'une séance à l'autre. Données simulées, appareil virtuel.
 
-Le dispositif prévu combine accéléromètre de thrill, capteur de mouvement et pression; les fréquences d’échantillonnage de référence sont 1 kHz et 200 Hz (pré-dev/09-canonical-spec.md, §3). Le pipeline vérifie qualité et pression avant de calculer des caractéristiques du signal (`apps/dsp-python/src/dsfav_dsp/pipeline.py`; `gate.py`).
+## Trois étapes
+1. **Placer** : zone cible 3,0 à 8,5 kPa; départ bloqué sous 2,5 et au-dessus de 9,0 kPa; appui stable de 1,0 s requis (AGENTS.md §4 règle 3).
+2. **Mesurer** : mesure de 25 s; mouvement au-dessus de 0,08 g sur 1 s écarté; moins de 12 s propres, mesure refaite (AGENTS.md §4 règle 4).
+3. **Comparer** : référence = 3 premières mesures valides, puis verrouillée; aucune alerte pendant sa construction (AGENTS.md §4 règle 5).
 
-## Résultats logiciels
+## Chaîne et rôles
+Appareil (ESP32-C3, simulé) → API NestJS → traitement du signal Python → PostgreSQL → interface Next.js. Quatre rôles : infirmier, néphrologue, interne, administrateur. Patients identifiés par un pseudonyme seulement (AGENTS.md §4 règle 2).
 
-- Le run DSP rapporte 25 tests réussis (journal du hub, T-s04).
-- Le run web final rapporte 98 tests réussis (journal du hub, T-s20).
-- La démonstration e2e sur pile active rapporte dix tests réussis (journal du hub, T-s14).
-- Les essais vérifient le logiciel et ses scénarios, sur données synthétiques (AGENTS.md, §4 règle 10).
+## Vérifié (tests logiciels, données synthétiques)
+| Suite | Résultat | Source |
+|---|---|---|
+| Interface web | 186 | LT-21 §6, `pnpm exec vitest run`, 10/11/2026 |
+| API | 145 | LT-20 §6 et LT-21 §6 |
+| Traitement du signal | 43 | LT-20 §6 |
+| Simulateur | 30 | LT-20 §6 |
+| Parcours de bout en bout | 19 | LT-20 §6 |
 
 ## Limites
+Les résultats synthétiques prouvent le calcul, pas la médecine. Seuils par défaut « à calibrer au banc ». Matériel non commandé, firmware non testé sur carte. Aucune validation clinique ni étude sur patients (LT-20 §8, `docs/academic/ce-qui-est-prouve.md`).
 
-**Les résultats synthétiques prouvent le calcul, pas la médecine.** Les seuils de banc restent à calibrer et plusieurs suites d’intégration API ont été empêchées de démarrer par une dépendance Prisma non résolue (journal du hub, T-s07, T-s11, T-s12, T-s19; `apps/api-nestjs/src/modules/bench/bench.constants.ts`). Le test de coupure de réseau ne prouve pas encore la mise en file puis la reprise (`docs/BACKLOG.md`). Aucun résultat de validation clinique n’est rapporté.
-
-## Avertissement
-
-> Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale.
-
-Texte canonique de l’avertissement : `apps/web-nextjs/src/libs/clinical/disclaimer.ts:2-3`. Il doit rester identique dans toute présentation d’une mesure.
+## Avertissement (pied de page)
+Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale. (`apps/web-nextjs/src/libs/clinical/disclaimer.ts`)

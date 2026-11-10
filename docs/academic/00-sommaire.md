@@ -46,6 +46,15 @@ Chaque **lot de travail** (LT) documente une étape réalisée : le problème tr
 
 Lots suivants (prévus, `pre-dev/10-build-plan.md` §3) : M1 gel du contrat, M2 moteur de traitement du signal, M3 cœur du backend, M4 simulateur, M5 interfaces web, M6 flotte et synchronisation, M7 banc d'essai, M8 intégration matérielle, M9 étude sur banc et validation.
 
+## Supports de présentation
+
+| Support | Fichier | Remarque |
+|---|---|---|
+| Affiche A2 | [affiche-dsfav.pdf](poster/affiche-dsfav.pdf), texte dans [affiche.md](poster/affiche.md) | Construite depuis de vraies captures de l'application; auteurs à ajouter |
+| Film de présentation (40,8 s, sans son) | [dsfav-presentation.mp4](video/dsfav-presentation.mp4), notes dans [film/NOTE.md](video/film/NOTE.md) | Portes calculées G0, G2, G3, G5 réussies; voix off non faite |
+| Script de démonstration en 8 étapes | [script-demo.md](video/script-demo.md) | Découpage de tournage, non mesuré |
+| Invites de génération | `artifacts/DSFAV_POSTER_PROMPTS.md` | Non exécutées sur un service payant |
+
 ## Glossaire
 
 | Terme | Définition simple |
