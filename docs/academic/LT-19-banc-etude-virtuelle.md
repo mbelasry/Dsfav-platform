@@ -3,7 +3,7 @@ lot: LT-19
 titre: Kit d'étude sur banc et étude virtuelle
 date: 2026-11-09
 jalon: M9 (préparation)
-statut: kit terminé ; étude virtuelle en cours (tâche T-w18)
+statut: terminé (étude virtuelle réalisée sur données synthétiques)
 ---
 
 # LT-19 · Kit d'étude sur banc et étude virtuelle
@@ -35,14 +35,15 @@ flowchart LR
 ## 5. Réalisation
 - Documents : `docs/bench-study/protocol.md`, `data-sheet.md`, `import-format.md`.
 - API : import de résultats par fichier CSV, rapport de concordance, propositions de seuils que seul un néphrologue différent de l'auteur peut approuver dans une transaction auditée.
-- Étude virtuelle (en cours) : exécution automatique de séances sur fantôme virtuel via l'API réelle, avec un rapport en français et un fichier de caractéristiques étiquetées pour le réentraînement de la couche d'IA.
+- Étude virtuelle : exécution automatique de 8 séances (2 par niveau de pince : 0, 30, 50 et 75 %) sur fantôme virtuel, via l’API réelle, avec un rapport en français (`docs/bench-study/virtual-study-report.md`) et un fichier de caractéristiques étiquetées (`apps/dsp-python/data/virtual-bench-features.csv`) pour le réentraînement de la couche d’IA. Les réponses de palpation sont scriptées : la concordance affichée (environ 92 %) est obtenue par construction et ne mesure aucune perception humaine.
 
 ## 6. Vérification et résultats
 | Vérification | Résultat | Source |
 |---|---|---|
 | Tests du module banc et de la configuration | 20 passent | `pnpm --filter @dsfav/api test`, 2026-11-08 |
 | Rejet d'un fichier avec colonne de données personnelles | testé | module banc, test d'import |
-| Étude virtuelle | à compléter à la clôture de la tâche T-w18 | `docs/bench-study/virtual-study-report.md` |
+| Étude virtuelle | 8 séances, concordance moyenne 92,19 % (palpation scriptée, donc par construction) | `docs/bench-study/virtual-study-report.md` |
+| Chemin de réentraînement de l’IA | 43 tests du moteur passent, dont 4 de réentraînement (rejet d’une colonne de données personnelles compris) | `uv run pytest`, 2026-11-10 |
 
 ## 7. Décisions et justifications
 - Étude sur fantôme uniquement : aucun comité d'éthique n'est nécessaire pour cette partie ; toute donnée humaine ultérieure en exigerait un.

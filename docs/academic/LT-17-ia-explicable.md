@@ -55,7 +55,7 @@ Le résultat porte : les caractéristiques mesurées, les valeurs de référence
 - Le fichier de modèle est optionnel : l'application fonctionne identiquement sans lui.
 
 ## 8. Limites et points ouverts
-L'entraînement est **synthétique** : la couche démontre la méthode, pas une valeur clinique (règle 10). Le chemin vers les données réelles (export des caractéristiques étiquetées de l'étude sur banc, réentraînement, seuil d'acceptation) est traité par la tâche T-w18 ; son état est consigné dans `docs/ai/real-data.md`. Le point d'accès d'historique du patient ne renvoie pas encore l'avis IA par séance.
+L'entraînement est **synthétique** : la couche démontre la méthode, pas une valeur clinique (règle 10). Le chemin vers les données réelles (export des caractéristiques étiquetées, réentraînement, validation, seuil d’acceptation à confirmer avec le superviseur) est documenté dans `docs/ai/real-data.md` et testé sur les données synthétiques de l’étude virtuelle. Le point d'accès d'historique du patient ne renvoie pas encore l'avis IA par séance.
 
 ## 9. Ce qu'il faut retenir
 - L'IA ajoute un second avis lisible ; elle ne remplace pas les règles.
