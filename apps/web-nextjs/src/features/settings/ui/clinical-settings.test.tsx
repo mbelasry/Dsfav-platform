@@ -45,15 +45,37 @@ describe("ClinicalSettings", () => {
 
     await waitFor(() => expect(onPropose).toHaveBeenCalledWith({ threshold: 3.6, confidenceNote: "Revue au banc" }));
     expect(await screen.findByText("Un autre néphrologue doit valider ce brouillon.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Valider la configuration" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Approuver" })).toBeDisabled();
   });
 
   it("[AUTHZ-MATRIX] lets a different reviewer submit a proposal for approval", async () => {
     const onApprove = vi.fn().mockResolvedValue(undefined);
-    render(<ClinicalSettings role="NEPHROLOGIST" {...EMPTY_PROPS} userId="usr-reviewer" onApprove={onApprove} />);
-    fireEvent.change(screen.getByLabelText("Identifiant du brouillon à valider"), { target: { value: "proposal-1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Valider la configuration" }));
+    const existingProposal = {
+      id: "proposal-1-uuid",
+      authorId: "usr-author-other",
+      authorRole: "Néphrologue",
+      createdAt: "2026-11-08T10:00:00Z",
+      threshold: 3.8,
+    };
+    render(
+      <ClinicalSettings
+        role="NEPHROLOGIST"
+        {...EMPTY_PROPS}
+        initialProposals={[existingProposal]}
+        userId="usr-reviewer"
+        onApprove={onApprove}
+      />,
+    );
+    expect(screen.getByText("3,8 σ")).toBeInTheDocument();
+    const approveBtn = screen.getByRole("button", { name: "Approuver" });
+    expect(approveBtn).toBeEnabled();
+    fireEvent.click(approveBtn);
 
-    await waitFor(() => expect(onApprove).toHaveBeenCalledWith("proposal-1"));
+    await waitFor(() => expect(onApprove).toHaveBeenCalledWith("proposal-1-uuid"));
+  });
+
+  it("[AUTHZ-MATRIX] shows French empty state when no proposals exist", () => {
+    render(<ClinicalSettings role="NEPHROLOGIST" {...EMPTY_PROPS} initialProposals={[]} />);
+    expect(screen.getByText("Aucune proposition en attente de validation.")).toBeInTheDocument();
   });
 });

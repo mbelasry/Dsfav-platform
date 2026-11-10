@@ -95,7 +95,9 @@ describe("Training bench screen TDD tests", { timeout: 15000 }, () => {
     render(<BenchClient />);
 
     expect(screen.getByText(/réglage du banc/i)).toBeInTheDocument();
-    expect(screen.getByText("Configurez le banc pour commencer")).toBeInTheDocument();
+    expect(screen.getByText("1. Configurer le banc")).toBeInTheDocument();
+    expect(screen.getByText("2. Décrire la palpation avant de voir les mesures")).toBeInTheDocument();
+    expect(screen.getByText("3. Comparer avec les mesures")).toBeInTheDocument();
     expect(screen.getByLabelText(/débit de la pompe/i)).toHaveValue("450");
     expect(screen.getByRole("button", { name: "0 %" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "30 %" })).toBeInTheDocument();

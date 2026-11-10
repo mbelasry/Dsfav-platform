@@ -55,17 +55,18 @@ export async function getCalibrationHistory(
 ): Promise<CalibrationAuditEvent[]> {
   const headers = await authHeaders();
   const rowsByDevice = await Promise.all(
-    devices.map(async (device) => {
+    devices.map(async (device): Promise<components["schemas"]["AuditEventSummary"][]> => {
       const query = new URLSearchParams({
         action: "DEVICE_CALIBRATED",
         entity: "Device",
         entityId: device.id,
+        limit: "10",
       });
       try {
-        return await fetchJson<components["schemas"]["AuditEventSummary"][]>(
-          `${getApiBaseUrl()}/audit?${query.toString()}`,
-          { cache: "no-store", headers },
-        );
+        const res = await fetchJson<
+          components["schemas"]["AuditEventPage"] | components["schemas"]["AuditEventSummary"][]
+        >(`${getApiBaseUrl()}/audit?${query.toString()}`, { cache: "no-store", headers });
+        return Array.isArray(res) ? res : res.items;
       } catch {
         return [];
       }

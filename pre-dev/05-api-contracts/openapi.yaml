@@ -859,15 +859,24 @@ paths:
           schema:
             type: string
             format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 200
+        - name: cursor
+          in: query
+          schema:
+            type: string
       responses:
         "200":
-          description: Filtered audit events, newest first
+          description: Filtered audit events page, newest first
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/AuditEventSummary"
+                $ref: "#/components/schemas/AuditEventPage"
         "403":
           description: Forbidden (requires NEPHROLOGIST or ADMIN role)
           content:
@@ -992,6 +1001,18 @@ components:
           type: [object, "null"]
           additionalProperties: true
           description: Sanitized event changes. DEVICE_CALIBRATED includes calibrationGain and reason.
+
+    AuditEventPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEventSummary"
+        nextCursor:
+          type: [string, "null"]
+          description: Cursor for the next page, or null if no further entries
 
     AdminUserSummary:
       type: object

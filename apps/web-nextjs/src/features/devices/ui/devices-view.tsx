@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { flexRender } from "@tanstack/react-table";
 import {
@@ -64,6 +64,22 @@ export function DevicesView({
     thresholds !== null &&
     flaggedDevice !== undefined &&
     isGainOutOfTolerance(flaggedDevice.calibrationGain, thresholds.gainTolerancePct);
+
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>(devices[0]?.id ?? "");
+  const [historyLimit, setHistoryLimit] = useState<number>(10);
+  const activeDeviceId = selectedDeviceId || devices[0]?.id || "";
+
+  const deviceHistory = useMemo(() => {
+    if (!calibrationHistory || calibrationHistory.length === 0) return [];
+    if (!activeDeviceId) return calibrationHistory;
+    const matching = calibrationHistory.filter((entry) => entry.entityId === activeDeviceId);
+    return matching.length > 0 ? matching : calibrationHistory;
+  }, [calibrationHistory, activeDeviceId]);
+
+  const displayedHistory = useMemo(
+    () => deviceHistory.slice(0, historyLimit),
+    [deviceHistory, historyLimit],
+  );
 
   const tableData = devices;
 
@@ -343,55 +359,93 @@ export function DevicesView({
       {isAdmin || role === "NEPHROLOGIST" ? (
         <Card className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[13px] font-medium tracking-wide text-text-label">
-              Historique d’étalonnage
-            </h2>
-            <span className="text-xs text-text-secondary">
-              Traçabilité des calibrations au banc
-            </span>
+            <div>
+              <h2 className="text-[13px] font-medium tracking-wide text-text-label">
+                Historique d’étalonnage
+              </h2>
+              <span className="text-xs text-text-secondary">
+                Traçabilité des calibrations au banc
+              </span>
+            </div>
+            {devices.length > 1 ? (
+              <div className="flex items-center gap-2">
+                <label htmlFor="device-history-select" className="text-xs text-text-secondary">
+                  Appareil :
+                </label>
+                <select
+                  id="device-history-select"
+                  aria-label="Appareil sélectionné pour l’historique"
+                  value={activeDeviceId}
+                  onChange={(event) => {
+                    setSelectedDeviceId(event.target.value);
+                    setHistoryLimit(10);
+                  }}
+                  className="rounded-lg border border-hairline bg-surface px-2.5 py-1 text-xs font-mono text-text-primary"
+                >
+                  {devices.map((dev) => (
+                    <option key={dev.id} value={dev.id}>
+                      {dev.serialNumber}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
           </div>
-          {calibrationHistory === undefined || calibrationHistory.length === 0 ? (
+          {deviceHistory.length === 0 ? (
             <p className="text-sm text-text-secondary">
               Aucun historique d’étalonnage disponible pour le moment.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <caption className="sr-only">Historique d’étalonnage DSFAV</caption>
-                <thead>
-                  <tr className="text-xs font-medium uppercase tracking-wide text-text-label">
-                    <th scope="col" className="pb-3 pr-4 font-medium">Appareil</th>
-                    <th scope="col" className="pb-3 pr-4 font-medium">Date</th>
-                    <th scope="col" className="pb-3 pr-4 font-medium">Gain mesuré</th>
-                    <th scope="col" className="pb-3 pr-4 font-medium">Motif</th>
-                    <th scope="col" className="pb-3 font-medium">Opérateur</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {calibrationHistory.map((entry) => (
-                    <tr key={entry.id} className="align-top">
-                      <td className="py-3 pr-4 font-mono text-sm text-text-primary">
-                        {devices.find((device) => device.id === entry.entityId)?.serialNumber ??
-                          formatDeviceName(entry.entityId)}
-                      </td>
-                      <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
-                        {formatLastSeen(entry.at) ?? entry.at}
-                      </td>
-                      <td className="py-3 pr-4 font-tabular text-sm text-text-primary">
-                        {entry.after
-                          ? formatSignedPercent((entry.after.calibrationGain - 1) * 100)
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4 text-sm text-text-primary">
-                        {entry.after?.reason ?? "—"}
-                      </td>
-                      <td className="py-3 font-mono text-xs text-text-secondary">
-                        {entry.actorRole}
-                      </td>
+            <div className="space-y-3">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-left">
+                  <caption className="sr-only">Historique d’étalonnage DSFAV</caption>
+                  <thead>
+                    <tr className="text-xs font-medium uppercase tracking-wide text-text-label">
+                      <th scope="col" className="pb-3 pr-4 font-medium">Appareil</th>
+                      <th scope="col" className="pb-3 pr-4 font-medium">Date</th>
+                      <th scope="col" className="pb-3 pr-4 font-medium">Gain mesuré</th>
+                      <th scope="col" className="pb-3 pr-4 font-medium">Motif</th>
+                      <th scope="col" className="pb-3 font-medium">Opérateur</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-hairline">
+                    {displayedHistory.map((entry) => (
+                      <tr key={entry.id} className="align-top">
+                        <td className="py-3 pr-4 font-mono text-sm text-text-primary">
+                          {devices.find((device) => device.id === entry.entityId)?.serialNumber ??
+                            formatDeviceName(entry.entityId)}
+                        </td>
+                        <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
+                          {formatLastSeen(entry.at) ?? entry.at}
+                        </td>
+                        <td className="py-3 pr-4 font-tabular text-sm text-text-primary">
+                          {entry.after
+                            ? formatSignedPercent((entry.after.calibrationGain - 1) * 100)
+                            : "—"}
+                        </td>
+                        <td className="py-3 pr-4 text-sm text-text-primary">
+                          {entry.after?.reason ?? "—"}
+                        </td>
+                        <td className="py-3 font-mono text-xs text-text-secondary">
+                          {entry.actorRole}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {deviceHistory.length > historyLimit ? (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setHistoryLimit(deviceHistory.length)}
+                    className="rounded-full border border-hairline bg-surface px-4 py-2 text-xs font-medium text-text-primary hover:bg-well"
+                  >
+                    Voir tout ({deviceHistory.length} étalonnages)
+                  </button>
+                </div>
+              ) : null}
             </div>
           )}
         </Card>

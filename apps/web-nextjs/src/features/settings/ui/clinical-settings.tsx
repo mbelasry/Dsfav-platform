@@ -4,12 +4,22 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import type { UserRole } from "@/libs/auth/session";
 
+export interface ConfigProposalItem {
+  id: string;
+  authorId: string;
+  authorRole: string;
+  createdAt: string;
+  threshold: number;
+  confidenceNote?: string;
+}
+
 export interface ClinicalSettingsProps {
   role: UserRole | null;
   userId: string | null;
   activeVersion: number | null;
   activeDate: string | null;
   thresholds: Record<string, number>;
+  initialProposals?: ConfigProposalItem[];
   onPropose: (input: { threshold: number; confidenceNote: string }) => Promise<{ id: string }>;
   onApprove: (proposalId: string) => Promise<void>;
 }
@@ -59,13 +69,13 @@ export function ClinicalSettings({
   activeVersion,
   activeDate,
   thresholds,
+  initialProposals = [],
   onPropose,
   onApprove,
 }: ClinicalSettingsProps) {
   const [threshold, setThreshold] = useState(String(thresholds.deviationScore ?? thresholds.thresholdSigma ?? ""));
   const [confidenceNote, setConfidenceNote] = useState("");
-  const [proposalId, setProposalId] = useState("");
-  const [proposalAuthorId, setProposalAuthorId] = useState<string | null>(null);
+  const [proposals, setProposals] = useState<ConfigProposalItem[]>(initialProposals);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -87,9 +97,16 @@ export function ClinicalSettings({
     setStatus(null);
     try {
       const proposal = await onPropose({ threshold: parsed, confidenceNote: confidenceNote.trim() });
-      setProposalId(proposal.id);
-      setProposalAuthorId(userId);
-      setStatus(`Brouillon ${proposal.id} enregistré, en attente d’un autre néphrologue.`);
+      const newProposal: ConfigProposalItem = {
+        id: proposal.id,
+        authorId: userId ?? "unknown",
+        authorRole: "Néphrologue",
+        createdAt: new Date().toISOString(),
+        threshold: parsed,
+        confidenceNote: confidenceNote.trim(),
+      };
+      setProposals((prev) => [newProposal, ...prev.filter((p) => p.id !== proposal.id)]);
+      setStatus(`Brouillon ${proposal.id.slice(0, 8)} enregistré, en attente d’un autre néphrologue.`);
       setConfidenceNote("");
     } catch {
       setError("La proposition n’a pas pu être enregistrée.");
@@ -98,16 +115,15 @@ export function ClinicalSettings({
     }
   }
 
-  async function approve() {
-    if (role !== "NEPHROLOGIST" || !proposalId.trim() || proposalAuthorId === userId) return;
+  async function approveProposal(targetProposalId: string) {
+    if (role !== "NEPHROLOGIST" || !targetProposalId.trim()) return;
     setIsSaving(true);
     setError(null);
     setStatus(null);
     try {
-      await onApprove(proposalId.trim());
+      await onApprove(targetProposalId.trim());
       setStatus("Configuration validée. L’événement d’audit a été enregistré.");
-      setProposalId("");
-      setProposalAuthorId(null);
+      setProposals((prev) => prev.filter((p) => p.id !== targetProposalId));
     } catch {
       setError("La validation a échoué. Vérifiez le brouillon et le rôle du relecteur.");
     } finally {
@@ -182,25 +198,74 @@ export function ClinicalSettings({
               </button>
             </form>
 
-            <div className="space-y-3 border-t border-hairline pt-4">
-              <label htmlFor="threshold-proposal-id" className="block text-sm font-medium text-text-primary">
-                Identifiant du brouillon à valider
-              </label>
-              <input
-                id="threshold-proposal-id"
-                value={proposalId}
-                onChange={(event) => {
-                  setProposalId(event.target.value);
-                  setProposalAuthorId(null);
-                }}
-                className="w-full max-w-xl rounded-xl border border-hairline bg-surface px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              />
-              <button type="button" onClick={() => void approve()} disabled={isSaving || !proposalId.trim() || proposalAuthorId === userId} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
-                {isSaving ? "Validation…" : "Valider la configuration"}
-              </button>
-              {proposalAuthorId === userId && proposalAuthorId !== null ? (
-                <p className="text-sm text-critical-text">Un autre néphrologue doit valider ce brouillon.</p>
-              ) : null}
+            <div className="space-y-4 border-t border-hairline pt-4">
+              <div>
+                <h3 className="text-sm font-semibold text-text-primary">
+                  Propositions en attente d’approbation
+                </h3>
+                <p className="text-xs text-text-secondary">
+                  Chaque proposition doit être validée par un néphrologue distinct de son auteur (règle des quatre yeux).
+                </p>
+              </div>
+
+              {proposals.length === 0 ? (
+                <div className="rounded-xl border border-hairline bg-well p-4 text-sm text-text-secondary">
+                  Aucune proposition en attente de validation.
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-well text-text-secondary">
+                      <tr>
+                        <th className="p-3">Identifiant</th>
+                        <th className="p-3">Auteur</th>
+                        <th className="p-3">Date</th>
+                        <th className="p-3">Valeur proposée</th>
+                        <th className="p-3">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-hairline">
+                      {proposals.map((prop) => {
+                        const isAuthor = prop.authorId === userId;
+                        const shortId = prop.id.length > 8 ? `${prop.id.slice(0, 8)}…` : prop.id;
+                        return (
+                          <tr key={prop.id} className="align-middle">
+                            <td className="p-3 font-mono text-xs text-text-primary" title={prop.id}>
+                              {shortId}
+                            </td>
+                            <td className="p-3 text-xs text-text-secondary">
+                              {prop.authorRole}
+                            </td>
+                            <td className="p-3 font-tabular text-xs text-text-secondary">
+                              {new Date(prop.createdAt).toLocaleDateString("fr-FR")}
+                            </td>
+                            <td className="p-3 font-tabular text-sm font-medium text-text-primary">
+                              {String(prop.threshold).replace(".", ",")} σ
+                            </td>
+                            <td className="p-3">
+                              <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
+                                <button
+                                  type="button"
+                                  onClick={() => void approveProposal(prop.id)}
+                                  disabled={isSaving || isAuthor}
+                                  className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  {isSaving ? "Validation…" : "Approuver"}
+                                </button>
+                                {isAuthor ? (
+                                  <span className="text-[11px] text-critical-text">
+                                    Un autre néphrologue doit valider ce brouillon.
+                                  </span>
+                                ) : null}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </>
         )}

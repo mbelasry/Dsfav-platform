@@ -18,13 +18,23 @@ export class AuditController {
     @Query('entityId') entityId?: string,
     @Query('from') fromValue?: string,
     @Query('to') toValue?: string,
+    @Query('limit') limitValue?: string,
+    @Query('cursor') cursor?: string,
   ) {
     const from = this.parseDate(fromValue);
     const to = this.parseDate(toValue);
     if (from && to && from > to) {
       throw new BadRequestException({ code: 'INVALID_DATE_RANGE', message_fr: 'La période demandée est invalide.', retryable: false });
     }
-    return this.audit.list({ action, entity, entityId, from, to });
+    let limit = 50;
+    if (limitValue !== undefined) {
+      const parsed = parseInt(limitValue, 10);
+      if (Number.isNaN(parsed) || parsed < 1) {
+        throw new BadRequestException({ code: 'INVALID_LIMIT', message_fr: 'Le paramètre limit est invalide.', retryable: false });
+      }
+      limit = Math.min(parsed, 200);
+    }
+    return this.audit.list({ action, entity, entityId, from, to, limit, cursor });
   }
 
   private parseDate(value?: string): Date | undefined {

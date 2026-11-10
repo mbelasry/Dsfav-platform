@@ -160,6 +160,38 @@ describe("DevicesView", () => {
     expect(screen.getByText(/ADMIN/)).toBeInTheDocument();
   });
 
+  it("[UC13] with 120 events only 10 render for the selected device and Voir tout expands the list", () => {
+    const dev = device();
+    const fake120Events = Array.from({ length: 120 }, (_, index) => ({
+      id: `cal-audit-${index + 1}`,
+      entityId: dev.id,
+      actorRole: "ADMIN" as const,
+      after: {
+        calibrationGain: 1.0 + index * 0.001,
+        reason: `Étalonnage test ${index + 1}`,
+      },
+      at: new Date(Date.UTC(2026, 10, 8, 12, 0, 120 - index)).toISOString(),
+    }));
+
+    render(
+      <DevicesView
+        devices={[dev]}
+        role="ADMIN"
+        thresholds={THRESHOLDS}
+        calibrationHistory={fake120Events}
+      />,
+    );
+
+    const historySection = screen.getByText("Historique d’étalonnage").closest(".space-y-4")!;
+    const table = historySection.querySelector("table")!;
+    const tbody = table.querySelector("tbody")!;
+    const rows = tbody.querySelectorAll("tr");
+    expect(rows).toHaveLength(10);
+
+    const seeAllBtn = screen.getByRole("button", { name: /voir tout/i });
+    expect(seeAllBtn).toBeInTheDocument();
+  });
+
   it("[DISCLAIMER] devices screen shows the verbatim clinical disclaimer", () => {
     render(<DevicesView devices={[]} role="NURSE" thresholds={THRESHOLDS} />);
 

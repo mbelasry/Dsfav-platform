@@ -28,7 +28,6 @@ import {
   BENCH_DEMO_LABEL,
   BENCH_DEVICE_CONFIG_ERROR,
   BENCH_FLOW_DEFAULT_ML_MIN,
-  BENCH_SETUP_PLACEHOLDER,
 } from "../model/constants";
 import { resolveBenchDeviceId } from "../model/bench-device";
 import { useBenchCapture } from "../hooks/use-bench-capture";
@@ -283,10 +282,72 @@ export function BenchClient({
         />
 
         {step === 1 ? (
-          <Card className="flex min-h-[220px] items-center justify-center text-center lg:col-span-2">
-            <p className="max-w-sm text-sm font-medium text-text-secondary">
-              {BENCH_SETUP_PLACEHOLDER}
-            </p>
+          <Card className="flex flex-col justify-center space-y-5 p-6 lg:col-span-2">
+            <div>
+              <h2 className="text-sm font-semibold tracking-wide text-text-primary uppercase">
+                Protocole d’entraînement au banc
+              </h2>
+              <p className="mt-1 text-xs text-text-secondary">
+                Suivez les trois étapes pour comparer votre évaluation tactile aux mesures objectives du banc.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="space-y-2 rounded-2xl bg-well p-4">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    1
+                  </span>
+                  <svg className="h-4 w-4 text-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+                    <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+                    <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+                  </svg>
+                </div>
+                <h3 className="text-sm font-semibold text-text-primary">1. Configurer le banc</h3>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Réglez le débit de la pompe et la sténose du fantôme, puis cliquez sur « Initialiser le banc ».
+                </p>
+              </div>
+
+              <div className="space-y-2 rounded-2xl bg-well p-4">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    2
+                  </span>
+                  <svg className="h-4 w-4 text-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                </div>
+                <h3 className="text-sm font-semibold text-text-primary">
+                  2. Décrire la palpation avant de voir les mesures
+                </h3>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Consignez votre sensation tactile et l’intensité ressentie à l’aveugle avant toute révélation.
+                </p>
+              </div>
+
+              <div className="space-y-2 rounded-2xl bg-well p-4">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    3
+                  </span>
+                  <svg className="h-4 w-4 text-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                  </svg>
+                </div>
+                <h3 className="text-sm font-semibold text-text-primary">3. Comparer avec les mesures</h3>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Déclenchez la capture capteur, révélez le signal objectif et visualisez l’indice de concordance.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-hairline bg-surface p-3 text-xs text-text-muted">
+              Règle d’aveugle : le serveur refuse de révéler les données objectives tant que votre palpation n’a pas été enregistrée.
+            </div>
           </Card>
         ) : (
           <>

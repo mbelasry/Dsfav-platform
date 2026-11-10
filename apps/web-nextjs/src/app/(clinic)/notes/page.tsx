@@ -8,11 +8,17 @@ export default async function NotesRoute({ searchParams }: { searchParams: Promi
   let patients: string[] = [];
   let rows: ClinicalNoteRow[] = [];
   let unavailable = false;
+  let selectedPatient = idPseudo;
   try {
     patients = (await getPatients()).map((patient) => patient.idPseudo);
-    if (idPseudo) rows = await getPatientNotesAndFollowUps(idPseudo);
+    if (!selectedPatient && patients.length > 0) {
+      selectedPatient = patients[0];
+    }
+    if (selectedPatient) {
+      rows = await getPatientNotesAndFollowUps(selectedPatient);
+    }
   } catch {
     unavailable = true;
   }
-  return <NotesPage rows={rows} patients={patients} selectedPatient={idPseudo} unavailable={unavailable} />;
+  return <NotesPage rows={rows} patients={patients} selectedPatient={selectedPatient} unavailable={unavailable} />;
 }

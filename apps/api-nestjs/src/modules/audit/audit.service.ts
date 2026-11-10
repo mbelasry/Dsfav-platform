@@ -2,11 +2,37 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service.js';
 
+export interface AuditListFilters {
+  action?: string;
+  entity?: string;
+  entityId?: string;
+  from?: Date;
+  to?: Date;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface AuditEventItem {
+  id: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  actorRole: string;
+  at: Date;
+  after: Record<string, unknown> | null;
+}
+
+export interface AuditListPage {
+  items: AuditEventItem[];
+  nextCursor: string | null;
+}
+
 @Injectable()
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
-  list(filters: { action?: string; entity?: string; entityId?: string; from?: Date; to?: Date }) {
+  async list(filters: AuditListFilters = {}): Promise<AuditListPage> {
+    const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
     const where: Prisma.AuditEventWhereInput = {};
     if (filters.action) where.action = filters.action;
     if (filters.entity) where.entity = filters.entity;
@@ -18,7 +44,28 @@ export class AuditService {
       };
     }
 
-    return this.prisma.auditEvent.findMany({
+    if (filters.cursor) {
+      const cursorEvent = await this.prisma.auditEvent.findUnique({
+        where: { id: filters.cursor },
+        select: { id: true, at: true },
+      });
+      if (cursorEvent) {
+        where.OR = [
+          { at: { lt: cursorEvent.at } },
+          { at: cursorEvent.at, id: { lt: cursorEvent.id } },
+        ];
+      } else {
+        const cursorDate = new Date(filters.cursor);
+        if (!isNaN(cursorDate.getTime())) {
+          where.at = {
+            ...(where.at as Prisma.DateTimeFilter),
+            lt: cursorDate,
+          };
+        }
+      }
+    }
+
+    const events = await this.prisma.auditEvent.findMany({
       where,
       select: {
         id: true,
@@ -29,13 +76,24 @@ export class AuditService {
         after: true,
         actor: { select: { role: true } },
       },
-      orderBy: { at: 'desc' },
-      take: 500,
-    }).then((events) => events.map(({ actor, after, ...event }) => ({
+      orderBy: [{ at: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+    });
+
+    const hasMore = events.length > limit;
+    const pagedEvents = hasMore ? events.slice(0, limit) : events;
+    const items: AuditEventItem[] = pagedEvents.map(({ actor, after, ...event }) => ({
       ...event,
       actorRole: actor.role,
       after: sanitizeAfter(event.action, after),
-    })));
+    }));
+
+    const nextCursor = hasMore && items.length > 0 ? items[items.length - 1].id : null;
+
+    return {
+      items,
+      nextCursor,
+    };
   }
 
   write(input: {

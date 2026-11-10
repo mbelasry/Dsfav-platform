@@ -8,6 +8,7 @@ import { fetchJson } from "@/libs/http/fetcher";
 export type AuditRow = components["schemas"]["AuditEventSummary"];
 export type UserRow = components["schemas"]["AdminUserSummary"];
 export type AuditFilters = NonNullable<paths["/audit"]["get"]["parameters"]["query"]>;
+export type AuditPage = components["schemas"]["AuditEventPage"];
 
 async function authHeaders(): Promise<HeadersInit> {
   const store = await cookies();
@@ -15,7 +16,7 @@ async function authHeaders(): Promise<HeadersInit> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-export async function getAuditEvents(filters: AuditFilters = {}): Promise<AuditRow[]> {
+export async function getAuditEvents(filters: AuditFilters = {}): Promise<AuditPage> {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined && value !== null && value !== "") {
@@ -23,10 +24,14 @@ export async function getAuditEvents(filters: AuditFilters = {}): Promise<AuditR
     }
   }
   const suffix = query.size ? `?${query.toString()}` : "";
-  return fetchJson<AuditRow[]>(`${getApiBaseUrl()}/audit${suffix}`, {
+  const res = await fetchJson<AuditPage | AuditRow[]>(`${getApiBaseUrl()}/audit${suffix}`, {
     cache: "no-store",
     headers: await authHeaders(),
   });
+  if (Array.isArray(res)) {
+    return { items: res, nextCursor: null };
+  }
+  return res;
 }
 
 export async function getUsers(): Promise<UserRow[]> {
