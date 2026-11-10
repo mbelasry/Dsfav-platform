@@ -22,7 +22,7 @@
     "previews": "node tools/previews/generateDsfavPreviews.ts",
     "context-pack": "node tools/context-pack/build.mjs",
     "academic": "node tools/academic/build.mjs",
-    "demo:reset": "node scripts/demo/reset-demo.mjs --seed",
+    "demo:reset": "node scripts/demo/reset-demo.mjs --seed --clear-audit",
     "demo:up": "node scripts/demo/up.mjs"
   }
 }

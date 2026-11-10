@@ -164,6 +164,11 @@ export async function runResetDemo(options = {}) {
     await client.query('COMMIT');
 
     console.log('[RESET-DEMO] Reset transaction committed successfully.');
+    if (options.clearAudit ?? process.argv.includes('--clear-audit')) {
+      // Local development database only (host already validated): removes test noise such as hundreds of calibration events.
+      const cleared = await client.query('DELETE FROM "AuditEvent"');
+      console.log(`[RESET-DEMO] --clear-audit: ${cleared.rowCount} audit events removed (development database).`);
+    }
     console.log('[RESET-DEMO] Demo patients baseline state restored per canonical seed.');
 
     if (andSeed) {
