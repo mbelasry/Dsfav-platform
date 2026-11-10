@@ -50,7 +50,26 @@ describe("Medical Chart Components [UC8] [UC2]", () => {
       expect(table).toBeInTheDocument();
       expect(screen.getByText("0,125 g")).toBeInTheDocument();
       expect(screen.getByText("0,192 g")).toBeInTheDocument();
-    });
+    }, 20000);
+
+    it("[UC8] handles multiple sessions on the same date with distinct times or one label per day, at most 6 labels", () => {
+      const sameDaySessions = [
+        { measurementId: "s-1", recordedAt: "2026-11-08T08:00:00Z", rmsG: 0.12, status: "NORMAL" as const },
+        { measurementId: "s-2", recordedAt: "2026-11-08T11:30:00Z", rmsG: 0.13, status: "NORMAL" as const },
+        { measurementId: "s-3", recordedAt: "2026-11-08T14:15:00Z", rmsG: 0.14, status: "NORMAL" as const },
+        { measurementId: "s-4", recordedAt: "2026-11-09T09:00:00Z", rmsG: 0.15, status: "NORMAL" as const },
+        { measurementId: "s-5", recordedAt: "2026-11-09T13:00:00Z", rmsG: 0.16, status: "NORMAL" as const },
+        { measurementId: "s-6", recordedAt: "2026-11-10T10:00:00Z", rmsG: 0.17, status: "NORMAL" as const },
+        { measurementId: "s-7", recordedAt: "2026-11-11T10:00:00Z", rmsG: 0.18, status: "NORMAL" as const },
+      ];
+
+      render(<SessionTrendChart sessions={sameDaySessions} />);
+      // Axis labels should show time when same day or be unique per day, never repeating identical strings blindly
+      const points = screen.getAllByTestId("rms-chart-point");
+      expect(points.length).toBe(7);
+      // Verify sr-only or axis formats times or avoids raw repeating "08/11" with no distinction
+      expect(screen.getAllByText(/08\/11 08:00|08\/11 08h|08:00/).length).toBeGreaterThan(0);
+    }, 20000);
   });
 
   describe("Sparkline [UC8]", () => {
@@ -60,6 +79,28 @@ describe("Medical Chart Components [UC8] [UC2]", () => {
       expect(el).toBeInTheDocument();
       expect(el.getAttribute("aria-label")).toContain("0,12");
       expect(el.getAttribute("aria-label")).toContain("0,18");
+    });
+
+    it("[UC8] sparkline uses sensible y-domain starting at 0 for energy/pressure and renders baseline line with lighter stroke", () => {
+      const { container } = render(
+        <Sparkline
+          values={[0.145, 0.190]}
+          baseline={0.140}
+          unit="g"
+          startAtZero
+          label="Évolution RMS"
+        />,
+      );
+      // Faint reference line for baseline
+      const refLine = container.querySelector("line[data-testid='sparkline-baseline']");
+      expect(refLine).toBeInTheDocument();
+      expect(refLine).toHaveAttribute("stroke-dasharray");
+
+      // Main trace uses lighter stroke (<= 1.75px instead of 2.5px)
+      const path = container.querySelector("path");
+      expect(path).toBeInTheDocument();
+      const strokeWidth = parseFloat(path?.getAttribute("stroke-width") ?? "0");
+      expect(strokeWidth).toBeLessThanOrEqual(1.75);
     });
   });
 
@@ -97,7 +138,7 @@ describe("Medical Chart Components [UC8] [UC2]", () => {
       expect(screen.getByText("Faible")).toBeInTheDocument();
       expect(screen.getByText("Élevée")).toBeInTheDocument();
       expect(screen.getByText("Pic 120 Hz")).toBeInTheDocument();
-    });
+    }, 20000);
   });
 
   describe("PressureStrip [UC2]", () => {

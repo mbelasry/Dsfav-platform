@@ -53,4 +53,14 @@ describe("PressureGauge component", () => {
     expect(screen.getByTestId("pressure-gauge-zone-label")).toHaveTextContent("Parfait");
     unmount();
   });
+
+  it("[UC2] stacks active zone label and recommended range on two separate lines", () => {
+    render(<PressureGauge value={4.8} />);
+    const label = screen.getByTestId("pressure-gauge-zone-label");
+    const parent = label.parentElement;
+    expect(parent).not.toBeNull();
+    // Parent container must have flex-col to stack the active zone and recommended range
+    expect(parent).toHaveClass("flex-col");
+    expect(screen.getByText(/Plage recommandée : 3,0 à 8,5 kPa/)).toBeInTheDocument();
+  });
 });

@@ -168,8 +168,8 @@ export function PressureGauge({
         </div>
       </div>
 
-      {/* Active zone label */}
-      <div className="flex items-center justify-between text-xs">
+      {/* Active zone label and recommended range stacked */}
+      <div className="flex flex-col gap-0.5 text-xs">
         <span
           data-testid="pressure-gauge-zone-label"
           className={`font-medium ${STATUS_COLORS[activeZone.status].text}`}

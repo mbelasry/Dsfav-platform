@@ -7,6 +7,8 @@ export interface SparklineProps {
   unit?: string;
   className?: string;
   height?: number;
+  baseline?: number;
+  startAtZero?: boolean;
 }
 
 export function Sparkline({
@@ -16,6 +18,8 @@ export function Sparkline({
   unit = "",
   className = "",
   height = 56,
+  baseline,
+  startAtZero,
 }: SparklineProps) {
   const recentValues = values.slice(-10);
 
@@ -27,9 +31,26 @@ export function Sparkline({
     .map((v) => `${v.toString().replace(".", ",")}${unit ? ` ${unit}` : ""}`)
     .join(", ");
 
-  const min = Math.min(...recentValues);
-  const max = Math.max(...recentValues);
-  const range = max - min || 1;
+  const hasZeroDomain = startAtZero || unit === "g" || unit === "kPa";
+  const allDomainValues = baseline !== undefined ? [...recentValues, baseline] : recentValues;
+
+  const rawMin = Math.min(...allDomainValues);
+  const rawMax = Math.max(...allDomainValues);
+
+  let domainMin = hasZeroDomain ? 0 : rawMin;
+  let domainMax = rawMax;
+
+  if (hasZeroDomain) {
+    // Sensible domain starting at 0 for energy/pressure + at least 25% padding
+    domainMax = rawMax > 0 ? +(rawMax * 1.25).toFixed(3) : 1;
+  } else {
+    // 25% padding so line reflects the real size of change
+    const pad = (rawMax - rawMin || 1) * 0.25;
+    domainMin = Math.max(0, +(rawMin - pad).toFixed(3));
+    domainMax = +(rawMax + pad).toFixed(3);
+  }
+
+  const range = domainMax - domainMin || 1;
 
   const width = 200;
   const paddingX = 8;
@@ -42,7 +63,7 @@ export function Sparkline({
       recentValues.length === 1
         ? width / 2
         : paddingX + (idx / (recentValues.length - 1)) * innerWidth;
-    const y = paddingY + innerHeight * (1 - (v - min) / range);
+    const y = paddingY + innerHeight * (1 - (v - domainMin) / range);
     return { x: +x.toFixed(1), y: +y.toFixed(1) };
   });
 
@@ -51,6 +72,14 @@ export function Sparkline({
   }, "");
 
   const lastPoint = points[points.length - 1];
+
+  let baselineY: number | null = null;
+  if (baseline !== undefined && baseline !== null) {
+    const rawY = paddingY + innerHeight * (1 - (baseline - domainMin) / range);
+    if (rawY >= paddingY && rawY <= height - paddingY) {
+      baselineY = +rawY.toFixed(1);
+    }
+  }
 
   return (
     <div
@@ -64,11 +93,24 @@ export function Sparkline({
         className="w-full h-[56px] block overflow-visible select-none"
         aria-hidden="true"
       >
+        {baselineY !== null ? (
+          <line
+            data-testid="sparkline-baseline"
+            x1={paddingX}
+            y1={baselineY}
+            x2={width - paddingX}
+            y2={baselineY}
+            stroke="var(--text-muted)"
+            strokeWidth="1"
+            strokeDasharray="3 3"
+            strokeOpacity="0.5"
+          />
+        ) : null}
         <path
           d={pathD}
           fill="none"
           stroke={colorVar}
-          strokeWidth="2.5"
+          strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -76,7 +118,7 @@ export function Sparkline({
           <circle
             cx={lastPoint.x}
             cy={lastPoint.y}
-            r="3.5"
+            r="2.5"
             fill={colorVar}
           />
         ) : null}

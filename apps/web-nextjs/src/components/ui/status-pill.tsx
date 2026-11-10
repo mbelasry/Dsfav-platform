@@ -84,15 +84,15 @@ export function StatusPill({ status, label, size = "md", className = "" }: Statu
   const config = STATUS_CONFIGS[status] ?? STATUS_CONFIGS.NORMAL;
   const displayText = label ?? config.defaultLabel;
 
-  const sizeClasses = size === "sm" ? "px-2.5 py-1 text-xs gap-1.5" : "px-3.5 py-1.5 text-sm gap-2";
+  const sizeClasses = size === "sm" ? "px-2.5 py-0.5 text-xs gap-1.5" : "px-3.5 py-1.5 text-sm gap-2";
 
   return (
     <span
       role="status"
-      className={`inline-flex items-center font-medium rounded-full ${config.bgClass} ${config.textClass} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-medium rounded-full whitespace-nowrap ${config.bgClass} ${config.textClass} ${sizeClasses} ${className}`}
     >
       {config.icon}
-      <span>{displayText}</span>
+      <span className="whitespace-nowrap">{displayText}</span>
     </span>
   );
 }

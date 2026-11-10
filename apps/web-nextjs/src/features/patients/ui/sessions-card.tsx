@@ -39,12 +39,12 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
             {visibleRows.map((session) => (
               <li
                 key={session.measurementId}
-                className="flex flex-wrap items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
               >
-                <span className="font-tabular text-sm text-text-primary">
+                <span className="font-tabular text-xs sm:text-sm text-text-primary shrink-0">
                   {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
                 </span>
-                <ReviewStatusPill status={session.status} />
+                <ReviewStatusPill status={session.status} size="sm" />
               </li>
             ))}
           </ol>
@@ -71,10 +71,10 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
                         key={session.measurementId}
                         className="flex items-center justify-between gap-3 py-2 text-sm"
                       >
-                        <span className="font-tabular text-text-primary">
+                        <span className="font-tabular text-text-primary shrink-0">
                           {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
                         </span>
-                        <ReviewStatusPill status={session.status} />
+                        <ReviewStatusPill status={session.status} size="sm" />
                       </li>
                     ))}
                   </ol>

@@ -6,28 +6,43 @@ import type { ClinicalStatus } from "../model/types";
 export interface ReviewStatusPillProps {
   status: ClinicalStatus;
   baselineStep?: number;
+  size?: "sm" | "md";
   className?: string;
 }
 
-function NeutralPill({ label, icon, className = "" }: { label: string; icon: ReactNode; className?: string }) {
+function NeutralPill({
+  label,
+  icon,
+  size = "md",
+  className = "",
+}: {
+  label: string;
+  icon: ReactNode;
+  size?: "sm" | "md";
+  className?: string;
+}) {
+  const sizeClasses =
+    size === "sm" ? "px-2.5 py-0.5 text-xs gap-1.5" : "px-3.5 py-1.5 text-sm gap-2";
+
   return (
     <span
       role="status"
-      className={`inline-flex items-center gap-2 rounded-full bg-well px-3.5 py-1.5 text-sm font-medium text-text-secondary ${className}`}
+      className={`inline-flex items-center rounded-full bg-well font-medium text-text-secondary whitespace-nowrap ${sizeClasses} ${className}`}
     >
       {icon}
-      <span>{label}</span>
+      <span className="whitespace-nowrap">{label}</span>
     </span>
   );
 }
 
-export function ReviewStatusPill({ status, baselineStep, className }: ReviewStatusPillProps) {
+export function ReviewStatusPill({ status, baselineStep, size = "md", className }: ReviewStatusPillProps) {
   if (status === "TO_CONFIRM") {
     return (
       <NeutralPill
         className={className}
+        size={size}
         label="À confirmer"
-        icon={<Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />}
+        icon={<Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
       />
     );
   }
@@ -36,8 +51,9 @@ export function ReviewStatusPill({ status, baselineStep, className }: ReviewStat
     return (
       <NeutralPill
         className={className}
+        size={size}
         label={baselineStep === undefined ? "Référence en cours" : `Référence ${baselineStep}/3`}
-        icon={<CircleDashed className="h-4 w-4 shrink-0" aria-hidden="true" />}
+        icon={<CircleDashed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
       />
     );
   }
@@ -45,5 +61,5 @@ export function ReviewStatusPill({ status, baselineStep, className }: ReviewStat
   const label =
     status === "NORMAL" ? "Mesure stable" : status === "REJECTED_QUALITY" ? "Mesure à refaire" : undefined;
 
-  return <StatusPill status={status} label={label} className={className} />;
+  return <StatusPill status={status} label={label} size={size} className={className} />;
 }

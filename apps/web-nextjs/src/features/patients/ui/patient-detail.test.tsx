@@ -260,4 +260,27 @@ describe("PatientDetail", () => {
     expect(screen.getByText("21,73")).toBeInTheDocument();
     expect(screen.queryByText("21.73")).not.toBeInTheDocument();
   });
+
+  it("[UC8] metric tile change badges and status pills use whitespace-nowrap and single-line formatting", () => {
+    const patient = buildPatient({
+      latestStatus: "UNUSUAL_EVOLUTION",
+      sessions: buildSessions("UNUSUAL_EVOLUTION"),
+    });
+
+    const { container } = render(<PatientDetail patient={patient} thresholdSigma={3.4} />);
+
+    // Metric tile change badges must have whitespace-nowrap
+    const deltaBadges = screen.getAllByText(/vs réf\./i);
+    expect(deltaBadges.length).toBeGreaterThan(0);
+    deltaBadges.forEach((badge) => {
+      expect(badge).toHaveClass("whitespace-nowrap");
+    });
+
+    // All status pills in the session card should have whitespace-nowrap
+    const sessionCardPills = container.querySelectorAll("ol [role='status']");
+    expect(sessionCardPills.length).toBeGreaterThan(0);
+    sessionCardPills.forEach((pill) => {
+      expect(pill).toHaveClass("whitespace-nowrap");
+    });
+  }, 20000);
 });

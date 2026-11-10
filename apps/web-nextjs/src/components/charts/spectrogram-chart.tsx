@@ -67,7 +67,7 @@ export function SpectrogramChart({
     bottom: 28,
     left: compact ? 36 : 48,
   };
-  const svgWidth = 500;
+  const svgWidth = 800;
   const plotWidth = svgWidth - plotMargin.left - plotMargin.right;
   const plotHeight = height - plotMargin.top - plotMargin.bottom;
 
@@ -100,7 +100,8 @@ export function SpectrogramChart({
       <div className="relative overflow-hidden rounded-[20px] bg-well p-2">
         <svg
           viewBox={`0 0 ${svgWidth} ${height}`}
-          className="w-full h-auto block select-none"
+          style={{ maxHeight: `${height}px` }}
+          className="w-full h-[240px] block select-none"
           role="img"
           aria-label={`${title} : durée ${durationSec} s, fréquence maximale ${maxFreqHz} Hz`}
         >

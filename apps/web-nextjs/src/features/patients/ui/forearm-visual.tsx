@@ -29,7 +29,7 @@ export function ForearmVisual({
   const mirrored = armSide === "RIGHT";
 
   return (
-    <Card className={`flex flex-col justify-between min-h-[200px] max-h-[225px] p-5 space-y-2 ${className}`}>
+    <Card className={`flex flex-col justify-between h-full min-h-[220px] p-5 space-y-3 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium tracking-wide text-text-label">Carte de la fistule</h2>
         <span className="text-xs text-text-secondary">
@@ -37,7 +37,7 @@ export function ForearmVisual({
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-[16px] bg-well px-3 py-1 flex items-center justify-center">
+      <div className="relative overflow-hidden rounded-[16px] bg-well px-4 py-4 flex-1 flex items-center justify-center">
         <Image
           src="/fistula-arm.svg"
           alt={`Schéma de la fistule ${fistulaLabel(fistulaType)}, bras ${armSideLabel(armSide)}`}
@@ -45,7 +45,7 @@ export function ForearmVisual({
           height={110}
           unoptimized
           priority
-          className={`h-[105px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
+          className={`h-[110px] w-auto max-w-full select-none object-contain ${mirrored ? "-scale-x-100" : ""}`}
         />
       </div>
 

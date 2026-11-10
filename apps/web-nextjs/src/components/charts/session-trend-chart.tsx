@@ -40,7 +40,7 @@ const STATUS_LABELS: Record<ClinicalStatus, string> = {
   BASELINE_BUILDING: "Construction référence",
 };
 
-function formatSessionDate(dateStr: string | null | undefined): string {
+function getSessionDay(dateStr: string | null | undefined): string {
   if (!dateStr) return "—";
   try {
     const d = new Date(dateStr);
@@ -48,6 +48,19 @@ function formatSessionDate(dateStr: string | null | undefined): string {
     return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
   } catch {
     return "—";
+  }
+}
+
+function getSessionTime(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return "";
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    return `${hours}:${minutes}`;
+  } catch {
+    return "";
   }
 }
 
@@ -76,18 +89,32 @@ export function SessionTrendChart({
     [sessions],
   );
 
-  const chartData = useMemo(
-    () =>
-      validSessions.map((s, idx) => ({
+  const chartData = useMemo(() => {
+    // Count occurrences of each day in validSessions
+    const dayCounts = new Map<string, number>();
+    for (const s of validSessions) {
+      const day = getSessionDay(s.recordedAt);
+      dayCounts.set(day, (dayCounts.get(day) ?? 0) + 1);
+    }
+
+    return validSessions.map((s, idx) => {
+      const day = getSessionDay(s.recordedAt);
+      const time = getSessionTime(s.recordedAt);
+      const isMulti = (dayCounts.get(day) ?? 0) > 1;
+      // Show time when same day, or single label per day
+      const dateLabel = isMulti && time ? `${day} ${time}` : day;
+
+      return {
         id: s.measurementId,
         index: idx + 1,
-        date: formatSessionDate(s.recordedAt),
+        date: dateLabel,
+        rawDay: day,
         rms: s.rmsG as number,
         status: s.status,
         statusLabel: STATUS_LABELS[s.status] ?? s.status,
-      })),
-    [validSessions],
-  );
+      };
+    });
+  }, [validSessions]);
 
   if (chartData.length === 0) {
     return (
@@ -102,6 +129,7 @@ export function SessionTrendChart({
   if (thresholdRms) allValues.push(thresholdRms);
   const maxVal = Math.max(...allValues, 0.2);
   const yDomainMax = +(Math.ceil(maxVal * 20) / 20).toFixed(2);
+  const xInterval = chartData.length > 6 ? Math.ceil(chartData.length / 6) : 0;
 
   return (
     <div className={`space-y-3 min-w-0 w-full ${className}`}>
@@ -151,6 +179,7 @@ export function SessionTrendChart({
             >
               <XAxis
                 dataKey="date"
+                interval={xInterval}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: "var(--text-muted)", fontSize: 12 }}

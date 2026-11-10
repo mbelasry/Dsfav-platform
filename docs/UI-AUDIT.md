@@ -42,4 +42,18 @@ No mature medical-specific React chart library exists that fits (checked: Medplu
 | Dashboard `/dashboard` & Queue | Internal device id shown ("dev-01-001"), no formatted name | `formatDeviceName` converts internal device ids to canonical serial format (`DSFAV-UNIT-01`) | `after-dashboard.png`, `after-dashboard-mobile.png` |
 | Clinical settings `/settings/clinical` | Raw English keys ("Pressure Low Kpa"), decimal points | French clinical dictionary (`SETTINGS_METADATA`) with labels ("Pression basse autorisée", "Durée minimale propre", "Seuil d'accélération LIS2DW12"), units ("kPa", "s", "g", "Hz", "σ"), French decimal commas | `after-settings.png`, `after-settings-mobile.png` |
 
+## After T-w21 (2026-11-10, Visual polish after T-w17)
+
+| Item | Problem (Before T-w21) | Resolution (After T-w21) | Proof / Visual |
+|---|---|---|---|
+| 1. Metric tiles delta badges | Squeezed into narrow column next to label, wrapping 1 word per line | Badges positioned on dedicated row with `whitespace-nowrap` below tile label | `after-patient.png` |
+| 2. Fistula card & top area | Empty gap under fistula card because right column was taller | Fistula card (`ForearmVisual`) uses `h-full` with centered drawing to match right column height; no empty rectangles | `after-patient.png` |
+| 3. Sparkline y-domain & baseline | Scaled min to max making small changes look like giant V's | Sensible y-domain starting at 0 for energy/pressure with 25% padding, lighter 1.6px stroke, faint dashed reference line at baseline value | `after-patient.png` |
+| 4. Spectrogram height | Rendered ~400px tall due to narrow SVG viewBox scaling on wide screens | Explicit 240px height (`viewBox="0 0 800 240"`, `h-[240px]`), axes and energy legend placed directly underneath | `after-patient.png` |
+| 5. RMS trend chart x labels | Repeated dates ("08/11 08/11 ...") when sessions shared a day | Shows time when same day (`08/11 08:00`), single label when unique, and interval capped at max 6 labels | `after-patient.png` |
+| 6. Sessions card status pills | "Évolution inhabituelle" broke into two lines | Single-line pill with `whitespace-nowrap` and 12px font (`size="sm"`) preserving verbatim clinical vocabulary | `after-patient.png` |
+| 7. Capture y-axis labels | Y labels (+0,50 g ... -0,50 g) overlapped the signal | Reserved 48px left margin in uPlot and SVG, signal plotted strictly to the right | `after-capture.png`, `after-capture-mid.png` |
+| 8. Capture x-axis ticks & freeze button | X labels overlapped lower trace and "Figer l'affichage" button | Reserved 24px bottom margin for tick labels; moved freeze button to top right of chart card | `after-capture.png`, `after-capture-mid.png` |
+| 9. Pressure card label collision | "Recommandé" and "Plage recommandée : 3,0 à 8,5 kPa" collided on 1 line | Stacked on two lines (`flex-col gap-0.5`) in `PressureGauge` | `after-capture.png` |
+
 

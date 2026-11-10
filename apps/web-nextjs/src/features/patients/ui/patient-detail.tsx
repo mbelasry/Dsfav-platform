@@ -105,15 +105,15 @@ export function PatientDetail({
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-stretch">
         <ForearmVisual
           fistulaType={patient.fistulaType}
           armSide={patient.armSide}
           callouts={buildCallouts(patient, exploitable)}
-          className="xl:col-span-2"
+          className="xl:col-span-2 h-full"
         />
 
-        <div className="space-y-4">
+        <div className="space-y-4 flex flex-col justify-between">
           <DeviationCard
             status={patient.latestStatus}
             deviationScore={latest?.deviationScore ?? null}

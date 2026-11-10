@@ -29,6 +29,8 @@ interface MetricTileProps {
   sparklineColor: string;
   sparklineLabel: string;
   sparklineUnit: string;
+  baseline?: number;
+  startAtZero?: boolean;
 }
 
 function MetricTile({
@@ -40,23 +42,25 @@ function MetricTile({
   sparklineColor,
   sparklineLabel,
   sparklineUnit,
+  baseline,
+  startAtZero,
 }: MetricTileProps) {
   return (
     <Card className="rounded-[28px] bg-surface p-4 shadow-[var(--shadow-card)] min-h-[170px] flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[13px] font-medium text-text-label tracking-wide">{label}</p>
-          {delta ? (
+        <p className="text-[13px] font-medium text-text-label tracking-wide">{label}</p>
+        {delta ? (
+          <div className="mt-1">
             <span
-              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+              className={`inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${
                 DELTA_STYLES[delta.type ?? "neutral"]
               }`}
             >
               {delta.text}
             </span>
-          ) : null}
-        </div>
-        <div className="flex items-baseline gap-1.5 mt-1">
+          </div>
+        ) : null}
+        <div className="flex items-baseline gap-1.5 mt-1.5">
           <span className="text-3xl font-medium tracking-tight text-text-primary font-tabular">
             {value}
           </span>
@@ -68,6 +72,8 @@ function MetricTile({
         <div className="mt-2">
           <Sparkline
             values={sparklineValues}
+            baseline={baseline}
+            startAtZero={startAtZero}
             colorVar={sparklineColor}
             label={sparklineLabel}
             unit={sparklineUnit}
@@ -173,6 +179,8 @@ export function MetricsGrid({
         sparklineColor="var(--primary)"
         sparklineLabel="Évolution RMS"
         sparklineUnit="g"
+        baseline={baseline?.rmsG}
+        startAtZero
       />
       <MetricTile
         label="Pic spectral"
@@ -187,6 +195,7 @@ export function MetricsGrid({
         sparklineColor="var(--accent)"
         sparklineLabel="Évolution pic spectral"
         sparklineUnit="Hz"
+        baseline={baseline?.peakFreqHz}
       />
       <MetricTile
         label="Appui moyen"
@@ -201,6 +210,7 @@ export function MetricsGrid({
         sparklineColor="var(--normal)"
         sparklineLabel="Évolution appui moyen"
         sparklineUnit="kPa"
+        startAtZero
       />
       <MetricTile
         label="Artéfacts"
@@ -215,6 +225,7 @@ export function MetricsGrid({
         sparklineColor="var(--artifact)"
         sparklineLabel="Évolution artéfacts"
         sparklineUnit="%"
+        startAtZero
       />
     </div>
   );

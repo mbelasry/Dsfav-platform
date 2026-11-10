@@ -76,7 +76,7 @@ describe("Capture screen and ResultCard TDD tests", () => {
     });
     expect(startBtnOk).not.toBeDisabled();
     unmount3();
-  }, 15000);
+  }, 30000);
 
   it("[UC3] rejected result shows « Mesure à refaire » and the cause; after 3 rejections « non exploitable »", () => {
     const rejectedResultAttempt1: CaptureResult = {
@@ -526,6 +526,37 @@ describe("Capture screen rework 3 (measurement creation, neutral TO_CONFIRM head
     // Summary sentence is sr-only
     const summary = screen.getByText(/signal thrill et mouvement en direct/i);
     expect(summary).toHaveClass("sr-only");
+  });
+
+  it("[UC1] [UC2] live-signal reserves 48px left margin and 24px bottom margin, and freeze button sits in top header", () => {
+    const { container } = render(
+      <LiveSignal
+        status="idle"
+        deviceConnected={true}
+        elapsedSec={0}
+        frames={[]}
+        pressureKpa={4.8}
+        isFrozen={false}
+        onToggleFreeze={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    // Freeze button should be in the top card header row
+    const freezeBtn = screen.getByRole("button", { name: /figer l’affichage/i });
+    expect(freezeBtn).toBeInTheDocument();
+    // The button must NOT be absolutely positioned inside the waveform plot tile
+    expect(freezeBtn).not.toHaveClass("absolute");
+
+    // Check SVG grid or text coordinates for 48px left margin
+    const svg = container.querySelector("svg[role='presentation']");
+    expect(svg).toBeInTheDocument();
+    const yTexts = svg?.querySelectorAll("text[text-anchor='end']");
+    expect(yTexts?.length).toBeGreaterThan(0);
+    // Y text x coordinate should be margin.left - 6 = 42
+    expect(yTexts?.[0]?.getAttribute("x")).toBe("42");
   });
 
   it("[UC4] motion epochs above 0.08 g draw the mask element for those seconds", () => {

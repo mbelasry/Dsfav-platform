@@ -123,8 +123,10 @@ export function LiveSignal({
     void import("uplot").then(({ default: UPlot }) => {
       if (cancelled) return;
       const hostWidth = Math.max(240, host.clientWidth);
-      const padLeft = Math.round(hostWidth * (76 / 600));
-      const padRight = Math.round(hostWidth * (28 / 600));
+      const padLeft = 48;
+      const padRight = 20;
+      const padBottom = 24;
+      const padTop = 16;
       const data: uPlot.AlignedData = [[], [], []];
       const options: uPlot.Options = {
         width: hostWidth,
@@ -144,7 +146,7 @@ export function LiveSignal({
           { label: "Thrill · ADXL355", scale: "thrill", stroke: "var(--primary)", width: 2, points: { show: false } },
           { label: "Mouvement · LIS2DW12", scale: "motion", stroke: "var(--artifact)", width: 1.6, points: { show: false } },
         ],
-        padding: [16, padRight, 36, padLeft],
+        padding: [padTop, padRight, padBottom, padLeft],
         legend: { show: false },
         cursor: { show: false },
       };
@@ -213,10 +215,10 @@ export function LiveSignal({
     : "Aucun artéfact.";
   const signalSummaryText = `Signal thrill et mouvement en direct. Durée : ${formattedElapsed} s sur ${targetDurationSec.toFixed(1).replace(".", ",")} s. Pression : ${pressureKpa.toFixed(1).replace(".", ",")} kPa. ${artifactText}`;
 
-  // SVG Chart layout constants (with clear margin preventing label overlap)
+  // SVG Chart layout constants (48px left margin, 24px bottom margin preventing label overlap)
   const svgWidth = 600;
   const svgHeight = 240;
-  const margin = { top: 16, right: 28, bottom: 36, left: 76 };
+  const margin = { top: 16, right: 20, bottom: 24, left: 48 };
   const pWidth = svgWidth - margin.left - margin.right;
   const pHeight = svgHeight - margin.top - margin.bottom;
 
@@ -235,7 +237,7 @@ export function LiveSignal({
     <div
       className={`bg-surface text-text-primary rounded-[28px] p-6 lg:p-7 flex flex-col justify-between shadow-[var(--shadow-card)] space-y-4 ${className}`}
     >
-      {/* Top row: Legends and Timer */}
+      {/* Top row: Legends, Freeze button and Timer */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         {/* Legends with canonical colors */}
         <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
@@ -249,8 +251,15 @@ export function LiveSignal({
           </div>
         </div>
 
-        {/* Big timer & progress */}
+        {/* Big timer & progress & freeze button */}
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onToggleFreeze}
+            className="text-[11px] text-text-muted bg-well hover:bg-hairline px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition shrink-0"
+          >
+            {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
+          </button>
           <div className="flex items-baseline gap-1 font-tabular">
             <span className="text-3xl lg:text-4xl font-medium tracking-tight text-text-primary">
               {formattedElapsed}
@@ -418,15 +427,6 @@ export function LiveSignal({
             )}
           </div>
         ) : null}
-
-        {/* Reduced motion / pause toggle control positioned at top right avoiding x-axis labels */}
-        <button
-          type="button"
-          onClick={onToggleFreeze}
-          className="absolute top-2 right-2 z-20 text-[11px] text-text-muted bg-white/80 hover:bg-white px-2.5 py-1 rounded-full border border-hairline shadow-2xs transition"
-        >
-          {isFrozen || systemPrefersReducedMotion ? "Reprendre le défilement" : "Figer l’affichage"}
-        </button>
       </div>
 
       {/* Repositioning attempt indicator when attempt > 1 */}
