@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ClipboardList, History, GraduationCap, ShieldCheck, Users } from "lucide-react";
 import { getRoleLabel, isRouteAllowedForRole, type UserRole } from "@/libs/auth/session";
+import { UserMenu } from "./user-menu";
 
 export interface NavItemConfig {
   href: string;
@@ -183,9 +184,10 @@ export function Sidebar({ user }: SidebarProps) {
   return (
     <aside
       aria-label="Navigation principale"
-      className="w-20 lg:w-[248px] bg-sidebar border-r border-hairline flex flex-col justify-between shrink-0 transition-all p-3 lg:p-4 select-none min-h-screen"
+      className="sticky top-0 h-screen w-20 lg:w-[248px] bg-sidebar border-r border-hairline flex flex-col shrink-0 p-3 lg:p-4 select-none"
     >
-      <div className="space-y-6">
+      {/* Navigation scrolls inside the sidebar when the window is short; the profile below stays pinned */}
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden">
         {/* Brand / Logo */}
         <div className="flex items-center gap-3 px-2 py-1">
           <div className="w-9 h-9 rounded-[14px] bg-primary flex items-center justify-center text-white font-bold text-sm tracking-wider shrink-0 shadow-xs">
@@ -284,31 +286,13 @@ export function Sidebar({ user }: SidebarProps) {
       </div>
 
       {/* User Card (strictly pseudonymous per AGENTS.md §4) */}
-      <div className="border-t border-hairline pt-3 mt-4">
-        <div className="flex flex-col gap-2 p-2 rounded-[14px]">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-primary-tint text-primary font-bold text-xs flex items-center justify-center shrink-0">
-              {currentRole === "NURSE" ? "INF" : currentRole === "INTERN" ? "INT" : currentRole === "ADMIN" ? "ADM" : currentRole === "NEPHROLOGIST" ? "NEP" : "…"}
-            </div>
-            <div className="hidden lg:flex flex-col min-w-0 leading-tight">
-              <span className="text-sm font-semibold text-text-primary whitespace-nowrap">
-                {user?.roleLabel ?? (user?.role ? getRoleLabel(user.role) : sessionUser?.role ? getRoleLabel(sessionUser.role) : "Chargement du profil")}
-              </span>
-              <span className="text-xs text-text-secondary truncate">
-                {user?.id ?? sessionUser?.id ?? ""}
-              </span>
-            </div>
-          </div>
-          <div className="hidden lg:flex justify-end pt-1">
-            <button
-              type="button"
-              onClick={logout}
-              className="text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 transition"
-            >
-              Déconnexion
-            </button>
-          </div>
-        </div>
+      <div className="shrink-0 border-t border-hairline pt-3 mt-3">
+        <UserMenu
+          initials={currentRole === "NURSE" ? "INF" : currentRole === "INTERN" ? "INT" : currentRole === "ADMIN" ? "ADM" : currentRole === "NEPHROLOGIST" ? "NEP" : "…"}
+          roleLabel={user?.roleLabel ?? (user?.role ? getRoleLabel(user.role) : sessionUser?.role ? getRoleLabel(sessionUser.role) : "Chargement du profil")}
+          userId={user?.id ?? sessionUser?.id ?? ""}
+          onLogout={logout}
+        />
       </div>
     </aside>
   );
