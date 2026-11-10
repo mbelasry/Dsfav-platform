@@ -11,7 +11,7 @@
     {
       "name": "agy",
       "kind": "both",
-      "maxSessions": 3,
+      "maxSessions": 1,
       "buildCmd": "node",
       "buildExtraArgs": [
         ".agent-hub/tools/agy-rotate.mjs",
@@ -35,7 +35,7 @@
         "stream-json",
         "--dangerously-skip-permissions"
       ],
-      "note": "rotates Google profiles via agy-rotate.mjs (skips a limited profile 30 min). Shares the Windows login with other projects.",
+      "note": "ONE session at a time: agy-rotate swaps the shared Windows login, so parallel runs (and the other project) overwrite each other. Profiles that hang are marked in ~/.agy-profiles/.cool-<name>.",
       "interactiveArgs": [
         ".agent-hub/tools/agy-rotate.mjs",
         "--dangerously-skip-permissions",
