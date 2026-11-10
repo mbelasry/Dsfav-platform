@@ -59,3 +59,6 @@ Non-blocking items from reviews and setup. One line each: `- [area] item (source
 - **Fistula card is taller than its content (2026-11-10, T-w21).** On the patient page the card has a large empty area around the small drawing; the drawing carries no measured data. Shrink the card to about 220 px or replace it with a real zone diagram when data exists. Also the first x tick of the RMS chart sits on top of the "0 g" label.
 
 - **No list route for threshold proposals (2026-11-10, T-w22).** The settings page can only show the proposal created in the current session; add `GET /config/threshold-proposals` (id, author role, date, proposed value, status) so a second nephrologist can approve from the list. Same gap as the missing config version history.
+
+- **Devices page says "Configuration indisponible" (2026-11-10, tour).** The active clinical configuration has no battery or gain thresholds (canonical spec: warn below 20 %, block below 15 %), so the fleet cards show "Seuils indisponibles". Add `batteryWarnPct`, `batteryBlockPct` and `gainTolerancePct` to the config values and the seed, or hide the banner.
+- **Notes page shows raw ISO dates (2026-11-09T02:37:59.360Z) and wraps the pseudonym over two lines (2026-11-10, tour).** Format dates in French (dd/MM/yyyy HH:mm) and add `whitespace-nowrap` to the pseudonym cell.

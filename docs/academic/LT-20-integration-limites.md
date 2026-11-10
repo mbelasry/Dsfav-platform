@@ -3,7 +3,7 @@ lot: LT-20
 titre: Intégration, limites et suite
 date: 2026-11-09
 jalon: synthèse
-statut: terminé (chiffres à jour au 2026-11-09)
+statut: terminé (chiffres à jour au 2026-11-10)
 ---
 
 # LT-20 · Intégration, limites et suite
@@ -36,12 +36,14 @@ Chaîne : simulateur ou appareil → API (WebSocket et envoi brut) → service d
 ## 6. Vérification et résultats
 | Suite | Résultat | Commande, date |
 |---|---|---|
-| API | 143 passent, 8 ignorés | `pnpm --filter @dsfav/api test`, 2026-11-08 |
-| Web | 138 passent | `pnpm --filter @dsfav/web test`, 2026-11-09 |
-| Traitement du signal | 38 passent | `uv run pytest`, 2026-11-09 |
-| Simulateur | 30 passent | `uv run pytest`, 2026-11-08 |
-| Parcours de bout en bout | 10 de démonstration et 4 par rôle | `pnpm e2e`, 2026-11-08 |
-| Firmware natif | trames, absence d'identifiants, tampon sans perte | `test/run-native.mjs`, 2026-11-09 |
+| API (base de données neuve) | 144 passent, 8 ignorés, 23 suites | `pnpm --filter @dsfav/api test`, 2026-11-10 |
+| Web | 147 passent, 24 fichiers | `pnpm --filter @dsfav/web test`, 2026-11-10 |
+| Traitement du signal | 43 passent | `uv run pytest`, 2026-11-10 |
+| Simulateur | 30 passent | `uv run pytest`, 2026-11-10 |
+| Parcours de bout en bout | 19 passent (démonstration en 8 étapes, hors ligne, rôles, accessibilité, captures) | `pnpm e2e`, 2026-11-10 |
+| Scripts de démonstration | 4 passent | `node --test scripts/demo`, 2026-11-10 |
+| Firmware natif | trames, absence d’identifiants, tampon sans perte | `test/run-native.mjs`, 2026-11-10 |
+| Contrat d’API | valide | `pnpm contract`, 2026-11-10 |
 
 ## 7. Décisions et justifications
 Voir `docs/DECISIONS.md` (D-001 à D-013). Les plus structurantes : thresholds en configuration, pas de dépendance sans accord, modèles transparents, port 3101.
@@ -51,6 +53,7 @@ Voir `docs/DECISIONS.md` (D-001 à D-013). Les plus structurantes : thresholds e
 - **Matériel** : non commandé, firmware jamais exécuté sur une carte.
 - **Étude sur banc** : kit prêt, aucune donnée réelle.
 - **Production** : pas de déploiement, pas de revue de sécurité externe, pas de limitation de débit.
+- **Interface** : la page des appareils affiche « seuils indisponibles » car la configuration ne contient pas de seuils de batterie ni de gain ; des dates brutes apparaissent encore sur la page des notes.
 - **Backlog** (`docs/BACKLOG.md`) : liste des éléments en échec de synchronisation non affichée, historique des versions de configuration et brouillons d'administration sans API, bande de dispersion de la baseline, avis IA dans l'historique du patient.
 
 ## 9. Ce qu'il faut retenir
