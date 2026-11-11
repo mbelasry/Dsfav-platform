@@ -19,9 +19,6 @@ fs.mkdirSync(TARGET, { recursive: true });
 // What is copied (paths relative to the repo root).
 const ALLOW = [
   'apps', 'packages', 'e2e', 'firmware', 'scripts',
-  'tools/academic', 'tools/poster', 'tools/video',
-  'pre-dev/05-api-contracts',
-  'artifacts/DSFAV_FIXTURE.md',
   'docs/academic', 'docs/visual/screens', 'docs/bench-study', 'docs/hardware',
   '.github', '.vscode/extensions.json',
   '.editorconfig', '.gitattributes', '.dockerignore', '.nvmrc', '.env.example',
@@ -34,6 +31,9 @@ const SKIP_DIR = new Set(['node_modules', '.next', 'dist', 'coverage', '.venv', 
 const SKIP_FILE = [/^\.env(\..*)?$/, /\.tsbuildinfo$/, /^\.render-.*\.html$/, /^\.body\.pdf$/, /^\.cover\.pdf$/, /^Thumbs\.db$/];
 const keepEnvExample = (name) => name === '.env.example';
 
+// Third-party code whose redistribution terms are not ours to grant (animation runtime used to render the film).
+const SKIP_PATHS = ['docs/academic/video/film/runtime'];
+
 function copy(rel) {
   const from = path.join(ROOT, rel);
   if (!fs.existsSync(from)) { console.log(`  skip (missing): ${rel}`); return; }
@@ -42,6 +42,8 @@ function copy(rel) {
   fs.cpSync(from, to, {
     recursive: true,
     filter: (src) => {
+      const relPath = path.relative(ROOT, src).split(path.sep).join('/');
+      if (SKIP_PATHS.some((p) => relPath === p || relPath.startsWith(p + '/'))) return false;
       const name = path.basename(src);
       if (fs.statSync(src).isDirectory()) return !SKIP_DIR.has(name);
       return keepEnvExample(name) || !SKIP_FILE.some((re) => re.test(name));
@@ -49,6 +51,18 @@ function copy(rel) {
   });
 }
 if (!PATCH_ONLY) ALLOW.forEach(copy);
+
+// Needed by the app but not worth a folder of their own: moved next to the code that uses them.
+const RELOCATE = [
+  ['pre-dev/05-api-contracts/openapi.yaml', 'packages/shared-types/openapi.yaml'],
+  ['artifacts/DSFAV_FIXTURE.md', 'apps/api-nestjs/test/fixtures/DSFAV_FIXTURE.md'],
+];
+if (!PATCH_ONLY) {
+  for (const [from, to] of RELOCATE) {
+    fs.mkdirSync(path.dirname(path.join(TARGET, to)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, from), path.join(TARGET, to));
+  }
+}
 
 // ---- adapt the few files that pointed at the removed parts
 const edit = (rel, fn) => { const p = path.join(TARGET, rel); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
@@ -107,9 +121,7 @@ onlyBuiltDependencies:
 `);
 
 // agent-kit entries in .dockerignore
-edit('.dockerignore', (t) => t.split('
-').filter((l) => !/agent-hub|.claude|graphify|ultraplan|context-pack|.opencode|.perch/.test(l)).join('
-'));
+edit('.dockerignore', (t) => t.split('\n').filter((l) => !/agent-hub|\.claude|graphify|ultraplan|context-pack|\.opencode|\.perch/.test(l)).join('\n'));
 
 // code comments that cite files that are not part of the share
 const reword = [
@@ -130,4 +142,8 @@ for (const [rel, from, to] of reword) {
 }
 
 fs.writeFileSync(path.join(TARGET, 'README.md'), fs.readFileSync(path.join(ROOT, 'tools/export/README.share.md'), 'utf8'));
+fs.writeFileSync(path.join(TARGET, 'README.md'), fs.readFileSync(path.join(ROOT, 'tools/export/README.share.md'), 'utf8'));
+const { spawnSync } = await import('node:child_process');
+const patched = spawnSync(process.execPath, [path.join(ROOT, 'tools/export/patch-share.cjs'), TARGET], { stdio: 'inherit' });
+if (patched.status !== 0) process.exit(patched.status ?? 1);
 console.log(`share folder written to ${TARGET}`);

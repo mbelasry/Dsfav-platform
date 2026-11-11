@@ -77,7 +77,7 @@ Pratique : tests d'abord, contrat d'API et schéma de base modifiés ensemble, t
 
 ## Dossier technique (partie académique)
 
-`docs/academic/00-sommaire.md` donne le plan. Les PDF sont dans `docs/academic/pdf/` (dossier complet : `DSFAV-dossier-technique-complet.pdf`), l'affiche dans `docs/academic/poster/`, le film dans `docs/academic/video/`. Pour régénérer les PDF : `pnpm academic` (nécessite Microsoft Edge et un accès réseau pour Markdown et Mermaid). Certains lots citent des fichiers du dépôt d'origine qui ne figurent pas dans cette copie (environnement de travail, plans, spécifications de pré-développement) : ces renvois décrivent la démarche suivie.
+`docs/academic/00-sommaire.md` donne le plan. Les PDF sont dans `docs/academic/pdf/` (dossier complet : `DSFAV-dossier-technique-complet.pdf`), l'affiche dans `docs/academic/poster/`, le film dans `docs/academic/video/`. Le film se re-rend avec le moteur d'animation de l'auteur (non inclus : son code tiers n'est pas redistribué ici). Pour régénérer les PDF : `pnpm academic` (nécessite Microsoft Edge et un accès réseau pour Markdown et Mermaid). Certains lots citent des fichiers du dépôt d'origine qui ne figurent pas dans cette copie (environnement de travail, plans, spécifications de pré-développement) : ces renvois décrivent la démarche suivie.
 
 ## État
 
