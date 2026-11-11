@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SEEDED_ACCOUNTS,
   decodeSessionToken,
@@ -156,5 +156,26 @@ describe("Session & Role Routing", () => {
 
     expect(decodeSessionToken(noRoleToken)).toBeNull();
     expect(verifySessionToken(noRoleToken)).toBeNull();
+  });
+});
+
+describe("JWT secret in production [AUTHZ-MATRIX]", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("refuses to sign or accept a session when JWT_SECRET is missing in production", async () => {
+    const { signJwt, verifyJwt: verify } = await import("./session");
+    // a token forged with the public development default must not be accepted
+    const forged = signJwt({ sub: "u-admin-001", role: "ADMIN", exp: 4102444800 }, "change-me");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("JWT_SECRET", "");
+    expect(() => signJwt({ sub: "x" })).toThrow(/JWT_SECRET/);
+    expect(verify(forged)).toBeNull();
+  });
+
+  it("keeps the development default outside production", async () => {
+    const { signJwt, verifyJwt: verify } = await import("./session");
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("JWT_SECRET", "");
+    expect(verify(signJwt({ sub: "x" }))).not.toBeNull();
   });
 });

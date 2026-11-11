@@ -97,9 +97,21 @@ const base64UrlDecode = (b64url: string) => {
   return Buffer.from(base64, "base64").toString("utf8");
 };
 
+/**
+ * The signing secret comes from JWT_SECRET. The public development default only exists outside production:
+ * in production a missing secret stops signing and makes verification refuse every token, so a forged cookie
+ * signed with the well-known default can never grant a role.
+ */
+function jwtSecret(): string {
+  const fromEnv = process.env.JWT_SECRET?.trim();
+  if (fromEnv) return fromEnv;
+  if (process.env.NODE_ENV === "production") throw new Error("JWT_SECRET must be set in production");
+  return "change-me";
+}
+
 export function signJwt(
   payload: Record<string, unknown>,
-  secret: string = process.env.JWT_SECRET || "change-me",
+  secret: string = jwtSecret(),
 ): string {
   const header = { alg: "HS256", typ: "JWT" };
   const headB64 = base64UrlEncode(JSON.stringify(header));
@@ -118,9 +130,10 @@ export function signJwt(
 
 export function verifyJwt<T extends Record<string, unknown>>(
   token: string,
-  secret: string = process.env.JWT_SECRET || "change-me",
+  secretOverride?: string,
 ): T | null {
   try {
+    const secret = secretOverride ?? jwtSecret();
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     const [headB64, payloadB64, signature] = parts;
