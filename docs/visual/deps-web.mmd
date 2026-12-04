@@ -3,153 +3,262 @@ flowchart LR
 
 subgraph 0["@"]
 subgraph 1["components"]
-subgraph 2["shared"]
-3["disclaimer"]
+subgraph 2["charts"]
+3["chart-primitives"]
+4["pressure-strip"]
+5["reference-bar-chart"]
+6["session-trend-chart"]
+7["sparkline"]
+8["spectrogram"]
 end
-subgraph 4["shell"]
-5["page-skeleton"]
-6["page-title"]
-7["sidebar"]
+subgraph 9["shared"]
+A["disclaimer"]
+B["patient-nav"]
 end
-subgraph 8["ui"]
-9["card"]
-A["metric-card"]
-B["pill-bars"]
-C["pill-button"]
-D["pressure-gauge"]
-E["progress-pill"]
-F["status-pill"]
+subgraph C["shell"]
+D["page-skeleton"]
+E["page-title"]
+F["sidebar"]
 end
-end
-subgraph G["features"]
-subgraph H["bench"]
-subgraph I["model"]
-J["bench-device"]
-end
-subgraph K["ui"]
-L["bench-client"]
-end
-end
-subgraph M["capture"]
-subgraph N["ui"]
-O["capture-client"]
-end
-end
-subgraph P["devices"]
-subgraph Q["data"]
-R["devices-api"]
-end
-subgraph S["model"]
-T["constants"]
-U["types"]
-end
-subgraph V["ui"]
-W["devices-view"]
+subgraph G["ui"]
+H["card"]
+I["dialog"]
+J["metric-card"]
+K["pill-bars"]
+L["pill-button"]
+M["pressure-gauge"]
+N["progress-pill"]
+O["slider"]
+P["status-pill"]
+Q["tabs"]
+R["toggle-group"]
 end
 end
-subgraph X["patients"]
-subgraph Y["data"]
-Z["patients-api"]
-end
-subgraph 10["model"]
-11["adapters"]
-12["format"]
-13["types"]
-end
-subgraph 14["ui"]
-15["patient-detail"]
-16["patients-list"]
+subgraph S["features"]
+subgraph T["admin"]
+U["admin-pages"]
+subgraph V["data"]
+W["admin-api"]
 end
 end
-subgraph 17["queue"]
-subgraph 18["data"]
-19["queue-api"]
+subgraph X["ai"]
+Y["types"]
 end
-subgraph 1A["model"]
-1B["types"]
-end
-subgraph 1C["ui"]
-1D["dashboard-view"]
+subgraph Z["baseline-history"]
+10["baseline-history-page"]
+subgraph 11["data"]
+12["baseline-history-api"]
 end
 end
-end
-subgraph 1E["libs"]
-subgraph 1F["auth"]
-1G["session"]
-end
-subgraph 1H["clinical"]
-1I["disclaimer"]
-end
-subgraph 1J["env"]
-1K["client"]
-end
-subgraph 1L["http"]
-1M["backend-proxy"]
-1N["fetcher"]
+subgraph 13["bench-history"]
+14["bench-history-page"]
+subgraph 15["data"]
+16["bench-history-api"]
 end
 end
-1O["providers"]
+subgraph 17["bench"]
+subgraph 18["model"]
+19["bench-device"]
 end
-subgraph 1P["@dsfav"]
-1Q["shared-types"]
-end
-subgraph 1R["apps"]
-subgraph 1S["web-nextjs"]
-subgraph 1T["src"]
-1U["app"]
-1V["components"]
-1W["features"]
-1X["libs"]
-1Y["providers"]
-1Z["proxy.ts"]
+subgraph 1A["ui"]
+1B["bench-client"]
 end
 end
+subgraph 1C["capture"]
+subgraph 1D["data"]
+1E["capture-sources"]
 end
-20["crypto"]
-1U-->3
-1U-->C
-1U-->1G
-1U-->6
-1U-->D
-1U-->O
-1U-->5
-1U-->R
-1U-->T
-1U-->U
-1U-->W
-1U-->1M
-1U-->9
-1U-->Z
-1U-->11
-1U-->13
-1U-->15
-1U-->1N
-1U-->16
-1U-->19
-1U-->1B
-1U-->1D
-1U-->7
-1U-->J
-1U-->L
-1U-->1O
-1V-->1I
-1V-->1G
-1W-->1K
-1W-->1N
-1W-->1Q
-1W-->3
-1W-->9
-1W-->C
-1W-->1I
-1W-->F
-1W-->D
-1W-->1G
-1W-->1M
-1W-->A
-1W-->E
-1W-->6
-1W-->B
-1W-->12
-1X-->20
-1X-->1Q
-1Z-->1G
+subgraph 1F["ui"]
+1G["capture-client"]
+end
+end
+subgraph 1H["devices"]
+subgraph 1I["data"]
+1J["devices-api"]
+end
+subgraph 1K["model"]
+1L["constants"]
+1M["format"]
+1N["types"]
+end
+subgraph 1O["ui"]
+1P["devices-view"]
+end
+end
+subgraph 1Q["notes"]
+subgraph 1R["data"]
+1S["notes-api"]
+end
+1T["notes-page"]
+end
+subgraph 1U["patients"]
+subgraph 1V["data"]
+1W["patients-api"]
+end
+subgraph 1X["model"]
+1Y["adapters"]
+1Z["format"]
+20["types"]
+end
+subgraph 21["ui"]
+22["patient-detail"]
+23["patients-list"]
+end
+end
+subgraph 24["queue"]
+subgraph 25["data"]
+26["queue-api"]
+end
+subgraph 27["model"]
+28["types"]
+end
+subgraph 29["ui"]
+2A["dashboard-view"]
+end
+end
+subgraph 2B["settings"]
+subgraph 2C["data"]
+2D["clinical-settings-api"]
+end
+subgraph 2E["ui"]
+2F["clinical-settings"]
+end
+end
+end
+subgraph 2G["libs"]
+subgraph 2H["auth"]
+2I["session"]
+end
+subgraph 2J["clinical"]
+2K["disclaimer"]
+end
+subgraph 2L["env"]
+2M["client"]
+end
+subgraph 2N["format"]
+2O["datetime"]
+end
+subgraph 2P["http"]
+2Q["backend-proxy"]
+2R["fetcher"]
+end
+end
+2S["providers"]
+end
+subgraph 2T["@dsfav"]
+2U["shared-types"]
+end
+subgraph 2V["@tanstack"]
+subgraph 2W["react-table"]
+2X["legacy"]
+end
+end
+subgraph 2Y["apps"]
+subgraph 2Z["api-nestjs"]
+subgraph 30["src"]
+31["common"]
+end
+end
+subgraph 32["web-nextjs"]
+subgraph 33["src"]
+34["app"]
+35["components"]
+36["features"]
+37["libs"]
+38["providers"]
+39["proxy.ts"]
+end
+end
+end
+3A["crypto"]
+subgraph 3B["radix-ui"]
+3C["dialog"]
+3D["slider"]
+3E["tabs"]
+3F["toggle-group"]
+end
+34-->A
+34-->L
+34-->2I
+34-->D
+34-->U
+34-->W
+34-->B
+34-->10
+34-->12
+34-->1W
+34-->1Z
+34-->14
+34-->16
+34-->E
+34-->M
+34-->1E
+34-->1G
+34-->1J
+34-->1L
+34-->1N
+34-->1P
+34-->2Q
+34-->H
+34-->1Y
+34-->20
+34-->22
+34-->2R
+34-->23
+34-->26
+34-->28
+34-->2A
+34-->F
+34-->1S
+34-->1T
+34-->2U
+34-->2D
+34-->2F
+34-->19
+34-->1B
+34-->2S
+35-->K
+35-->P
+35-->2K
+35-->2I
+35-->3C
+35-->3
+35-->3D
+35-->3E
+35-->3F
+36-->E
+36-->2O
+36-->2U
+36-->2I
+36-->2Q
+36-->2R
+36-->A
+36-->B
+36-->2M
+36-->H
+36-->L
+36-->O
+36-->R
+36-->2K
+36-->1N
+36-->20
+36-->P
+36-->Y
+36-->M
+36-->4
+36-->5
+36-->8
+36-->X
+36-->J
+36-->N
+36-->2X
+36-->1Z
+36-->7
+36-->Q
+36-->I
+36-->6
+36-->1M
+37-->31
+37-->3A
+37-->2U
+39-->2I

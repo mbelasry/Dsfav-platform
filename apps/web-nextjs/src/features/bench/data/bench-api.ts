@@ -1,5 +1,4 @@
 import { fetchJson, HttpError } from "@/libs/http/fetcher";
-import { clientEnv } from "@/libs/env/client";
 import type { operations } from "@dsfav/shared-types";
 import { BENCH_GENERIC_ERROR } from "../model/constants";
 import type {
@@ -15,13 +14,13 @@ type CreateMeasurementResponse =
   operations["createMeasurement"]["responses"][201]["content"]["application/json"];
 
 function benchBaseUrl(): string {
-  return `${clientEnv.NEXT_PUBLIC_API_URL.replace(/\/+$/, "")}/bench/sessions`;
+  return "/api/bench/sessions";
 }
 
 export async function createBenchMeasurement(deviceId: string): Promise<string> {
   const body: CreateMeasurementBody = { deviceId, source: "BENCH" };
   const created = await fetchJson<CreateMeasurementResponse>(
-    `${clientEnv.NEXT_PUBLIC_API_URL.replace(/\/+$/, "")}/measurements`,
+    "/api/bench/measurements",
     {
       method: "POST",
       body: JSON.stringify(body),

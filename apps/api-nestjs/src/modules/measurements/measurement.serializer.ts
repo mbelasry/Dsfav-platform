@@ -16,6 +16,7 @@ export function serializeMeasurementResult(row: {
   highLowEnergyRatio: number | null;
   baselineDeviationScore: number | null;
   spectrogramJson?: Prisma.JsonValue;
+  thrillAnalysis?: Prisma.JsonValue | null;
   aiOpinion?: Prisma.JsonValue | null;
 }, dsp?: DspResult) {
   const rejected = row.status === AlertStatus.REJECTED_QUALITY;
@@ -47,12 +48,25 @@ export function serializeMeasurementResult(row: {
       stenosis_ratio: row.highLowEnergyRatio ?? 0,
     },
     stft_preview: dsp?.stft ?? (Array.isArray(row.spectrogramJson) ? row.spectrogramJson : []),
+    ...(dsp?.thrill_analysis !== undefined
+      ? { thrill_analysis: dsp.thrill_analysis }
+      : row.thrillAnalysis
+        ? { thrill_analysis: row.thrillAnalysis }
+        : {}),
     baseline_comparison: {
       deviation_score: deviation ?? 0,
       is_unusual_evolution: row.status === AlertStatus.UNUSUAL_EVOLUTION,
       status: row.status,
       alert_label: row.status ? labels[row.status] : null,
-      clinical_explanation: dsp?.explanation ?? (row.status ? 'Référence en cours de constitution, aucune alerte.' : 'Analyse non réalisée.'),
+      clinical_explanation: dsp?.explanation || (
+        row.status === AlertStatus.BASELINE_BUILDING
+          ? 'Référence en cours de constitution, aucune alerte.'
+          : row.status === AlertStatus.REJECTED_QUALITY
+            ? 'Mesure non exploitable : qualité insuffisante.'
+            : row.status
+              ? `Écart de ${(deviation ?? 0).toFixed(1).replace('.', ',')} σ par rapport à la référence personnelle du patient.`
+              : 'Analyse non réalisée.'
+      ),
       disclaimer: CLINICAL_DISCLAIMER,
     },
     ...(dsp?.aiOpinion ? { aiOpinion: dsp.aiOpinion } : row.aiOpinion ? { aiOpinion: row.aiOpinion } : {}),

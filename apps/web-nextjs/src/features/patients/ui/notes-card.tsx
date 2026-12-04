@@ -59,7 +59,10 @@ export function NotesCard({
       <h2 className="text-[13px] font-medium tracking-wide text-text-label">Notes cliniques</h2>
 
       {notes.length === 0 ? (
-        <p className="text-sm text-text-secondary">Aucune note pour ce patient.</p>
+        <p className="text-sm text-text-secondary">
+          Aucune note pour ce patient.
+          {!canAddNote ? " Les notes cliniques sont rédigées par le néphrologue." : ""}
+        </p>
       ) : (
         <ul className="space-y-3">
           {notes.map((note) => (

@@ -9,15 +9,17 @@ import { armSideLabel, fistulaLabel } from "../model/format";
 import type {
   AddNoteAction,
   FollowUpAction,
+  ImportExternalAction,
   PatientDetailView,
   RebaselineAction,
 } from "../model/types";
 import { DeviationCard } from "./deviation-card";
 import { FistulaMap } from "./fistula-map";
+import { ImportExternalButton } from "./import-external-button";
 import { MetricsGrid } from "./metrics-grid";
 import { NotesCard, type NoteView } from "./notes-card";
+import { PatientLongitudinalView } from "./patient-longitudinal-view";
 import { RebaselineModal } from "./rebaseline-modal";
-import { ReviewStatusPill } from "./review-status-pill";
 import { RmsHistoryChart } from "./rms-history-chart";
 import { SessionsCard } from "./sessions-card";
 import { SynthesisCard } from "./synthesis-card";
@@ -31,6 +33,7 @@ export interface PatientDetailProps {
   onRecordFollowUp?: FollowUpAction;
   onAddNote?: AddNoteAction;
   onRebaseline?: RebaselineAction;
+  onImportLatestExternal?: ImportExternalAction;
 }
 
 export function PatientDetail({
@@ -41,6 +44,7 @@ export function PatientDetail({
   onRecordFollowUp,
   onAddNote,
   onRebaseline,
+  onImportLatestExternal,
 }: PatientDetailProps) {
   const sessionCount = patient.sessions.length;
   const latest = sessionCount > 0 ? patient.sessions[sessionCount - 1]! : null;
@@ -48,7 +52,12 @@ export function PatientDetail({
   const consecutiveAbove =
     thresholdSigma === undefined ? 0 : countConsecutiveAbove(patient.sessions, thresholdSigma);
 
-  const subtitle = `${patient.idPseudo} · ${fistulaLabel(patient.fistulaType)} ${armSideLabel(patient.armSide)} · ${sessionCount} séances`;
+  const subtitle = `${patient.idPseudo} · ${fistulaLabel(patient.fistulaType)} ${armSideLabel(patient.armSide)} · ${sessionCount} séance${sessionCount > 1 ? "s" : ""}`;
+
+  const hasLongitudinalAnalysis = patient.sessions.some(
+    (s) => s.status !== "REJECTED_QUALITY" && Boolean(s.thrillAnalysis),
+  );
+  const showStandaloneSpectrogram = !hasLongitudinalAnalysis;
 
   const notesCard = (
     <NotesCard
@@ -67,7 +76,12 @@ export function PatientDetail({
         subtitle={subtitle}
         actions={
           <>
-            {latest ? <ReviewStatusPill status={latest.status} /> : null}
+            {onImportLatestExternal ? (
+              <ImportExternalButton
+                idPseudo={patient.idPseudo}
+                onImportLatestExternal={onImportLatestExternal}
+              />
+            ) : null}
             {isNephrologist && onRebaseline ? (
               <RebaselineModal idPseudo={patient.idPseudo} onRebaseline={onRebaseline} />
             ) : null}
@@ -118,7 +132,10 @@ export function PatientDetail({
         <Tabs defaultValue="trend" className="space-y-4">
           <TabsList aria-label="Détails du suivi" className="max-w-full overflow-x-auto">
             <TabsTrigger value="trend">Tendance</TabsTrigger>
-            <TabsTrigger value="spectrogram">Spectrogramme</TabsTrigger>
+            <TabsTrigger value="longitudinal">Analyse du signal (6 vues)</TabsTrigger>
+            {showStandaloneSpectrogram ? (
+              <TabsTrigger value="spectrogram">Spectrogramme</TabsTrigger>
+            ) : null}
             <TabsTrigger value="sessions">{`Séances (${sessionCount})`}</TabsTrigger>
             <TabsTrigger value="notes">{`Notes (${notes?.length ?? 0})`}</TabsTrigger>
           </TabsList>
@@ -140,22 +157,28 @@ export function PatientDetail({
             </div>
           </TabsContent>
 
-          <TabsContent value="spectrogram" forceMount className="data-[state=inactive]:hidden">
-            {exploitable ? (
-              <Card className="space-y-3">
-                <Spectrogram
-                  matrix={exploitable.stftPreview}
-                  dominantFreqHz={exploitable.peakFreqHz}
-                  height={240}
-                  title="Spectrogramme de la dernière séance valide (temps / fréquence)"
-                />
-              </Card>
-            ) : (
-              <Card>
-                <p className="text-sm text-text-secondary">Aucune séance valide à analyser pour le moment.</p>
-              </Card>
-            )}
+          <TabsContent value="longitudinal" forceMount className="data-[state=inactive]:hidden">
+            <PatientLongitudinalView sessions={patient.sessions} />
           </TabsContent>
+
+          {showStandaloneSpectrogram ? (
+            <TabsContent value="spectrogram" forceMount className="data-[state=inactive]:hidden">
+              {exploitable ? (
+                <Card className="space-y-3">
+                  <Spectrogram
+                    matrix={exploitable.stftPreview}
+                    dominantFreqHz={exploitable.peakFreqHz}
+                    height={240}
+                    title="Spectrogramme de la dernière séance valide (temps / fréquence)"
+                  />
+                </Card>
+              ) : (
+                <Card>
+                  <p className="text-sm text-text-secondary">Aucune séance valide à analyser pour le moment.</p>
+                </Card>
+              )}
+            </TabsContent>
+          ) : null}
 
           <TabsContent value="sessions" forceMount className="data-[state=inactive]:hidden">
             <SessionsCard sessions={patient.sessions} />

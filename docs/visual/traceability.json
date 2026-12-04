@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07T23:55:32.606Z",
+  "generatedAt": "2026-11-12T21:26:25.253Z",
   "junitFiles": [
     "reports/junit/api.xml",
     "reports/junit/dsp.xml",
@@ -9,15 +9,15 @@
   ],
   "totals": {
     "rows": 26,
-    "PASS": 26,
+    "PASS": 25,
     "FAIL": 0,
-    "MISSING": 0,
+    "MISSING": 1,
     "testcases": {
-      "total": 182,
-      "passed": 181,
+      "total": 419,
+      "passed": 411,
       "failed": 0,
-      "skipped": 1,
-      "untagged": 76
+      "skipped": 8,
+      "untagged": 107
     }
   },
   "rows": [
@@ -29,10 +29,20 @@
       "milestone": "M2, M5",
       "provenBy": "G1, E2E capture normale with simulator",
       "status": "PASS",
-      "passed": 30,
+      "passed": 40,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "Application wiring [UC1] [UC1] boots real modules, serves health, sync body, and capture WebSocket Application wiring [UC1] [UC1] boots real modules, serves health, sync body, and capture WebSocket",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Capture relay (e2e) [UC1] relays the simulator frames and keeps the stored measurement reachable through the API Capture relay (e2e) [UC1] relays the simulator frames and keeps the stored measurement reachable through the API",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "tests.golden.test_golden test_g1_uc1_uc6_normal_matches_baseline",
           "file": "dsp.xml",
@@ -139,6 +149,16 @@
           "result": "passed"
         },
         {
+          "name": "src/features/capture/data/capture-sources.test.ts capture sources [UC1] [UC5] > maps an API patient to the picker model with the baseline state",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/data/capture-sources.test.ts capture sources [UC1] [UC5] > marks a device connected only when it was seen in the last 2 minutes",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 2 (stable pressure gate, live capture lifecycle) > [UC1] live capture sends captureStart and captureDone on the capture socket",
           "file": "web.xml",
           "result": "passed"
@@ -169,6 +189,26 @@
           "result": "passed"
         },
         {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC2] the start/stop bar stays reachable: sticky at the bottom of the viewport",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] measurement progress is a real progressbar with a text value",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] the pre-measurement checklist is calm chrome: a neutral surface, no yellow card",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] an offline registered device keeps its facts next to the explanation, no empty void",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] live start failure shows the French error and a Réessayer button, staying pre-capture",
           "file": "web.xml",
           "result": "passed"
@@ -180,6 +220,16 @@
         },
         {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] sample RMS and frequency values appear only in the labelled demo mode",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] [UC5] live-signal renders axes, grid, legend and the idle message without any frames; the verbose sentence is sr-only",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] [UC2] live-signal reserves 48px left margin and 24px bottom margin, and freeze button sits in top header",
           "file": "web.xml",
           "result": "passed"
         }
@@ -196,7 +246,7 @@
       "milestone": "M2, M5",
       "provenBy": "Unit test of gate table (every zone and boundary), E2E low/high pressure",
       "status": "PASS",
-      "passed": 22,
+      "passed": 41,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -226,6 +276,11 @@
           "result": "passed"
         },
         {
+          "name": "Capture relay (e2e) [UC2] refuses a start under 2.5 kPa and above 9.0 kPa with distinct messages Capture relay (e2e) [UC2] refuses a start under 2.5 kPa and above 9.0 kPa with distinct messages",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
           "name": "tests.golden.test_golden test_g5_uc2_pressure_out_of_range[1.8]",
           "file": "dsp.xml",
           "result": "passed"
@@ -246,12 +301,62 @@
           "result": "passed"
         },
         {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SessionTrendChart [UC8] > [UC8] renders trend chart with French title, baseline line, and points count",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SessionTrendChart [UC8] > [UC8] handles multiple sessions on the same date with distinct times or one label per day, at most 6 labels",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > Sparkline [UC8] > [UC8] renders accessible sparkline with formatted values",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > Sparkline [UC8] > [UC8] sparkline uses sensible y-domain starting at 0 for energy/pressure and renders baseline line with lighter stroke",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > ReferenceBarChart [UC8] > [UC8] renders value vs baseline comparison with units and French format",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SpectrogramChart [UC8] > [UC8] renders spectrogram with energy legend and frequency axis",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] renders optimal zone status in French",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] displays blocked message below 2.5 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] displays compression risk message above 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] PressureGauge places the knob in the right zone for 1.8, 2.7, 4.8, 8.7, 10.2 kPa",
           "file": "web.xml",
           "result": "passed"
         },
         {
           "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] PressureGauge reads pressure zones from props (config), not constants",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/ui/pressure-gauge.test.tsx PressureGauge component > [UC2] stacks active zone label and recommended range on two separate lines",
           "file": "web.xml",
           "result": "passed"
         },
@@ -286,7 +391,37 @@
           "result": "passed"
         },
         {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC2] the start/stop bar stays reachable: sticky at the bottom of the viewport",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] measurement progress is a real progressbar with a text value",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] the pre-measurement checklist is calm chrome: a neutral surface, no yellow card",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture-polish.test.tsx Capture page polish [UC1] [UC2] > [UC1] an offline registered device keeps its facts next to the explanation, no empty void",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC2] start button disabled with reason text below 2.5 kPa and above 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC2] each pressure zone shows its French state and matching color",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC2] capture can be started and completed using only the keyboard",
           "file": "web.xml",
           "result": "passed"
         },
@@ -309,6 +444,16 @@
           "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 2 (stable pressure gate, TO_CONFIRM neutrality, live mode data) > [UC2] start stays disabled until 1,0 s of continuous valid pressure and resets on pressure loss",
           "file": "web.xml",
           "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] [UC2] live-signal reserves 48px left margin and 24px bottom margin, and freeze button sits in top header",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC2] pressure strip shows the 3.0 to 8.5 kPa band; blocked state text below 2.5 and above 9.0",
+          "file": "web.xml",
+          "result": "passed"
         }
       ],
       "goldenTests": [
@@ -323,7 +468,7 @@
       "milestone": "M5",
       "provenBy": "E2E retry loop, 3 failures end as non exploitable",
       "status": "PASS",
-      "passed": 2,
+      "passed": 6,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -333,7 +478,27 @@
           "result": "passed"
         },
         {
+          "name": "Measurements [UC6] [UC3] [UC6] create INIT measurement then upload simulator capture through the fake DSP Measurements [UC6] [UC3] [UC6] create INIT measurement then upload simulator capture through the fake DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC3] rejected result shows « Mesure à refaire » and the cause; after 3 rejections « non exploitable »",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC3] ARTIFACT and PRESSURE rejections show a translated cause and attempts one to three",
           "file": "web.xml",
           "result": "passed"
         }
@@ -348,7 +513,7 @@
       "milestone": "M2",
       "provenBy": "G3, G4",
       "status": "PASS",
-      "passed": 9,
+      "passed": 11,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -364,6 +529,11 @@
         },
         {
           "name": "capture gate (server side) [UC4] names PRESSURE when an out-of-window pressure costs more clean time than motion capture gate (server side) [UC4] names PRESSURE when an out-of-window pressure costs more clean time than motion",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Capture relay (e2e) [UC4] keeps a short motion burst (masked epochs) and rejects a heavy one as ARTIFACT Capture relay (e2e) [UC4] keeps a short motion burst (masked epochs) and rejects a heavy one as ARTIFACT",
           "file": "api.xml",
           "result": "passed"
         },
@@ -396,6 +566,11 @@
           "name": "tests.test_protocol.TestScenarios test_g4_uc4_scenario_motion_heavy_fifteen_seconds_of_motion",
           "file": "sim.xml",
           "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC4] motion epochs above 0.08 g draw the mask element for those seconds",
+          "file": "web.xml",
+          "result": "passed"
         }
       ],
       "goldenTests": [
@@ -411,12 +586,82 @@
       "milestone": "M3",
       "provenBy": "API test: unknown ID asks confirmation; DB scan finds no PII columns",
       "status": "PASS",
-      "passed": 4,
+      "passed": 19,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] GET /patients/PT-CAS-9277 -> 404 with code PATIENT_UNKNOWN Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] GET /patients/PT-CAS-9277 -> 404 with code PATIENT_UNKNOWN",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] POST /patients creates it with fistulaType and armSide from the body Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] POST /patients creates it with fistulaType and armSide from the body",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] GET /patients/PT-CAS-9277 now returns the newly created patient Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] GET /patients/PT-CAS-9277 now returns the newly created patient",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot directly look up a patient -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot directly look up a patient -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot directly look up a patient -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot directly look up a patient -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nurse can directly look up a patient -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nurse can directly look up a patient -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can directly look up a patient -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can directly look up a patient -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] invalid patient DTO fields are rejected Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [UC5] invalid patient DTO fields are rejected",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] GET /patients returns patient summaries including baseline state and lastStatus Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] GET /patients returns patient summaries including baseline state and lastStatus",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can view patient queue -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can view patient queue -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot view patient queue -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot view patient queue -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot view patient queue -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot view patient queue -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/data/capture-sources.test.ts capture sources [UC1] [UC5] > maps an API patient to the picker model with the baseline state",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/data/capture-sources.test.ts capture sources [UC1] [UC5] > marks a device connected only when it was seen in the last 2 minutes",
           "file": "web.xml",
           "result": "passed"
         },
@@ -434,6 +679,11 @@
           "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 2 (stable pressure gate, TO_CONFIRM neutrality, live mode data) > [UC5] live mode starts with no fabricated patient or device data; demo data is labelled",
           "file": "web.xml",
           "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC1] [UC5] live-signal renders axes, grid, legend and the idle message without any frames; the verbose sentence is sr-only",
+          "file": "web.xml",
+          "result": "passed"
         }
       ],
       "goldenTests": []
@@ -446,12 +696,32 @@
       "milestone": "M2",
       "provenBy": "G1, G2, G8",
       "status": "PASS",
-      "passed": 7,
+      "passed": 11,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
           "name": "DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC6] create INIT measurement then upload simulator capture through the fake DSP Measurements [UC6] [UC3] [UC6] create INIT measurement then upload simulator capture through the fake DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Real DSP upload [UC6] [UC6] processes simulator capture with real DSP Real DSP upload [UC6] [UC6] processes simulator capture with real DSP",
           "file": "api.xml",
           "result": "passed"
         },
@@ -501,10 +771,15 @@
       "milestone": "M2, M3",
       "provenBy": "G6, G7, lifecycle tests (build plan section 6)",
       "status": "PASS",
-      "passed": 5,
+      "passed": 34,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "measurement result contract [UC7] returns optional AI opinion unchanged when present measurement result contract [UC7] returns optional AI opinion unchanged when present",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "baseline lifecycle [UC7] accepted sessions build and lock the baseline after three baseline lifecycle [UC7] accepted sessions build and lock the baseline after three",
           "file": "api.xml",
@@ -513,6 +788,71 @@
         {
           "name": "baseline lifecycle [UC7] rejected attempts do not count and locked baselines stay locked baseline lifecycle [UC7] rejected attempts do not count and locked baselines stay locked",
           "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline Measurements [UC6] [UC3] [UC3] [UC7] INIT and ABANDONED rows stay out of results and do not count toward baseline",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_uc9_pipeline_rule_fields_match_with_ai_on_and_off",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_ai_features_include_spectral_width_and_evidence",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_normality_returns_distance_and_top_feature_evidence",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_classifier_is_deterministic_and_records_synthetic_label",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_classifier_reports_evidence_and_gracefully_disables_missing_model",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_uc9_rule_status_is_byte_identical_with_ai_enabled_or_disabled",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_ai_opinion_is_absent_while_baseline_is_building",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_missing_model_leaves_result_without_ai_output",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_retrain test_uc7_retrain_is_deterministic",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_retrain test_uc7_retrain_rejects_personal_data_csv",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_retrain test_uc7_validate_model_fails_below_bar",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_retrain test_uc7_validate_model_passes_above_bar",
+          "file": "dsp.xml",
           "result": "passed"
         },
         {
@@ -526,7 +866,82 @@
           "result": "passed"
         },
         {
+          "name": "src/features/ai/ui/ai-opinion-card.test.tsx AiOpinionCard > [UC7] renders nothing when the opinion is absent or baseline is building",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/ai/ui/ai-opinion-card.test.tsx AiOpinionCard > [UC7] [DISCLAIMER] shows evidence before level and the exact disclaimer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] lists the patients as links and marks the current one",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] shows each version with its state in words, reason and readable dates",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] empty state explains what a version is",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen and ResultCard TDD tests > [UC7] BASELINE_BUILDING result shows « Référence n/3 » and no comparison",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC9] shows the Avis complémentaire card with its evidence when an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > hides the card when no opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC7] hides the card while the baseline is building, even if an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer on the result card with the AI card shown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC7] while the baseline is building it says so instead of comparing",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC8] shows the Avis complémentaire card for the latest session when it carries an opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > hides the card when the latest session has no opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC7] hides the card while the latest session is BASELINE_BUILDING",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer with the AI card shown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC7] BASELINE_BUILDING shows Référence n/3 with no comparison and no alert",
           "file": "web.xml",
           "result": "passed"
         }
@@ -544,7 +959,7 @@
       "milestone": "M3, M5",
       "provenBy": "API history test, E2E patient page, empty history",
       "status": "PASS",
-      "passed": 7,
+      "passed": 38,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -554,7 +969,107 @@
           "result": "passed"
         },
         {
+          "name": "PatientsService history reads [AUTHZ-MATRIX] [UC8] lists follow-up intents with only the patient pseudonym PatientsService history reads [AUTHZ-MATRIX] [UC8] lists follow-up intents with only the patient pseudonym",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "patient notes [UC8] returns notes newest first for a patient patient notes [UC8] returns notes newest first for a patient",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "patient notes [UC8] GET /patients/{idPseudo}/notes rejects an intern with 403 patient notes [UC8] GET /patients/{idPseudo}/notes rejects an intern with 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/app/(clinic)/dashboard/page.test.tsx [UC8] clinic page Suspense fallbacks > shows the loading fallback on all four routes before request data resolves",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SessionTrendChart [UC8] > [UC8] renders trend chart with French title, baseline line, and points count",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SessionTrendChart [UC8] > [UC8] handles multiple sessions on the same date with distinct times or one label per day, at most 6 labels",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > Sparkline [UC8] > [UC8] renders accessible sparkline with formatted values",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > Sparkline [UC8] > [UC8] sparkline uses sensible y-domain starting at 0 for energy/pressure and renders baseline line with lighter stroke",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > ReferenceBarChart [UC8] > [UC8] renders value vs baseline comparison with units and French format",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > SpectrogramChart [UC8] > [UC8] renders spectrogram with energy legend and frequency axis",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] renders optimal zone status in French",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] displays blocked message below 2.5 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/charts/charts.test.tsx Medical Chart Components [UC8] [UC2] > PressureStrip [UC2] > [UC2] displays compression risk message above 9.0 kPa",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page workspace layout [UC8] > [UC8] lists the patients as links, the selected one marked as current",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page workspace layout [UC8] > [UC8] the timeline can be filtered to notes or follow-up intents",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page composer and dates [UC8] > [UC8] a nephrologist can write a note for the selected patient",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page composer and dates [UC8] > [UC8] without the add-note action (read-only role) no composer is shown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page composer and dates [UC8] > [UC8] dates are readable, never raw ISO strings",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page > [UC8] shows the selected patient's notes and follow-up intents",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/notes/notes-page.test.tsx Notes page > [UC8] shows empty state with hint to add note from patient page when patient has no notes",
           "file": "web.xml",
           "result": "passed"
         },
@@ -565,6 +1080,26 @@
         },
         {
           "name": "src/features/patients/model/adapters.test.ts toPatientDetailView > [UC8] still maps the nested contract shape",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC8] shows the Avis complémentaire card for the latest session when it carries an opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > hides the card when the latest session has no opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC7] hides the card while the latest session is BASELINE_BUILDING",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer with the AI card shown",
           "file": "web.xml",
           "result": "passed"
         },
@@ -582,6 +1117,41 @@
           "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] renders the notes loaded from the API and records a new note",
           "file": "web.xml",
           "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] history chart: renders N points with axis labels, dates in French, baseline line, accessible table with the same values",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC8] metric tile change badges and status pills use whitespace-nowrap and single-line formatting",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail layout [UC8] [UC9] > [UC9] shows the interactive fistula map with the latest valid values",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail layout [UC8] [UC9] > [UC8] groups trend, spectrogram, sessions and notes in tabs so the page stays short",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/dashboard-view.test.tsx DashboardView > [UC8] status filter shows only matching queue rows",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/queue-board.test.tsx QueueBoard summary tiles [UC8] [UC9] > shows the count of today's queue per status",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/queue-board.test.tsx QueueBoard summary tiles [UC8] [UC9] > filters the table when a tile is pressed and clears the filter when pressed again",
+          "file": "web.xml",
+          "result": "passed"
         }
       ],
       "goldenTests": []
@@ -594,7 +1164,7 @@
       "milestone": "M2, M5",
       "provenBy": "G7, E2E unusual evolution",
       "status": "PASS",
-      "passed": 8,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -604,8 +1174,28 @@
           "result": "passed"
         },
         {
+          "name": "tests.ai.test_ai test_uc7_uc9_pipeline_rule_fields_match_with_ai_on_and_off",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.ai.test_ai test_uc7_uc9_rule_status_is_byte_identical_with_ai_enabled_or_disabled",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
           "name": "tests.golden.test_golden test_g7_uc9_threshold_equality_and_adjacent_values",
           "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_synth test_uc9_progressive_four_week_scenario_escalates_after_two_abnormal_sessions",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol test_uc9_cli_progressive_four_weeks_emits_four_synthetic_captures",
+          "file": "sim.xml",
           "result": "passed"
         },
         {
@@ -615,6 +1205,61 @@
         },
         {
           "name": "src/features/capture/ui/capture.test.tsx Capture screen rework 3 (measurement creation, neutral TO_CONFIRM header, live data honesty) > [UC9] TO_CONFIRM header is the neutral confirmation line, never « Mesure correcte »",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC9] shows the Avis complémentaire card with its evidence when an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > hides the card when no opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC7] hides the card while the baseline is building, even if an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer on the result card with the AI card shown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] offers four zones and starts on the anastomosis with the latest peak frequency",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] choosing a zone from the chips updates the panel with that zone's measure",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] clicking the drawing itself selects the zone",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] the artery is drawn for reference and says it is not measured",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC7] while the baseline is building it says so instead of comparing",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] with no valid session it shows a clear empty state",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/fistula-map.test.tsx FistulaMap [UC9] > [UC9] the drawing is mirrored for a right arm and has a text alternative",
           "file": "web.xml",
           "result": "passed"
         },
@@ -629,12 +1274,27 @@
           "result": "passed"
         },
         {
-          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail > [UC9] BASELINE_BUILDING shows Référence n/3 with no comparison and no alert",
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail layout [UC8] [UC9] > [UC9] shows the interactive fistula map with the latest valid values",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail.test.tsx PatientDetail layout [UC8] [UC9] > [UC8] groups trend, spectrogram, sessions and notes in tabs so the page stays short",
           "file": "web.xml",
           "result": "passed"
         },
         {
           "name": "src/features/queue/ui/dashboard-view.test.tsx DashboardView > [UC9] queue rows keep UNUSUAL_EVOLUTION on the amber pill only",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/queue-board.test.tsx QueueBoard summary tiles [UC8] [UC9] > shows the count of today's queue per status",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/queue/ui/queue-board.test.tsx QueueBoard summary tiles [UC8] [UC9] > filters the table when a tile is pressed and clears the filter when pressed again",
           "file": "web.xml",
           "result": "passed"
         }
@@ -651,10 +1311,55 @@
       "milestone": "M7",
       "provenBy": "Bench session API tests",
       "status": "PASS",
-      "passed": 13,
+      "passed": 22,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "bench concordance (pedagogical indicator) [UC10] [UC11] computes a concordance report from labelled synthetic CSV fixtures bench concordance (pedagogical indicator) [UC10] [UC11] computes a concordance report from labelled synthetic CSV fixtures",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC10] full bench flow stores a BenchSession with source BENCH and no patient Training bench API [UC10] full bench flow stores a BenchSession with source BENCH and no patient",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC10] every bench response carries « Simulation sur banc, pas de donnée patient » Training bench API [UC10] every bench response carries « Simulation sur banc, pas de donnée patient »",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC10] rejects invalid bench settings and unknown sessions Training bench API [UC10] rejects invalid bench settings and unknown sessions",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC10] [UC11] imports synthetic CSV and returns its concordance report Training bench API [UC10] [UC11] imports synthetic CSV and returns its concordance report",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue Measurements [UC6] [UC3] [UC8] [UC10] bench sessions (no patient) never appear in the patient triage queue",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] summarises sessions: total, revealed, waiting",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] never shows concordance before the reveal and reads dates humanly",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] empty state says how a session starts",
+          "file": "web.xml",
+          "result": "passed"
+        },
         {
           "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC10] step 1 configures the bench and initializes a session",
           "file": "web.xml",
@@ -731,12 +1436,57 @@
       "milestone": "M7",
       "provenBy": "Reveal-refused test, concordance unit tests",
       "status": "PASS",
-      "passed": 6,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
+          "name": "bench concordance (pedagogical indicator) [UC10] [UC11] computes a concordance report from labelled synthetic CSV fixtures bench concordance (pedagogical indicator) [UC10] [UC11] computes a concordance report from labelled synthetic CSV fixtures",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC11] capture before palpation -> 409 « Décrivez d’abord votre palpation » and no objective data Training bench API [UC11] capture before palpation -> 409 « Décrivez d’abord votre palpation » and no objective data",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC11] concurrent captures claim one measurement atomically Training bench API [UC11] concurrent captures claim one measurement atomically",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC11] concurrent palpations preserve the first locked answer Training bench API [UC11] concurrent palpations preserve the first locked answer",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [UC10] [UC11] imports synthetic CSV and returns its concordance report Training bench API [UC10] [UC11] imports synthetic CSV and returns its concordance report",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] summarises sessions: total, revealed, waiting",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] never shows concordance before the reveal and reads dates humanly",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench-history/bench-history-page.test.tsx Bench history page [UC10] [UC11] > [UC11] empty state says how a session starts",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] the reveal action stays unavailable until the palpation is locked",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [UC11] bench reveal stays hidden until the palpation answer is saved",
           "file": "web.xml",
           "result": "passed"
         },
@@ -776,12 +1526,42 @@
       "milestone": "M6",
       "provenBy": "Sync idempotency, cross-device baseline continuity, fault injection",
       "status": "PASS",
-      "passed": 4,
+      "passed": 13,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
+          "name": "device sync summary and retry [UC12] device summary exposes lastSyncAt, failedCount, and cross-device continuity device sync summary and retry [UC12] device summary exposes lastSyncAt, failedCount, and cross-device continuity",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
           "name": "DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP DSP request contract [UC6] [UC12] validates the binary header and sends inverse device gain to the DSP",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] POST /devices/sync with the same idempotencyKey twice -> one row, second call returns the existing result Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] POST /devices/sync with the same idempotencyKey twice -> one row, second call returns the existing result",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] unknown device serial -> per-item FAILED, nothing stored Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] unknown device serial -> per-item FAILED, nothing stored",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] malformed raw_b64 -> per-item FAILED, nothing stored Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] malformed raw_b64 -> per-item FAILED, nothing stored",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] sync batch over 50 items -> 400 SYNC_BATCH_TOO_LARGE Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] sync batch over 50 items -> 400 SYNC_BATCH_TOO_LARGE",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] patient measured on UNIT-03 then UNIT-04 -> same baseline continues, gain applied per device Devices fleet, calibration and idempotent sync (e2e) Idempotent sync [UC12] [UC12] patient measured on UNIT-03 then UNIT-04 -> same baseline continues, gain applied per device",
           "file": "api.xml",
           "result": "passed"
         },
@@ -791,12 +1571,27 @@
           "result": "passed"
         },
         {
-          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] a failed sync says the sessions stay on the device and offers no fake retry",
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] lists the patients as links and marks the current one",
           "file": "web.xml",
           "result": "passed"
         },
         {
-          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] shows how the patient baseline continues across devices",
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] shows each version with its state in words, reason and readable dates",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/baseline-history/baseline-history-page.test.tsx Baseline history page [UC7] [UC12] > [UC12] empty state explains what a version is",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] shows failed sync items in amber",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC12] shows continuity counts from the device summary",
           "file": "web.xml",
           "result": "passed"
         }
@@ -811,10 +1606,15 @@
       "milestone": "M5, M8",
       "provenBy": "Simulator low battery, firmware ADC check",
       "status": "PASS",
-      "passed": 13,
+      "passed": 23,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "AuditService [UC13] limit and cursor give disjoint pages, newest first AuditService [UC13] limit and cursor give disjoint pages, newest first",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "capture gate (server side) [UC13] refuses a critical battery with the exact « Batterie à 12 % » message capture gate (server side) [UC13] refuses a critical battery with the exact « Batterie à 12 % » message",
           "file": "api.xml",
@@ -822,6 +1622,11 @@
         },
         {
           "name": "capture gate (server side) [UC13] lets a low battery start with a warning only capture gate (server side) [UC13] lets a low battery start with a warning only",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Capture relay (e2e) [UC13] refuses a 12 % battery and only warns a 17 % battery Capture relay (e2e) [UC13] refuses a 12 % battery and only warns a 17 % battery",
           "file": "api.xml",
           "result": "passed"
         },
@@ -843,6 +1648,41 @@
         {
           "name": "tests.test_protocol.TestCli test_uc13_cli_headless_capture_dry_run_allows_missing_password",
           "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/admin-pages.test.tsx Audit filters [UC13] > [UC13] category chips filter the log and show French event names",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/admin-pages.test.tsx Audit filters [UC13] > [UC13] dates show day, month, year and time, not raw ISO",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/admin-pages.test.tsx Admin pages > [UC13] audit log displays 50 rows from a 120-row list, shows total shown, and loads more via cursor",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [UC13] translates known actions to French with a category, and keeps unknown codes readable",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [UC13] translates roles and entities",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [PSEUDO-SCAN] details are shown as readable label and value pairs",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > formats a date and time with the year, in the local zone",
+          "file": "web.xml",
           "result": "passed"
         },
         {
@@ -879,6 +1719,11 @@
           "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC13] shows configuration unavailable and applies no thresholds without an active config",
           "file": "web.xml",
           "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [UC13] with 120 events only 10 render for the selected device and Voir tout expands the list",
+          "file": "web.xml",
+          "result": "passed"
         }
       ],
       "goldenTests": []
@@ -891,10 +1736,20 @@
       "milestone": "M6",
       "provenBy": "Under random connection drops and duplicate sends, stored sessions equal accepted captures",
       "status": "PASS",
-      "passed": 4,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "device sync summary and retry [NO-LOSS] retry of a FAILED sync item processes the reserved measurement once device sync summary and retry [NO-LOSS] retry of a FAILED sync item processes the reserved measurement once",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) [NO-LOSS] property [NO-LOSS] random captures with random connection drops and duplicate sends -> stored sessions == accepted captures Devices fleet, calibration and idempotent sync (e2e) [NO-LOSS] property [NO-LOSS] random captures with random connection drops and duplicate sends -> stored sessions == accepted captures",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "tests.test_protocol.TestScenarios test_no_loss_scenario_drop_connection_at_14_seconds",
           "file": "sim.xml",
@@ -906,12 +1761,22 @@
           "result": "passed"
         },
         {
-          "name": "src/libs/offline/queue.test.ts offline queue > [NO-LOSS] keeps an item until the server acknowledges",
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [NO-LOSS] resumes the stored measurementId after reload without creating another measurement",
           "file": "web.xml",
           "result": "passed"
         },
         {
-          "name": "src/libs/offline/queue.test.ts offline queue > [NO-LOSS] never deletes FAILED items and keeps the last error",
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [NO-LOSS] keeps the measurementId and asks for re-login when resume lookup returns 401",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/hooks/use-capture-socket.test.ts useCaptureSocket rework 3 (measurement creation, live data honesty) > [NO-LOSS] keeps the measurement when the capture socket reports an expired session",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/lib/session-resume.test.ts capture session resume > [NO-LOSS] restores the same measurementId without creating another measurement",
           "file": "web.xml",
           "result": "passed"
         }
@@ -925,10 +1790,20 @@
       "milestone": "M3",
       "provenBy": "Schema and API responses contain no name, CIN or birth-date fields",
       "status": "PASS",
-      "passed": 5,
+      "passed": 17,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "UsersService [PSEUDO-SCAN] returns role and status only UsersService [PSEUDO-SCAN] returns role and status only",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "bench CSV import [PSEUDO-SCAN] rejects any personal-data column bench CSV import [PSEUDO-SCAN] rejects any personal-data column",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma schema contains no forbidden field name [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] Prisma schema contains no forbidden field name",
           "file": "api.xml",
@@ -953,6 +1828,56 @@
           "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory Prisma schema with forbidden field name firstName [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner fails on in-memory Prisma schema with forbidden field name firstName",
           "file": "api.xml",
           "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] seed.ts and DSFAV_FIXTURE.md contain no personal-data fields [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] seed.ts and DSFAV_FIXTURE.md contain no personal-data fields",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner detects PII leaked in simulated fixtures, logs and error bodies [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] scanner detects PII leaked in simulated fixtures, logs and error bodies",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "[PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] API error responses and logs during capture contain no personal data [PSEUDO-SCAN] No PII field names in schema or API contract [PSEUDO-SCAN] API error responses and logs during capture contain no personal data",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [PSEUDO-SCAN] refuses personal-data columns in imported bench CSV Training bench API [PSEUDO-SCAN] refuses personal-data columns in imported bench CSV",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/admin-pages.test.tsx Admin pages > [PSEUDO-SCAN] audit rows expose actor role and sanitized calibration details only",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/admin-pages.test.tsx Admin pages > [PSEUDO-SCAN] user list renders role and status without account identifiers",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [UC13] translates known actions to French with a category, and keeps unknown codes readable",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [UC13] translates roles and entities",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > [PSEUDO-SCAN] details are shown as readable label and value pairs",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/admin/audit-labels.test.ts audit labels [UC13] [PSEUDO-SCAN] > formats a date and time with the year, in the local zone",
+          "file": "web.xml",
+          "result": "passed"
         }
       ]
     },
@@ -964,7 +1889,7 @@
       "milestone": "M3, M5",
       "provenBy": "Every clinical API response and every page with a measurement contains the exact disclaimer string",
       "status": "PASS",
-      "passed": 8,
+      "passed": 17,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -984,6 +1909,11 @@
           "result": "passed"
         },
         {
+          "name": "src/features/ai/ui/ai-opinion-card.test.tsx AiOpinionCard > [UC7] [DISCLAIMER] shows evidence before level and the exact disclaimer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/bench/ui/bench.test.tsx Training bench screen TDD tests > [DISCLAIMER] the mandatory disclaimer is visible on the bench screen",
           "file": "web.xml",
           "result": "passed"
@@ -994,7 +1924,47 @@
           "result": "passed"
         },
         {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC9] shows the Avis complémentaire card with its evidence when an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > hides the card when no opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [UC7] hides the card while the baseline is building, even if an opinion is present",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/capture/ui/result-card-ai.test.tsx ResultCard AI second opinion [UC7] [UC9] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer on the result card with the AI card shown",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
           "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [DISCLAIMER] devices screen shows the verbatim clinical disclaimer",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC8] shows the Avis complémentaire card for the latest session when it carries an opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > hides the card when the latest session has no opinion",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [UC7] hides the card while the latest session is BASELINE_BUILDING",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/patients/ui/patient-detail-ai.test.tsx PatientDetail AI second opinion [UC7] [UC8] [DISCLAIMER] > [DISCLAIMER] keeps exactly one verbatim disclaimer with the AI card shown",
           "file": "web.xml",
           "result": "passed"
         },
@@ -1017,23 +1987,448 @@
       "level": "integration",
       "milestone": "M3",
       "provenBy": "One test per row of the roles table",
-      "status": "PASS",
-      "passed": 5,
+      "status": "MISSING",
+      "passed": 85,
       "failed": 0,
-      "skipped": 0,
+      "skipped": 8,
       "tests": [
+        {
+          "name": "AuditService [AUTHZ-MATRIX] filters audit rows by action, entity, and date AuditService [AUTHZ-MATRIX] filters audit rows by action, entity, and date",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "clinical threshold proposals [AUTHZ-MATRIX] applies a proposal only through nephrologist approval and records an audit event clinical threshold proposals [AUTHZ-MATRIX] applies a proposal only through nephrologist approval and records an audit event",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "device sync summary and retry [AUTHZ-MATRIX] sync retry route is nurse-only device sync summary and retry [AUTHZ-MATRIX] sync retry route is nurse-only",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "PatientsService history reads [AUTHZ-MATRIX] [UC8] lists follow-up intents with only the patient pseudonym PatientsService history reads [AUTHZ-MATRIX] [UC8] lists follow-up intents with only the patient pseudonym",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "PatientsService history reads [AUTHZ-MATRIX] returns baseline versions with lock dates, reasons, status, and idPseudo only PatientsService history reads [AUTHZ-MATRIX] returns baseline versions with lock dates, reasons, status, and idPseudo only",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Training bench API [AUTHZ-MATRIX] intern trains, nephrologist reads, nurse and admin are refused Training bench API [AUTHZ-MATRIX] intern trains, nephrologist reads, nurse and admin are refused",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Capture relay (e2e) [AUTHZ-MATRIX] closes a capture socket without a valid session token Capture relay (e2e) [AUTHZ-MATRIX] closes a capture socket without a valid session token",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] enumerates real AppModule routes and verifies token gate and role access for EVERY route Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] enumerates real AppModule routes and verifies token gate and role access for EVERY route",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] PrismaService runs real SQL against the seeded database Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] PrismaService runs real SQL against the seeded database",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] wrong password -> 401 with message_fr and code INVALID_CREDENTIALS Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] [AUTHZ-MATRIX] wrong password -> 401 with message_fr and code INVALID_CREDENTIALS",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] GET /me returns authenticated user profile Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] GET /me returns authenticated user profile",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] GET /me without token returns 401 UNAUTHORIZED with message_fr Auth & Authorization Matrix (e2e) Authentication [AUTHZ-MATRIX] GET /me without token returns 401 UNAUTHORIZED with message_fr",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot directly look up a patient -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot directly look up a patient -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot directly look up a patient -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot directly look up a patient -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nurse can directly look up a patient -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nurse can directly look up a patient -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can directly look up a patient -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can directly look up a patient -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can view patient queue -> 200 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] nephrologist can view patient queue -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot view patient queue -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] intern cannot view patient queue -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot view patient queue -> 403 Auth & Authorization Matrix (e2e) Patients Registration & Lookup [UC5] [AUTHZ-MATRIX] admin cannot view patient queue -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot read patient history -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot read patient history -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot read patient history -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot read patient history -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can read patient history -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can read patient history -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can read patient history -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can read patient history -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot add clinical note -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot add clinical note -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot add clinical note -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot add clinical note -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot add clinical note -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot add clinical note -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot rebaseline -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot rebaseline -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can rebaseline -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can rebaseline -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot rebaseline -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot rebaseline -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot rebaseline -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot rebaseline -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse creates patient measurement in INIT state Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse creates patient measurement in INIT state",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot create patient measurement Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot create patient measurement",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist cannot create patient measurement Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist cannot create patient measurement",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot create patient measurement Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot create patient measurement",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern may create only a bench measurement without patient id Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern may create only a bench measurement without patient id",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can view queue and measurement detail Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can view queue and measurement detail",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can view queue and measurement detail Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can view queue and measurement detail",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot view queue or measurement detail Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot view queue or measurement detail",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot view queue or measurement detail Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot view queue or measurement detail",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot write clinical notes -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot write clinical notes -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can write clinical notes and audit the write Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can write clinical notes and audit the write",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot record follow-up intent -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot record follow-up intent -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can record follow-up intent and audit the write Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can record follow-up intent and audit the write",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot record follow-up intent -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot record follow-up intent -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot record follow-up intent -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot record follow-up intent -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot train on bench -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot train on bench -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern can train on bench -> 200 or 201 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern can train on bench -> 200 or 201",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can read bench sessions -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can read bench sessions -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot train on bench -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot train on bench -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot read bench sessions -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot read bench sessions -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern can read bench sessions -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern can read bench sessions -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot read bench sessions -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin cannot read bench sessions -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot view devices -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot view devices -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can view devices -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse can view devices -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can view devices -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist can view devices -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin can view devices -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin can view devices -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot start calibration -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot start calibration -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin can start calibration -> 200 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] admin can start calibration -> 200",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist cannot start calibration -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] nephrologist cannot start calibration -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot start calibration -> 403 Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot start calibration -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] admin config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] admin config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nurse config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nurse config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nephrologist config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nephrologist config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] intern config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] intern config publish, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nurse audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nurse audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] intern audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] intern audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nephrologist audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] nephrologist audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] admin audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7) Auth & Authorization Matrix (e2e) Authorization Matrix by Role [AUTHZ-MATRIX] [AUTHZ-DEFERRED] admin audit log view, route not in the v1 contract (settings editing is out of v1 scope, PRD section 7)",
+          "file": "api.xml",
+          "result": "skipped"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Device registry GET /devices lists the fleet with calibration data [AUTHZ-MATRIX] Devices fleet, calibration and idempotent sync (e2e) Device registry GET /devices lists the fleet with calibration data [AUTHZ-MATRIX]",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot calibrate -> 403 and no AuditEvent Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] [AUTHZ-MATRIX] nurse cannot calibrate -> 403 and no AuditEvent",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot calibrate -> 403 Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] [AUTHZ-MATRIX] intern cannot calibrate -> 403",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] admin calibrates UNIT-01 within tolerance -> 200, gain updated, AuditEvent written Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] admin calibrates UNIT-01 within tolerance -> 200, gain updated, AuditEvent written",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] calibration beyond the 3 % tolerance -> 400 and no write Devices fleet, calibration and idempotent sync (e2e) Calibration [AUTHZ-MATRIX] calibration beyond the 3 % tolerance -> 400 and no write",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] [UC5] login form shows « Identifiant ou mot de passe incorrect » on 401",
           "file": "web.xml",
           "result": "passed"
         },
         {
-          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [AUTHZ-MATRIX] nurse sees no admin actions and « Réservé à l’administration »",
+          "name": "src/app/(auth)/login/login.test.tsx LoginPage > [AUTHZ-MATRIX] shows a French notice after session expiry",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/shell/user-menu.test.tsx UserMenu [AUTHZ-MATRIX] > shows the profile as one button, and opens a menu with a logout action",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/shell/user-menu.test.tsx UserMenu [AUTHZ-MATRIX] > closes on Escape and returns focus to the trigger",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/components/shell/user-menu.test.tsx UserMenu [AUTHZ-MATRIX] > closes when the user clicks outside",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [AUTHZ-MATRIX] only admin sees calibration controls",
           "file": "web.xml",
           "result": "passed"
         },
         {
           "name": "src/features/devices/ui/devices-view.test.tsx DevicesView > [AUTHZ-MATRIX] admin sees the calibration action on the flagged device",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] shows the to-calibrate label for every active threshold",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] groups thresholds by theme, pressure in ascending order, with readable date",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] refuses NURSE access",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] refuses INTERN access",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] shows the active config as read-only to admins",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] requires a different nephrologist to approve the author’s proposal",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] lets a different reviewer submit a proposal for approval",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/features/settings/ui/clinical-settings.test.tsx ClinicalSettings > [AUTHZ-MATRIX] shows French empty state when no proposals exist",
           "file": "web.xml",
           "result": "passed"
         },
@@ -1044,6 +2439,21 @@
         },
         {
           "name": "src/libs/auth/session.test.ts Session & Role Routing > [AUTHZ-MATRIX] enforces intern role cannot access patient routes",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/auth/session.test.ts Session & Role Routing > [AUTHZ-MATRIX] applies the same route policy to every role",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/auth/session.test.ts JWT secret in production [AUTHZ-MATRIX] > refuses to sign or accept a session when JWT_SECRET is missing in production",
+          "file": "web.xml",
+          "result": "passed"
+        },
+        {
+          "name": "src/libs/auth/session.test.ts JWT secret in production [AUTHZ-MATRIX] > keeps the development default outside production",
           "file": "web.xml",
           "result": "passed"
         }
@@ -1061,12 +2471,17 @@
         "UC6"
       ],
       "status": "PASS",
-      "passed": 2,
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "tests": [
         {
           "name": "tests.golden.test_golden test_g1_uc1_uc6_normal_matches_baseline",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_synth test_g1_healthy_preset_stays_normal_against_its_baseline",
           "file": "dsp.xml",
           "result": "passed"
         },
@@ -1088,7 +2503,7 @@
         "UC6"
       ],
       "status": "PASS",
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "tests": [
@@ -1098,7 +2513,17 @@
           "result": "passed"
         },
         {
+          "name": "tests.test_synth test_g2_stenosis_75_percent_raises_ratio_and_lowers_dominant_frequency",
+          "file": "dsp.xml",
+          "result": "passed"
+        },
+        {
           "name": "tests.test_protocol.TestScenarios test_g2_uc6_scenario_stenotic_shifts_features_from_normal",
+          "file": "sim.xml",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_protocol.TestScenarios test_g2_synthetic_severity_presets_raise_ratio_and_lower_peak_frequency",
           "file": "sim.xml",
           "result": "passed"
         }
@@ -1251,10 +2676,40 @@
         "UC6"
       ],
       "status": "PASS",
-      "passed": 2,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "tests": [
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] malformed JSON returns contract error body with code INVALID_JSON Input Validation, Limits & Error Bodies [G8] [G8] malformed JSON returns contract error body with code INVALID_JSON",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] oversized JSON payload over 16MB returns 413 PAYLOAD_TOO_LARGE Input Validation, Limits & Error Bodies [G8] [G8] oversized JSON payload over 16MB returns 413 PAYLOAD_TOO_LARGE",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] invalid DTO input returns 400 with contract error body including field details Input Validation, Limits & Error Bodies [G8] [G8] invalid DTO input returns 400 with contract error body including field details",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] empty raw binary upload returns 400 with code EMPTY_UPLOAD Input Validation, Limits & Error Bodies [G8] [G8] empty raw binary upload returns 400 with code EMPTY_UPLOAD",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] corrupt header in binary upload returns 400 with code INVALID_HEADER Input Validation, Limits & Error Bodies [G8] [G8] corrupt header in binary upload returns 400 with code INVALID_HEADER",
+          "file": "api.xml",
+          "result": "passed"
+        },
+        {
+          "name": "Input Validation, Limits & Error Bodies [G8] [G8] sync batch exceeding 50 items returns 400 SYNC_BATCH_TOO_LARGE Input Validation, Limits & Error Bodies [G8] [G8] sync batch exceeding 50 items returns 400 SYNC_BATCH_TOO_LARGE",
+          "file": "api.xml",
+          "result": "passed"
+        },
         {
           "name": "tests.golden.test_golden test_g8_uc6_short_capture_refused",
           "file": "dsp.xml",

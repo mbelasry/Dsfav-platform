@@ -13,9 +13,17 @@ from fastapi.responses import JSONResponse
 from numpy.typing import NDArray
 from pydantic import BaseModel, Field
 
-from dsfav_dsp.ai.classifier import load_model
-from dsfav_dsp.baseline import Baseline, Config
-from dsfav_dsp.pipeline import Result, process
+from dsfav_dsp.ai.classifier import load_model, predict
+from dsfav_dsp.ai.features import extract_features as extract_ai_features
+from dsfav_dsp.baseline import Baseline, Config, score_against_baseline
+from dsfav_dsp.features import extract_features
+from dsfav_dsp.filters import bandpass_filter
+from dsfav_dsp.longitudinal import (
+    DEFAULT_TXT_FS_HZ,
+    analyze_thrill_longitudinal,
+    parse_txt_packets,
+)
+from dsfav_dsp.pipeline import CLINICAL_DISCLAIMER, Result, process
 
 HEADER_STRUCT = struct.Struct("<4sHHHII")
 HEADER_SIZE = HEADER_STRUCT.size
@@ -141,8 +149,21 @@ def _decode_payload(
     )
 
 
+class AnalyzeSamplesRequest(BaseModel):
+    """Analyze pre-recorded ESP32 float samples (g) or packetized .txt dump (mg)."""
+
+    samples_g: list[float] | None = None
+    txt_content: str | None = None
+    fs_hz: float | None = None
+    baseline: dict[str, Any] | None = None
+    config: dict[str, Any] = Field(default_factory=dict)
+    gain: float = 1.0
+    ai_enabled: bool = False
+    already_filtered: bool = False
+
+
 def _serialize(result: Result) -> dict[str, Any]:
-    payload = {
+    payload: dict[str, Any] = {
         "status": result.status,
         "reject_reason": result.reject_reason,
         "clean_seconds": result.clean_seconds,
@@ -160,6 +181,8 @@ def _serialize(result: Result) -> dict[str, Any]:
     }
     if result.ai_opinion is not None:
         payload["aiOpinion"] = result.ai_opinion
+    if result.thrill_analysis is not None:
+        payload["thrill_analysis"] = result.thrill_analysis
     return payload
 
 
@@ -208,5 +231,121 @@ def process_thrill(request: ProcessThrillRequest) -> dict[str, Any] | JSONRespon
         config,
         gain=1.0 / device_gain,
         ai_model=load_model(os.environ["DSFAV_AI_MODEL_PATH"]) if request.ai_enabled and os.getenv("DSFAV_AI_MODEL_PATH") else None,
+    )
+    return _serialize(result)
+
+
+@app.post("/internal/v1/analyze-thrill-samples", response_model=None)
+def analyze_thrill_samples(request: AnalyzeSamplesRequest) -> dict[str, Any] | JSONResponse:
+    if request.gain <= 0.0:
+        return _invalid_request("gain", "gain d'étalonnage invalide")
+
+    try:
+        baseline = _build_baseline(request.baseline)
+    except (TypeError, ValueError) as exc:
+        return _invalid_request("baseline", str(exc))
+
+    try:
+        config = _build_config(request.config)
+    except (TypeError, ValueError) as exc:
+        return _invalid_request("config", str(exc))
+
+    correction = 1.0 / request.gain
+    if request.txt_content is not None:
+        try:
+            packets = parse_txt_packets(request.txt_content)
+        except ValueError as exc:
+            return _invalid_request("txt_content", str(exc))
+        fs_hz = float(request.fs_hz or DEFAULT_TXT_FS_HZ)
+        signal_mg = packets.ravel() * correction
+    elif request.samples_g is not None:
+        fs_hz = float(request.fs_hz or 1000.0)
+        signal_mg = np.asarray(request.samples_g, dtype=np.float64).ravel() * 1000.0 * correction
+    else:
+        return _invalid_request("samples_g", "samples_g ou txt_content requis")
+
+    if fs_hz <= 0.0:
+        return _invalid_request("fs_hz", "Fréquence d'échantillonnage invalide")
+
+    try:
+        thrill_analysis = analyze_thrill_longitudinal(signal_mg, fs_hz)
+    except ValueError as exc:
+        return _invalid_request("samples_g", str(exc))
+
+    signal_g = signal_mg / 1000.0
+    signal_g_centered = signal_g - float(np.mean(signal_g))
+    fs_int = max(1, round(fs_hz))
+    signal_for_features = (
+        signal_g_centered
+        if request.already_filtered
+        else bandpass_filter(
+            signal_g_centered,
+            fs=fs_int,
+            low_hz=config.filter_low_hz,
+            high_hz=config.filter_high_hz,
+        )
+    )
+    features = extract_features(signal_for_features, fs=fs_int, config=config, gain=1.0)
+    status, deviation, top_feature, top_change_pct, explanation = score_against_baseline(
+        rms=features.rms,
+        ratio=features.ratio,
+        dominant_hz=features.dominant_hz,
+        baseline=baseline,
+        config=config,
+    )
+
+    ai_opinion: dict[str, object] | None = None
+    ai_model = (
+        load_model(os.environ["DSFAV_AI_MODEL_PATH"])
+        if request.ai_enabled and os.getenv("DSFAV_AI_MODEL_PATH")
+        else None
+    )
+    if ai_model is not None and status != "BASELINE_BUILDING":
+        ai_features = extract_ai_features(signal_for_features, fs_int)
+        opinion = predict(ai_model, ai_features)
+        if opinion is not None:
+            baseline_values = (
+                {
+                    "rms": baseline.rms,
+                    "ratio": baseline.ratio,
+                    "dominant_hz": baseline.dominant_hz,
+                }
+                if baseline is not None
+                else {}
+            )
+            contributors = [top_feature] if top_feature else []
+            ai_opinion = {
+                "level": opinion.level,
+                "evidence": {
+                    "features": [
+                        {"name": name, "value": value} for name, value in opinion.evidence.items()
+                    ],
+                    "baselineValues": [
+                        {"name": name, "value": value} for name, value in baseline_values.items()
+                    ],
+                    "topContributors": contributors,
+                },
+                "modelVersion": opinion.model_version,
+                "dataLabel": opinion.training_data_label,
+            }
+
+    duration_s = float(signal_mg.size / fs_hz)
+    result = Result(
+        status=status,
+        reject_reason=None,
+        clean_seconds=duration_s,
+        artifact_epochs=[],
+        rms=features.rms,
+        p2p=features.p2p,
+        dominant_hz=features.dominant_hz,
+        ratio=features.ratio,
+        deviation=deviation,
+        top_feature=top_feature,
+        top_change_pct=top_change_pct,
+        stft=features.stft,
+        explanation=explanation,
+        disclaimer=CLINICAL_DISCLAIMER,
+        ai_opinion=ai_opinion,
+        thrill_analysis=thrill_analysis,
     )
     return _serialize(result)

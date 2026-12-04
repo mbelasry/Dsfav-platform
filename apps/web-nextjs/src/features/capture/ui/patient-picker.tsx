@@ -132,31 +132,10 @@ export function PatientPicker({
 
       {/* Fistula detail pill */}
       {currentPatient ? (
-        <div className="inline-flex items-center h-12 px-4 rounded-full bg-surface border border-hairline text-xs font-medium text-text-secondary shadow-sm">
+        <div className="inline-flex items-center h-12 px-4 rounded-full bg-surface border border-hairline text-xs font-medium text-text-secondary shadow-sm whitespace-nowrap">
           FAV {currentPatient.fistulaType} {currentPatient.side}
         </div>
       ) : null}
-
-      {/* Settings / Bell buttons */}
-      <button
-        type="button"
-        aria-label="Notifications"
-        className="w-12 h-12 rounded-full bg-surface border border-hairline flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-well transition shadow-sm"
-      >
-        <svg
-          className="w-5 h-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
-      </button>
     </div>
   );
 }

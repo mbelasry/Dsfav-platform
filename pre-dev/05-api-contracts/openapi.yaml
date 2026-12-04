@@ -200,6 +200,108 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /measurements/external-recordings:
+    get:
+      summary: List read-only metadata from the external FAV recordings server
+      operationId: listExternalFavRecordings
+      parameters:
+        - name: deviceCode
+          in: query
+          required: false
+          schema:
+            type: string
+            example: "FAV-ESP32-01"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            example: 20
+      responses:
+        "200":
+          description: External FAV recordings metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExternalFavRecordingsResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /measurements/import-external:
+    post:
+      summary: Import and analyze an external FAV recording for a patient pseudonym
+      operationId: importExternalFavRecording
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idPseudo]
+              properties:
+                idPseudo:
+                  type: string
+                  example: "PT-CAS-8841"
+                recordingId:
+                  type: [integer, "null"]
+                  example: 7
+                deviceCode:
+                  type: [string, "null"]
+                  example: "FAV-ESP32-01"
+      responses:
+        "201":
+          description: External recording imported and analyzed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeasurementResultDto"
+        "404":
+          description: Patient not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /measurements/import-txt:
+    post:
+      summary: Import and analyze a packetized .txt thrill dump (mg at 1560 Hz)
+      operationId: importTxtMeasurement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idPseudo, txtContent]
+              properties:
+                idPseudo:
+                  type: string
+                  example: "PT-CAS-8841"
+                txtContent:
+                  type: string
+                fsHz:
+                  type: [number, "null"]
+                  example: 1560
+      responses:
+        "201":
+          description: Text dump imported and analyzed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeasurementResultDto"
+        "400":
+          description: Invalid text dump
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /measurements/{id}:
     get:
       summary: Full measurement inspector payload
@@ -1177,6 +1279,9 @@ components:
           type: string
           format: date-time
           description: "Horodatage de la mesure"
+        deviceSerial:
+          type: [string, "null"]
+          example: "FAV-ESP32-01"
         status:
           $ref: "#/components/schemas/Status"
         rejectReason:
@@ -1191,6 +1296,10 @@ components:
             type: array
             items:
               type: number
+        thrill_analysis:
+          oneOf:
+            - $ref: "#/components/schemas/ThrillAnalysis"
+            - type: "null"
         baseline_comparison:
           $ref: "#/components/schemas/BaselineComparison"
         aiOpinion:
@@ -1264,6 +1373,9 @@ components:
         deviceId:
           type: string
           format: uuid
+        deviceSerial:
+          type: [string, "null"]
+          example: "FAV-ESP32-01"
         operatorId:
           type: string
           format: uuid
@@ -1293,6 +1405,10 @@ components:
             type: array
             items:
               type: number
+        thrill_analysis:
+          oneOf:
+            - $ref: "#/components/schemas/ThrillAnalysis"
+            - type: "null"
         baseline_comparison:
           $ref: "#/components/schemas/BaselineComparison"
         disclaimer:
@@ -1318,6 +1434,9 @@ components:
         deviceId:
           type: string
           format: uuid
+        deviceSerial:
+          type: [string, "null"]
+          example: "FAV-ESP32-01"
         operatorId:
           type: string
           format: uuid
@@ -1326,6 +1445,16 @@ components:
         recordedAt:
           type: string
           format: date-time
+        rmsG:
+          type: [number, "null"]
+        dominantFreqHz:
+          type: [number, "null"]
+        deviationScore:
+          type: [number, "null"]
+        rmsMs2:
+          type: [number, "null"]
+        centroideHz:
+          type: [number, "null"]
         disclaimer:
           type: string
           example: "Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale."
@@ -1804,3 +1933,194 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    # -------------------------------------------------------------------------
+    # Longitudinal Thrill Analysis & External FAV Recordings DTOs
+    # -------------------------------------------------------------------------
+    ThrillMetricStat:
+      type: object
+      required: [mean, std]
+      properties:
+        mean:
+          type: number
+        std:
+          type: number
+
+    ThrillWindowMetrics:
+      type: object
+      required:
+        - debut_fenetre_s
+        - milieu_fenetre_s
+        - rms
+        - peak_to_peak
+        - kurtosis
+        - intensite_thrill
+        - centroide_hz
+      properties:
+        debut_fenetre_s:
+          type: number
+        milieu_fenetre_s:
+          type: number
+        rms:
+          type: number
+        peak_to_peak:
+          type: number
+        kurtosis:
+          type: number
+        intensite_thrill:
+          type: number
+        centroide_hz:
+          type: number
+
+    ThrillTimeSeries:
+      type: object
+      required: [time_s, values]
+      properties:
+        time_s:
+          type: array
+          items:
+            type: number
+        values:
+          type: array
+          items:
+            type: number
+
+    ThrillSpectrogramDb:
+      type: object
+      required: [time_s, freq_hz, db_matrix]
+      properties:
+        time_s:
+          type: array
+          items:
+            type: number
+        freq_hz:
+          type: array
+          items:
+            type: number
+        db_matrix:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+
+    ThrillPsdWelch:
+      type: object
+      required: [freq_hz, density, band_low_hz, band_high_hz]
+      properties:
+        freq_hz:
+          type: array
+          items:
+            type: number
+        density:
+          type: array
+          items:
+            type: number
+        band_low_hz:
+          type: number
+        band_high_hz:
+          type: number
+
+    ThrillAnalysis:
+      type: object
+      required: [sample_count, fs_hz, duration_s, mean_mg, summary, windows, charts]
+      properties:
+        sample_count:
+          type: integer
+        fs_hz:
+          type: number
+        duration_s:
+          type: number
+        mean_mg:
+          type: number
+        summary:
+          type: object
+          required: [rms, peak_to_peak, kurtosis, intensite_thrill, centroide_hz]
+          properties:
+            rms:
+              $ref: "#/components/schemas/ThrillMetricStat"
+            peak_to_peak:
+              $ref: "#/components/schemas/ThrillMetricStat"
+            kurtosis:
+              $ref: "#/components/schemas/ThrillMetricStat"
+            intensite_thrill:
+              $ref: "#/components/schemas/ThrillMetricStat"
+            centroide_hz:
+              $ref: "#/components/schemas/ThrillMetricStat"
+        windows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ThrillWindowMetrics"
+        charts:
+          type: object
+          required: [raw_mg, zoom_centered_ms2, spectrogram_db, psd_welch]
+          properties:
+            raw_mg:
+              $ref: "#/components/schemas/ThrillTimeSeries"
+            zoom_centered_ms2:
+              $ref: "#/components/schemas/ThrillTimeSeries"
+            spectrogram_db:
+              $ref: "#/components/schemas/ThrillSpectrogramDb"
+            psd_welch:
+              $ref: "#/components/schemas/ThrillPsdWelch"
+
+    ExternalFavRecordingItem:
+      type: object
+      required:
+        - id
+        - device_id
+        - session_id
+        - fs_hz
+        - bandpass_low_hz
+        - bandpass_high_hz
+        - sample_count
+        - rms_g
+        - peak_g
+        - recorded_at
+        - imported
+      properties:
+        id:
+          type: integer
+        device_id:
+          type: string
+        session_id:
+          type: integer
+        fs_hz:
+          type: integer
+        bandpass_low_hz:
+          type: integer
+        bandpass_high_hz:
+          type: integer
+        sample_count:
+          type: integer
+        rms_g:
+          type: number
+        peak_g:
+          type: number
+        recorded_at:
+          type: string
+          format: date-time
+        imported:
+          type: boolean
+        assignedPatients:
+          type: array
+          items:
+            type: string
+
+    ExternalFavRecordingsResponse:
+      type: object
+      required: [connected, endpointHost, recordings, disclaimer]
+      properties:
+        connected:
+          type: boolean
+        endpointHost:
+          type: [string, "null"]
+        errorMessage:
+          type: [string, "null"]
+        recordings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExternalFavRecordingItem"
+        disclaimer:
+          type: string
+          example: "Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale."

@@ -22,7 +22,7 @@ import type {
 } from "../model/types";
 import { PRESSURE_STABLE_REQUIRED_SEC } from "../model/constants";
 import recordedFixture from "../data/recorded-frames.json";
-import { DEMO_STFT_PREVIEW } from "../data/demo-capture";
+import { DEMO_STFT_PREVIEW, DEMO_THRILL_ANALYSIS } from "../data/demo-capture";
 
 type CreateMeasurementBody =
   operations["createMeasurement"]["requestBody"]["content"]["application/json"];
@@ -257,6 +257,7 @@ export function useCaptureSocket({
               rmsG: 0.142,
               peakFreqHz: 68,
               stftPreview: DEMO_STFT_PREVIEW,
+              thrillAnalysis: DEMO_THRILL_ANALYSIS,
               baselineStep: 2,
               totalBaselineSteps: 3,
               attemptsCount,
@@ -279,6 +280,7 @@ export function useCaptureSocket({
               baselinePeakFreqHz: 68,
               baselineStenosisRatio: 0.32,
               stftPreview: DEMO_STFT_PREVIEW,
+              thrillAnalysis: DEMO_THRILL_ANALYSIS,
               attemptsCount,
               explanation:
                 "Par rapport à la référence : RMS −38 %, fréquence dominante de 68 Hz à 184 Hz, rapport haute/basse fréquence ×4,5. Deux séances de suite au-dessus du seuil.",
@@ -299,6 +301,7 @@ export function useCaptureSocket({
               baselinePeakFreqHz: 68,
               baselineStenosisRatio: 0.32,
               stftPreview: DEMO_STFT_PREVIEW,
+              thrillAnalysis: DEMO_THRILL_ANALYSIS,
               attemptsCount,
               demo: true,
             };

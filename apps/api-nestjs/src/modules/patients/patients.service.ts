@@ -118,6 +118,8 @@ export class PatientsService {
         baselineDeviationScore: true,
         artifactRatioPct: true,
         spectrogramJson: true,
+        thrillAnalysis: true,
+        device: { select: { serialNumber: true } },
       },
     });
 
@@ -126,6 +128,7 @@ export class PatientsService {
       fistulaType: patient.fistulaType,
       armSide: patient.armSide,
       baselineLocked: patient.baselineLocked,
+      baselineVector: patient.baselineVector,
       measurements: serializeHistory(
         measurements.filter(
           (measurement): measurement is (typeof measurements)[number] & {

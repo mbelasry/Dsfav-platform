@@ -1,10 +1,12 @@
 import type { components } from "@dsfav/shared-types";
+import type { ThrillAnalysis } from "@/components/charts/thrill-longitudinal-panel";
 import type { AiOpinion } from "@/features/ai/types";
 
 export type ClinicalStatus = components["schemas"]["Status"];
 export type ApiConfig = components["schemas"]["ConfigVersionResponse"];
 export type ApiPatientSummary = components["schemas"]["PatientSummary"];
 export type ApiClinicalNote = components["schemas"]["ClinicalNote"];
+export type { ThrillAnalysis };
 
 type PatientHistoryBase = components["schemas"]["PatientHistoryResponse"];
 export type ApiMeasurement = components["schemas"]["MeasurementResultDto"];
@@ -37,6 +39,7 @@ export type ApiMeasurementRecord = Partial<ApiMeasurement> & {
   id?: string;
   recordedAt?: string | null;
   stft_preview?: number[][];
+  thrill_analysis?: ThrillAnalysis | null;
   captureDurationSec?: number | null;
   cleanDurationSec?: number | null;
   avgPressureKpa?: number | null;
@@ -46,6 +49,7 @@ export type ApiMeasurementRecord = Partial<ApiMeasurement> & {
   highLowEnergyRatio?: number | null;
   baselineDeviationScore?: number | null;
   artifactRatioPct?: number | null;
+  deviceSerial?: string | null;
 };
 
 export type ApiPatientHistory = Omit<PatientHistoryBase, "measurements"> & {
@@ -69,8 +73,15 @@ export interface SessionView {
   measurementId: string;
   /** optional explainable second opinion; never changes the status */
   aiOpinion?: AiOpinion | null;
+  deviceSerial?: string | null;
   recordedAt: string | null;
   stftPreview?: number[][] | null;
+  thrillAnalysis?: ThrillAnalysis | null;
+  rmsMs2?: number | null;
+  peakToPeakMs2?: number | null;
+  kurtosis?: number | null;
+  thrillIntensity?: number | null;
+  spectralCentroidHz?: number | null;
   status: ClinicalStatus;
   rejectReason: string | null;
   rmsG: number | null;
@@ -115,3 +126,4 @@ export interface RebaselineInput {
 export type FollowUpAction = (input: FollowUpInput) => Promise<void>;
 export type AddNoteAction = (input: AddNoteInput) => Promise<void>;
 export type RebaselineAction = (input: RebaselineInput) => Promise<void>;
+export type ImportExternalAction = (idPseudo: string) => Promise<void>;

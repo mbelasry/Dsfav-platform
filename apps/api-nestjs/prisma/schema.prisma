@@ -185,6 +185,7 @@ model Measurement {
   aiOpinion              Json?
   rawSignalUri           String?
   spectrogramJson        Json?
+  thrillAnalysis         Json?
   clinicalNotes          ClinicalNote[]
   followUpIntents        FollowUpIntent[]
   benchSession           BenchSession?

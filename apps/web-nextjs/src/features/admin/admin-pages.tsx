@@ -222,7 +222,18 @@ export function UserListPage({ rows, unavailable = false }: { rows: UserViewRow[
       <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
         <table className="w-full text-left text-sm">
           <thead className="bg-well text-text-secondary"><tr><th className="p-3">Rôle</th><th className="p-3">État</th></tr></thead>
-          <tbody>{rows.map((row, index) => <tr key={`${row.role}-${index}`} className="border-t border-hairline"><td className="p-3">{row.role}</td><td className="p-3">{row.status}</td></tr>)}</tbody>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={`${row.role}-${index}`} className="border-t border-hairline">
+                <td className="p-3 font-medium text-text-primary">{roleLabel(row.role)}</td>
+                <td className="p-3">
+                  <span className="inline-flex rounded-full bg-normal-tint px-2.5 py-0.5 text-xs font-semibold text-normal-text">
+                    {row.status === "ACTIVE" ? "Actif" : row.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
         {rows.length === 0 ? <p className="p-4 text-sm text-text-secondary">{unavailable ? "Liste des utilisateurs indisponible." : "Aucun compte disponible."}</p> : null}
       </div>

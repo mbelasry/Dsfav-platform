@@ -124,11 +124,15 @@ export function SessionTrendChart({
     );
   }
 
+  const formatRms = (v: number) => formatDecimal(v, v > 0 && v < 0.01 ? 4 : 3);
   const allValues = chartData.map((d) => d.rms);
   if (baseline) allValues.push(baseline.rmsG);
   if (thresholdRms) allValues.push(thresholdRms);
-  const maxVal = Math.max(...allValues, 0.2);
-  const yDomainMax = +(Math.ceil(maxVal * 20) / 20).toFixed(2);
+  const maxVal = Math.max(...allValues, 0.002);
+  const yDomainMax =
+    maxVal < 0.08
+      ? Number((maxVal * 1.25).toFixed(4))
+      : +(Math.ceil(maxVal * 20) / 20).toFixed(2);
   const xInterval = chartData.length > 6 ? Math.ceil(chartData.length / 6) : 0;
 
   return (
@@ -139,7 +143,7 @@ export function SessionTrendChart({
           {baseline ? (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-0.5 w-4 border-t-2 border-dashed border-text-muted" />
-              Baseline {formatDecimal(baseline.rmsG, 3)} g
+              Baseline {formatRms(baseline.rmsG)} g
             </span>
           ) : null}
           {thresholdRms ? (
@@ -175,7 +179,7 @@ export function SessionTrendChart({
           <ResponsiveContainer width="100%" height={height} minWidth={240}>
             <ComposedChart
               data={chartData}
-              margin={{ top: 20, right: 30, bottom: 25, left: 35 }}
+              margin={{ top: 20, right: 24, bottom: 25, left: 20 }}
             >
               <XAxis
                 dataKey="date"
@@ -187,11 +191,16 @@ export function SessionTrendChart({
               />
               <YAxis
                 domain={[0, yDomainMax]}
+                width={64}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-                tickFormatter={(v) => `${Number(v).toString().replace(".", ",")} g`}
-                label={{ value: "Énergie (g)", angle: -90, position: "insideLeft", offset: 10, fill: "var(--text-muted)", fontSize: 12 }}
+                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                tickFormatter={(v) =>
+                  Number(v)
+                    .toFixed(yDomainMax < 0.08 ? 4 : 2)
+                    .replace(".", ",")
+                }
+                label={{ value: "RMS (g)", angle: -90, position: "insideLeft", offset: 0, fill: "var(--text-muted)", fontSize: 11 }}
               />
               <Tooltip
                 content={({ active, payload }) => {
@@ -202,7 +211,7 @@ export function SessionTrendChart({
                     <div className="rounded-xl bg-dark text-white px-3 py-2 text-xs shadow-md space-y-1">
                       <p className="font-semibold">{data.date}</p>
                       <p className="font-tabular">
-                        RMS : <span className="font-bold">{formatDecimal(data.rms, 3)} g</span>
+                        RMS : <span className="font-bold">{formatRms(data.rms)} g</span>
                       </p>
                       <p className="text-text-muted">{data.statusLabel}</p>
                     </div>
@@ -217,7 +226,7 @@ export function SessionTrendChart({
                   strokeDasharray="4 4"
                   strokeWidth={1.5}
                   label={{
-                    value: `Baseline : ${formatDecimal(baseline.rmsG, 3)} g`,
+                    value: `Baseline : ${formatRms(baseline.rmsG)} g`,
                     fill: "var(--text-label)",
                     fontSize: 12,
                     position: "insideTopRight",
@@ -313,7 +322,7 @@ export function SessionTrendChart({
                   <td className="py-1.5 pr-3 font-medium">#{d.index}</td>
                   <td className="py-1.5 pr-3 font-tabular">{d.date}</td>
                   <td className="py-1.5 pr-3 font-tabular font-medium">
-                    {formatDecimal(d.rms, 3)} g
+                    {formatRms(d.rms)} g
                   </td>
                   <td className="py-1.5">
                     {d.status === "TO_CONFIRM" ? (
@@ -335,7 +344,7 @@ export function SessionTrendChart({
                 <tr className="border-t-2 border-hairline font-medium text-text-primary">
                   <th scope="row" className="py-1.5 pr-3">Baseline</th>
                   <td className="py-1.5 pr-3" colSpan={2}>Valeur de référence</td>
-                  <td className="py-1.5 text-right font-tabular">{formatDecimal(baseline.rmsG, 3)} g</td>
+                  <td className="py-1.5 text-right font-tabular">{formatRms(baseline.rmsG)} g</td>
                 </tr>
               </tfoot>
             ) : null}

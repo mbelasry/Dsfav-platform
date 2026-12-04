@@ -50,8 +50,8 @@ describe("Admin pages", () => {
     render(<UserListPage rows={[{ role: "ADMIN", status: "ACTIVE" }]} />);
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Rôle", "État"]);
-    expect(within(table).getByText("ADMIN")).toBeInTheDocument();
-    expect(within(table).getByText("ACTIVE")).toBeInTheDocument();
+    expect(within(table).getByText("Administrateur")).toBeInTheDocument();
+    expect(within(table).getByText("Actif")).toBeInTheDocument();
   });
 
   it("[UC13] audit log displays 50 rows from a 120-row list, shows total shown, and loads more via cursor", () => {

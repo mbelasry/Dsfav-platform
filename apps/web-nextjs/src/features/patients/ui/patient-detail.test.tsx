@@ -295,7 +295,13 @@ describe("PatientDetail layout [UC8] [UC9]", () => {
   it("[UC8] groups trend, spectrogram, sessions and notes in tabs so the page stays short", () => {
     render(<PatientDetail patient={buildPatient()} thresholdSigma={3.4} notes={[{ id: "n1", text: "Thrill stable.", createdAt: "2026-11-08T10:00:00Z" }]} />);
     const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
-    expect(tabs).toEqual(["Tendance", "Spectrogramme", "Séances (8)", "Notes (1)"]);
+    expect(tabs).toEqual([
+      "Tendance",
+      "Analyse du signal (6 vues)",
+      "Spectrogramme",
+      "Séances (8)",
+      "Notes (1)",
+    ]);
     expect(screen.getByRole("tab", { name: "Tendance" })).toHaveAttribute("aria-selected", "true");
     fireEvent.mouseDown(screen.getByRole("tab", { name: /notes/i }), { button: 0 });
     expect(screen.getByRole("tab", { name: /notes/i })).toHaveAttribute("data-state", "active");

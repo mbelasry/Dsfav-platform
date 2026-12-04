@@ -19,7 +19,7 @@ interface Tile {
 }
 
 const TILES: Tile[] = [
-  { status: "UNUSUAL_EVOLUTION", label: "Évolution inhabituelle", hint: "Écart confirmé à la baseline", tone: "bg-warning-tint text-warning-text", icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" /> },
+  { status: "UNUSUAL_EVOLUTION", label: "Évolution inhabituelle", hint: "Écart confirmé à la référence", tone: "bg-warning-tint text-warning-text", icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" /> },
   { status: "TO_CONFIRM", label: "À confirmer", hint: "Un premier écart à revérifier", tone: "bg-well text-text-secondary", icon: <Clock className="h-5 w-5" aria-hidden="true" /> },
   { status: "REJECTED_QUALITY", label: "Mesure à refaire", hint: "Qualité du signal insuffisante", tone: "bg-critical-tint text-critical-text", icon: <RotateCcw className="h-5 w-5" aria-hidden="true" /> },
   { status: "BASELINE_BUILDING", label: "Référence en cours", hint: "Pas d’alerte avant 3 mesures valides", tone: "bg-periwinkle-tint text-periwinkle", icon: <FlaskConical className="h-5 w-5" aria-hidden="true" /> },
@@ -29,7 +29,7 @@ const TILES: Tile[] = [
 /** Counts of today's queue per status. Each tile is a toggle button that filters the table below. */
 export function QueueSummary({ queue, active, onSelect }: QueueSummaryProps) {
   return (
-    <section aria-label="Résumé de la file du jour" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+    <section aria-label="Résumé de la file du jour" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {TILES.map((tile) => {
         const count = queue.filter((item) => item.status === tile.status).length;
         const pressed = active === tile.status;

@@ -11,6 +11,7 @@ from dsfav_dsp.baseline import Baseline, Config, score_against_baseline
 from dsfav_dsp.features import extract_features
 from dsfav_dsp.filters import bandpass_filter
 from dsfav_dsp.gate import evaluate_gate
+from dsfav_dsp.longitudinal import analyze_thrill_longitudinal
 
 CLINICAL_DISCLAIMER: str = (
     "Aide à la décision uniquement : la décision d’un examen écho-Doppler reste médicale."
@@ -34,6 +35,7 @@ class Result:
     explanation: str
     disclaimer: str
     ai_opinion: dict[str, object] | None = None
+    thrill_analysis: dict[str, object] | None = None
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Result):
@@ -70,6 +72,23 @@ class Result:
         )
 
 
+def _compute_longitudinal_from_adxl(
+    adxl: NDArray[np.float64],
+    fs_adxl: int,
+    gain: float,
+) -> dict[str, object] | None:
+    if fs_adxl <= 0 or adxl.size == 0:
+        return None
+    if adxl.ndim == 2:
+        sig_g = np.linalg.norm(adxl, axis=1) * gain
+    else:
+        sig_g = np.asarray(adxl, dtype=np.float64) * gain
+    sig_mg = sig_g * 1000.0
+    if sig_mg.size < int(2.0 * fs_adxl):
+        return None
+    return analyze_thrill_longitudinal(sig_mg, float(fs_adxl))
+
+
 def process(
     adxl: NDArray[np.float64],
     lis: NDArray[np.float64],
@@ -90,6 +109,7 @@ def process(
 
     # 1. Evaluate quality gate
     gate_result = evaluate_gate(lis, pressure, duration_s, fs_lis, config)
+    thrill_analysis = _compute_longitudinal_from_adxl(adxl, fs_adxl, gain)
 
     # 2. Bandpass filter 15-450 Hz zero-phase Butterworth
     filtered = bandpass_filter(
@@ -117,6 +137,7 @@ def process(
             stft=features.stft,
             explanation=gate_result.explanation,
             disclaimer=CLINICAL_DISCLAIMER,
+            thrill_analysis=thrill_analysis,
         )
 
     # Rejection by quality gate (< 12 s clean time)
@@ -146,6 +167,7 @@ def process(
             stft=features.stft,
             explanation=gate_result.explanation,
             disclaimer=CLINICAL_DISCLAIMER,
+            thrill_analysis=thrill_analysis,
         )
 
     # 3. Clean signal extraction
@@ -186,6 +208,7 @@ def process(
         stft=features.stft,
         explanation=explanation,
         disclaimer=CLINICAL_DISCLAIMER,
+        thrill_analysis=thrill_analysis,
     )
     if ai_model is None or status == "BASELINE_BUILDING":
         return result

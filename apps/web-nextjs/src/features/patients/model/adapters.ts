@@ -4,6 +4,7 @@ import type {
   BaselineFeatures,
   PatientDetailView,
   SessionView,
+  ThrillAnalysis,
 } from "./types";
 
 function numberOrNull(value: number | null | undefined): number | null {
@@ -14,15 +15,30 @@ function toSessionView(measurement: ApiMeasurementRecord): SessionView {
   const features = measurement.features ?? null;
   const gate = measurement.quality_gate ?? null;
   const comparison = measurement.baseline_comparison ?? null;
+  const rawRecord = measurement as Record<string, unknown>;
+  const thrillAnalysis =
+    measurement.thrill_analysis ??
+    (rawRecord.thrillAnalysis && typeof rawRecord.thrillAnalysis === "object"
+      ? (rawRecord.thrillAnalysis as ThrillAnalysis)
+      : null);
 
   return {
     measurementId: measurement.measurementId ?? measurement.id ?? "",
+    deviceSerial:
+      measurement.deviceSerial ??
+      (typeof rawRecord.deviceSerial === "string" ? rawRecord.deviceSerial : null),
     recordedAt: measurement.recordedAt ?? null,
     stftPreview:
       measurement.stft_preview ??
-      (Array.isArray((measurement as Record<string, unknown>).spectrogramJson)
-        ? ((measurement as Record<string, unknown>).spectrogramJson as number[][])
+      (Array.isArray(rawRecord.spectrogramJson)
+        ? (rawRecord.spectrogramJson as number[][])
         : null),
+    thrillAnalysis,
+    rmsMs2: thrillAnalysis?.summary?.rms?.mean ?? null,
+    peakToPeakMs2: thrillAnalysis?.summary?.peak_to_peak?.mean ?? null,
+    kurtosis: thrillAnalysis?.summary?.kurtosis?.mean ?? null,
+    thrillIntensity: thrillAnalysis?.summary?.intensite_thrill?.mean ?? null,
+    spectralCentroidHz: thrillAnalysis?.summary?.centroide_hz?.mean ?? null,
     status: measurement.status,
     rejectReason: measurement.rejectReason ?? null,
     rmsG: numberOrNull(features?.rms) ?? numberOrNull(measurement.rmsValue),
@@ -46,6 +62,18 @@ function toSessionView(measurement: ApiMeasurementRecord): SessionView {
 function mean(values: number[]): number | null {
   if (values.length === 0) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function baselineFromVector(vector: unknown): BaselineFeatures | null {
+  if (!vector || typeof vector !== "object") return null;
+  const v = vector as Record<string, unknown>;
+  const rmsG = numberOrNull((v.rms_mean ?? v.rms) as number | null | undefined);
+  const peakFreqHz = numberOrNull((v.fpeak_mean ?? v.dominant_hz) as number | null | undefined);
+  const stenosisRatio = numberOrNull(
+    (v.stenosis_ratio_mean ?? v.ratio) as number | null | undefined,
+  );
+  if (rmsG === null || peakFreqHz === null) return null;
+  return { rmsG, peakFreqHz, stenosisRatio };
 }
 
 function deriveBaseline(sessions: SessionView[]): BaselineFeatures | null {
@@ -96,7 +124,10 @@ export function toPatientDetailView(history: ApiPatientHistory): PatientDetailVi
     armSide: history.armSide,
     baselineLocked: history.baselineLocked,
     baselineStep: Math.min(validCount, 3),
-    baselineFeatures: history.baselineLocked ? deriveBaseline(sessions) : null,
+    baselineFeatures: history.baselineLocked
+      ? (baselineFromVector((history as unknown as { baselineVector?: unknown }).baselineVector) ??
+          deriveBaseline(sessions))
+      : null,
     latestStatus: sessions.length > 0 ? sessions[sessions.length - 1]!.status : null,
     sessions,
   };

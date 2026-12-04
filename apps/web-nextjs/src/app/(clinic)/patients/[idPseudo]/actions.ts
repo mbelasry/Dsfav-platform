@@ -51,3 +51,13 @@ export async function rebaselinePatientAction(input: RebaselineInput): Promise<v
   );
   revalidatePath(`/patients/${input.idPseudo}`);
 }
+
+export async function importLatestExternalForPatientAction(idPseudo: string): Promise<void> {
+  await fetchJson(
+    `${getApiBaseUrl()}/measurements/import-external`,
+    await authorizedInit("POST", { idPseudo, deviceCode: "FAV-ESP32-01" }),
+  );
+  revalidatePath(`/patients/${idPseudo}`);
+  revalidatePath("/patients");
+  revalidatePath("/dashboard");
+}

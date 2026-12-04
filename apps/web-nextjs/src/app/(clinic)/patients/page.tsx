@@ -29,14 +29,5 @@ async function PatientsData() {
     unavailable = true;
   }
 
-  return (
-    <div>
-      <p className="text-sm text-text-secondary mt-1">
-        {unavailable
-          ? "Liste indisponible"
-          : `${patients.length} code${patients.length > 1 ? "s" : ""} pseudonymisé${patients.length > 1 ? "s" : ""}`}
-      </p>
-      <PatientsList patients={patients} unavailable={unavailable} />
-    </div>
-  );
+  return <PatientsList patients={patients} unavailable={unavailable} />;
 }

@@ -7,6 +7,13 @@ import { toDeviceInfo, toPatientSummary } from "@/features/capture/data/capture-
 import { getDevices } from "@/features/devices/data/devices-api";
 import { getPatients } from "@/features/patients/data/patients-api";
 import { CANONICAL_PRESSURE_THRESHOLDS } from "@/components/ui/pressure-gauge";
+import {
+  createPatientAction,
+  importExternalFavRecordingAction,
+  importTxtMeasurementAction,
+  listExternalFavRecordingsAction,
+} from "./actions";
+import { DISCLAIMER } from "@/libs/clinical/disclaimer";
 
 export default function CapturePage() {
   return (
@@ -15,7 +22,7 @@ export default function CapturePage() {
         <PageTitle
           first="Acquisition"
           rest="du thrill"
-          subtitle="Mesure de 25 s, sans comprimer la FAV"
+          subtitle="Acquisition vibratoire 15 s · capteur FAV-ESP32-01 ou fichier .txt"
         />
       </header>
 
@@ -29,9 +36,16 @@ export default function CapturePage() {
 /** Real patients and the registered device come from the API; if it is down the screen still opens, with empty lists. */
 async function CaptureData() {
   await connection();
-  const [patients, devices] = await Promise.all([
+  const [patients, devices, externalRecordings] = await Promise.all([
     getPatients().catch(() => []),
     getDevices().catch(() => []),
+    listExternalFavRecordingsAction("FAV-ESP32-01", 20).catch(() => ({
+      connected: false,
+      endpointHost: null,
+      errorMessage: "Serveur FAV externe indisponible",
+      recordings: [],
+      disclaimer: DISCLAIMER,
+    })),
   ]);
   const device = devices[0] ? toDeviceInfo(devices[0]) : null;
   return (
@@ -39,6 +53,11 @@ async function CaptureData() {
       pressureThresholds={CANONICAL_PRESSURE_THRESHOLDS}
       initialPatients={patients.map(toPatientSummary)}
       initialDevice={device}
+      initialExternalRecordings={externalRecordings}
+      onRefreshExternal={listExternalFavRecordingsAction}
+      onImportExternal={importExternalFavRecordingAction}
+      onImportTxt={importTxtMeasurementAction}
+      onCreatePatient={createPatientAction}
     />
   );
 }

@@ -4,6 +4,7 @@ erDiagram
     String id PK
     String email UK
     String passwordHash
+    Boolean isActive
     UserRole role
     DateTime createdAt
   }
@@ -25,6 +26,7 @@ erDiagram
     Float calibrationGain
     Int lastBatteryPct
     DateTime lastSeenAt
+    DateTime lastSyncAt
     DateTime createdAt
   }
   BaselineVersion {
@@ -77,6 +79,7 @@ erDiagram
     Float dominantFreqHz
     Float highLowEnergyRatio
     Float baselineDeviationScore
+    Json aiOpinion
     String rawSignalUri
     Json spectrogramJson
     DateTime recordedAt

@@ -106,6 +106,18 @@ export function MetricsGrid({
   const artifactValues = sessions
     .map((s) => s.artifactPct)
     .filter((v): v is number => typeof v === "number");
+  const centroidValues = sessions
+    .map((s) => s.spectralCentroidHz)
+    .filter((v): v is number => typeof v === "number");
+  const intensityValues = sessions
+    .map((s) => s.thrillIntensity)
+    .filter((v): v is number => typeof v === "number");
+  const p2pValues = sessions
+    .map((s) => s.peakToPeakMs2)
+    .filter((v): v is number => typeof v === "number");
+  const rmsMs2Values = sessions
+    .map((s) => s.rmsMs2)
+    .filter((v): v is number => typeof v === "number");
 
   // 1. RMS Delta vs baseline
   const rmsDelta =
@@ -168,11 +180,94 @@ export function MetricsGrid({
         }
       : undefined;
 
+  const formatRmsG = (v: number) => formatDecimal(v, v > 0 && v < 0.01 ? 4 : 3);
+
+  if (session?.thrillAnalysis) {
+    const { rms, peak_to_peak, kurtosis, intensite_thrill, centroide_hz } =
+      session.thrillAnalysis.summary;
+    const rmsDeltaText =
+      rmsDelta !== null
+        ? `${rmsDelta >= 0 ? "↑" : "↓"} ${formatSignedPercent(rmsDelta)} vs réf.`
+        : `${session.rmsG !== null ? `${formatRmsG(session.rmsG)} g · ` : ""}± ${formatDecimal(rms.std, 4)}`;
+
+    return (
+      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 items-start ${className}`}>
+        <MetricTile
+          label="RMS centré"
+          value={formatDecimal(rms.mean, 4)}
+          unit="m/s²"
+          delta={
+            rmsDeltaProps
+              ? { text: rmsDeltaText, type: rmsDeltaProps.type }
+              : { text: rmsDeltaText, type: "neutral" }
+          }
+          sparklineValues={rmsMs2Values}
+          sparklineColor="var(--primary)"
+          sparklineLabel="Évolution RMS centré"
+          sparklineUnit="m/s²"
+          startAtZero
+        />
+        <MetricTile
+          label="Centroïde spectral"
+          value={formatDecimal(centroide_hz.mean, 1)}
+          unit="Hz"
+          delta={{
+            text:
+              session.peakFreqHz !== null
+                ? `Pic ${formatDecimal(session.peakFreqHz, 0)} Hz · ± ${formatDecimal(centroide_hz.std, 1)}`
+                : `± ${formatDecimal(centroide_hz.std, 1)} Hz`,
+            type: "neutral",
+          }}
+          sparklineValues={centroidValues}
+          sparklineColor="var(--normal)"
+          sparklineLabel="Évolution centroïde spectral"
+          sparklineUnit="Hz"
+        />
+        <MetricTile
+          label="Intensité du thrill (50–400 Hz)"
+          value={
+            intensite_thrill.mean >= 0.01
+              ? formatDecimal(intensite_thrill.mean, 4)
+              : intensite_thrill.mean.toExponential(2).replace(".", ",")
+          }
+          unit="(m/s²)²/Hz"
+          delta={{
+            text: `± ${
+              intensite_thrill.std >= 0.01
+                ? formatDecimal(intensite_thrill.std, 4)
+                : intensite_thrill.std.toExponential(2).replace(".", ",")
+            }`,
+            type: "neutral",
+          }}
+          sparklineValues={intensityValues}
+          sparklineColor="var(--periwinkle)"
+          sparklineLabel="Évolution intensité du thrill"
+          sparklineUnit="(m/s²)²/Hz"
+          startAtZero
+        />
+        <MetricTile
+          label="Crête-à-crête · Kurtosis"
+          value={formatDecimal(peak_to_peak.mean, 4)}
+          unit="m/s²"
+          delta={{
+            text: `Kurtosis ${formatDecimal(kurtosis.mean, 2)} ± ${formatDecimal(kurtosis.std, 2)}`,
+            type: "neutral",
+          }}
+          sparklineValues={p2pValues}
+          sparklineColor="var(--cyan)"
+          sparklineLabel="Évolution crête-à-crête"
+          sparklineUnit="m/s²"
+          startAtZero
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 items-start ${className}`}>
       <MetricTile
         label="Énergie RMS"
-        value={session?.rmsG !== null && session?.rmsG !== undefined ? formatDecimal(session.rmsG, 3) : "—"}
+        value={session?.rmsG !== null && session?.rmsG !== undefined ? formatRmsG(session.rmsG) : "—"}
         unit={session?.rmsG !== null && session?.rmsG !== undefined ? "g" : undefined}
         delta={rmsDeltaProps}
         sparklineValues={rmsValues}

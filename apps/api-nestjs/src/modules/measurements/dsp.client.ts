@@ -25,6 +25,7 @@ export interface DspResult {
   stft: number[][];
   explanation: string;
   disclaimer: string;
+  thrill_analysis?: Record<string, unknown> | null;
   aiOpinion?: {
     level: string;
     evidence: { features: { name: string; value: number }[]; baselineValues: { name: string; value: number }[]; topContributors: string[] };
@@ -93,6 +94,55 @@ export class DspClient {
           raw_b64: raw.toString('base64'),
         }),
         signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) {
+        if (response.status >= 500) throw this.unavailable();
+        throw new BadRequestException({ code: 'DSP_REJECTED', message_fr: 'Le signal n’a pas pu être analysé', retryable: false });
+      }
+      return await response.json() as DspResult;
+    } catch (error) {
+      if (error instanceof BadRequestException || error instanceof ServiceUnavailableException) throw error;
+      throw this.unavailable();
+    }
+  }
+
+  async analyzeSamples(
+    payload: {
+      samplesG?: number[];
+      txtContent?: string;
+      fsHz?: number;
+      alreadyFiltered?: boolean;
+    },
+    config: Record<string, number>,
+    baseline: Record<string, number> | null,
+    gain: number,
+    baselineLocked = baseline !== null,
+  ): Promise<DspResult> {
+    const baseUrl = process.env.DSP_URL;
+    if (!baseUrl) throw this.unavailable();
+    const dspConfig = {
+      threshold: config.thresholdSigma,
+      min_clean_s: config.cleanTimeMinSec,
+      motion_g: config.motionThresholdG,
+      pressure_min_kpa: config.pressureMinKpa,
+      pressure_max_kpa: config.pressureMaxKpa,
+      std_floor_pct: (config.stdFloorPct ?? 5) / 100,
+    };
+    try {
+      const response = await fetch(`${baseUrl.replace(/\/$/, '')}/internal/v1/analyze-thrill-samples`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          samples_g: payload.samplesG ?? null,
+          txt_content: payload.txtContent ?? null,
+          fs_hz: payload.fsHz ?? null,
+          already_filtered: Boolean(payload.alreadyFiltered),
+          gain: 1 / gain,
+          baseline,
+          ai_enabled: baselineLocked,
+          config: dspConfig,
+        }),
+        signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) {
         if (response.status >= 500) throw this.unavailable();
