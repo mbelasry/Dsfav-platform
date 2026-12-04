@@ -6,6 +6,7 @@ import { PillButton } from "@/components/ui/pill-button";
 import { AiOpinionCard } from "@/features/ai";
 import { Spectrogram } from "@/components/charts/spectrogram";
 import { ReferenceBarChart } from "@/components/charts/reference-bar-chart";
+import { ThrillLongitudinalPanel } from "@/components/charts/thrill-longitudinal-panel";
 import type { CaptureResult } from "../model/types";
 
 export interface ResultCardProps {
@@ -107,7 +108,8 @@ export function ResultCard({
   const formattedCleanDuration = result.cleanDurationSec.toFixed(1).replace(".", ",");
   const formattedArtifactPct = result.artifactPct.toFixed(1).replace(".", ",");
   const formattedMeanPressure = result.meanPressureKpa.toFixed(1).replace(".", ",");
-  const formattedRms = result.rmsG.toFixed(3).replace(".", ",");
+  const rmsDigits = result.rmsG > 0 && result.rmsG < 0.01 ? 4 : 3;
+  const formattedRms = result.rmsG.toFixed(rmsDigits).replace(".", ",");
   const formattedFreq = Math.round(result.peakFreqHz).toString();
   const formattedDeviation = result.deviationScore !== undefined ? result.deviationScore.toFixed(1).replace(".", ",") : null;
 
@@ -344,8 +346,8 @@ export function ResultCard({
             </div>
           )}
 
-          {/* Compact spectrogram from stft_preview */}
-          {result.stftPreview && result.stftPreview.length > 0 ? (
+          {/* Compact spectrogram from stft_preview (omitted when full 6-view panel already renders spectrogram) */}
+          {!result.thrillAnalysis && result.stftPreview && result.stftPreview.length > 0 ? (
             <div className="bg-well rounded-[20px] p-4">
               <Spectrogram
                 matrix={result.stftPreview}
@@ -359,12 +361,18 @@ export function ResultCard({
         </div>
       )}
 
+      {!isRejected && result.thrillAnalysis ? (
+        <ThrillLongitudinalPanel analysis={result.thrillAnalysis} compact />
+      ) : null}
+
       <AiOpinionCard aiOpinion={result.aiOpinion} baselineBuilding={isBaselineBuilding} showDisclaimer={false} />
 
       {/* Quality footer line */}
       <div className="text-xs text-text-secondary pt-2 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
         <span>
-          Durée propre {formattedCleanDuration} s · artéfacts {formattedArtifactPct} % · appui moyen {formattedMeanPressure} kPa
+          {result.thrillAnalysis
+            ? `Signal analysé : ${result.thrillAnalysis.sample_count.toLocaleString("fr-FR")} éch. à ${Math.round(result.thrillAnalysis.fs_hz)} Hz · durée ${formattedCleanDuration} s`
+            : `Durée propre ${formattedCleanDuration} s · artéfacts ${formattedArtifactPct} % · appui moyen ${formattedMeanPressure} kPa`}
         </span>
         <span className="text-text-muted">Critères de qualité appliqués</span>
       </div>

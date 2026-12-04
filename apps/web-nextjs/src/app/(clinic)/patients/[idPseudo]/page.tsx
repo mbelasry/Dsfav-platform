@@ -15,6 +15,7 @@ import type { ApiPatientHistory } from "@/features/patients/model/types";
 import { PatientDetail } from "@/features/patients/ui/patient-detail";
 import {
   addPatientNoteAction,
+  importLatestExternalForPatientAction,
   rebaselinePatientAction,
   recordFollowUpIntentAction,
 } from "./actions";
@@ -87,6 +88,7 @@ async function PatientDetailData({ params }: PatientDetailPageProps) {
       onRecordFollowUp={recordFollowUpIntentAction}
       onAddNote={addPatientNoteAction}
       onRebaseline={rebaselinePatientAction}
+      onImportLatestExternal={importLatestExternalForPatientAction}
     />
   );
 }

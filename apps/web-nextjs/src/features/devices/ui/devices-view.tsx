@@ -68,6 +68,8 @@ export function DevicesView({
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>(devices[0]?.id ?? "");
   const [historyLimit, setHistoryLimit] = useState<number>(10);
   const activeDeviceId = selectedDeviceId || devices[0]?.id || "";
+  const activeDevice =
+    devices.find((device) => device.id === activeDeviceId) ?? flaggedDevice;
 
   const deviceHistory = useMemo(() => {
     if (!calibrationHistory || calibrationHistory.length === 0) return [];
@@ -258,8 +260,8 @@ export function DevicesView({
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="space-y-4 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-3">
+        <Card className="space-y-4 2xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[13px] font-medium tracking-wide text-text-label">Appareils</h2>
             <span className="text-xs text-text-secondary">
@@ -288,7 +290,7 @@ export function DevicesView({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-left">
+              <table className="w-full border-collapse text-left">
                 <caption className="sr-only">Flotte d’appareils DSFAV</caption>
                 <thead>
                   {table.getHeaderGroups().map((headerGroup) => (
@@ -297,7 +299,7 @@ export function DevicesView({
                       className="text-xs font-medium uppercase tracking-wide text-text-label"
                     >
                       {headerGroup.headers.map((header) => (
-                        <th key={header.id} scope="col" className="pb-3 pr-4 font-medium">
+                        <th key={header.id} scope="col" className="pb-3 pr-3 font-medium whitespace-nowrap">
                           {header.isPlaceholder
                             ? null
                             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -307,29 +309,38 @@ export function DevicesView({
                   ))}
                 </thead>
                 <tbody className="divide-y divide-hairline">
-                  {table.getRowModel().rows.map((row) => (
-                    <tr key={row.id} className="align-top">
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id} className="py-3 pr-4">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
+                  {table.getRowModel().rows.map((row) => {
+                    const isSelected = row.original.id === activeDeviceId;
+                    return (
+                      <tr
+                        key={row.id}
+                        onClick={() => setSelectedDeviceId(row.original.id)}
+                        className={`align-top cursor-pointer transition-colors ${
+                          isSelected ? "bg-primary-tint/40" : "hover:bg-well/60"
+                        }`}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className="py-3 pr-3">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </Card>
 
-        {flaggedDevice ? (
+        {activeDevice ? (
           <Card variant="dark" className="space-y-4 self-start">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs uppercase tracking-wider text-text-muted">
-                {flaggedDevice.serialNumber}
+                {activeDevice.serialNumber}
               </span>
               <span className="text-xs text-cyan">
-                Batterie {formatPercent(flaggedDevice.lastBatteryPct)}
+                Batterie {formatPercent(activeDevice.lastBatteryPct)}
               </span>
             </div>
             <div>
@@ -348,8 +359,8 @@ export function DevicesView({
             </div>
             {isAdmin && onCalibrate ? (
               <CalibrationForm
-                deviceId={flaggedDevice.id}
-                serialNumber={flaggedDevice.serialNumber}
+                deviceId={activeDevice.id}
+                serialNumber={activeDevice.serialNumber}
                 action={onCalibrate}
               />
             ) : (

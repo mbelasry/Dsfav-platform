@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CircleCheck, History } from "lucide-react";
 import { PageTitle } from "@/components/shell/page-title";
 import { PatientNav, type PatientNavOption } from "@/components/shared/patient-nav";
@@ -25,7 +26,17 @@ export function BaselineHistoryPage({
         <PatientNav options={patients} current={currentPatient} basePath="/baseline-history" />
 
         <div className="min-w-0 space-y-4">
-          {currentPatient ? <h2 className="font-mono text-xl font-semibold text-text-primary">{currentPatient}</h2> : null}
+          {currentPatient ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-mono text-xl font-semibold text-text-primary">{currentPatient}</h2>
+              <Link
+                href={`/patients/${currentPatient}`}
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Voir le dossier patient
+              </Link>
+            </div>
+          ) : null}
 
           {rows.length > 0 ? (
             <ol className="space-y-3">

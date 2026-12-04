@@ -41,9 +41,7 @@ export function PatientsList({ patients, unavailable = false, createPatientActio
   }, [patients, query]);
 
   const locked = patients.filter((patient) => patient.baselineLocked).length;
-  const building = patients.filter(
-    (patient) => !patient.baselineLocked && patient.lastMeasurementAt !== null,
-  ).length;
+  const building = patients.filter((patient) => !patient.baselineLocked).length;
   const toReview = patients.filter(
     (patient) => patient.lastStatus === "UNUSUAL_EVOLUTION" || patient.lastStatus === "TO_CONFIRM",
   ).length;
@@ -51,7 +49,7 @@ export function PatientsList({ patients, unavailable = false, createPatientActio
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <MetricCard label="Baselines actives" value={locked} />
+        <MetricCard label="Références actives" value={locked} />
         <MetricCard label="En construction" value={building} />
         <MetricCard label="À revoir" value={toReview} />
       </div>
@@ -125,10 +123,10 @@ export function PatientsList({ patients, unavailable = false, createPatientActio
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher un code (PT-CAS-…)"
+            placeholder="Code patient (PT-…)"
             className="w-full rounded-full border border-hairline bg-well px-4 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary sm:max-w-md"
           />
-          <span className="text-xs text-text-secondary">
+          <span className="text-xs text-text-secondary whitespace-nowrap">
             {visible.length} code{visible.length > 1 ? "s" : ""} pseudonymisé{visible.length > 1 ? "s" : ""}
           </span>
         </div>
@@ -159,34 +157,75 @@ export function PatientsList({ patients, unavailable = false, createPatientActio
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left">
+          <>
+            <ul className="space-y-3 sm:hidden">
+              {visible.map((patient) => (
+                <li
+                  key={patient.id}
+                  className="rounded-[18px] border border-hairline bg-well/60 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-sm font-semibold text-text-primary">
+                      {patient.idPseudo}
+                    </span>
+                    <Link
+                      href={`/patients/${patient.idPseudo}`}
+                      className="text-xs font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap"
+                    >
+                      Voir le dossier
+                    </Link>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs text-text-secondary">
+                      Référence : {baselineLabel(patient)}
+                    </span>
+                    {patient.lastStatus ? (
+                      <ReviewStatusPill status={patient.lastStatus} size="sm" />
+                    ) : (
+                      <span className="text-xs text-text-muted">Aucun historique</span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full border-collapse text-left">
               <caption className="sr-only">Patients suivis</caption>
               <thead>
                 <tr className="text-xs font-medium uppercase tracking-wide text-text-label">
-                  <th scope="col" className="pb-3 pr-4 font-medium">Patient</th>
-                  <th scope="col" className="pb-3 pr-4 font-medium">Baseline</th>
-                  <th scope="col" className="pb-3 pr-4 font-medium">Dernière mesure</th>
-                  <th scope="col" className="pb-3 pr-4 font-medium">Statut</th>
-                  <th scope="col" className="pb-3 font-medium">Action</th>
+                  <th scope="col" className="pb-3 pr-3 font-medium">Patient</th>
+                  <th scope="col" className="hidden sm:table-cell pb-3 pr-4 font-medium">Référence</th>
+                  <th scope="col" className="hidden md:table-cell pb-3 pr-4 font-medium">Dernière mesure</th>
+                  <th scope="col" className="pb-3 pr-3 font-medium">Statut</th>
+                  <th scope="col" className="pb-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
                 {visible.map((patient) => (
                   <tr key={patient.id}>
-                    <td className="py-3 pr-4 font-mono text-sm text-text-primary">{patient.idPseudo}</td>
-                    <td className="py-3 pr-4 text-sm text-text-secondary">{baselineLabel(patient)}</td>
-                    <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
+                    <td className="py-3 pr-3">
+                      <div className="font-mono text-sm text-text-primary whitespace-nowrap">
+                        {patient.idPseudo}
+                      </div>
+                      <div className="sm:hidden text-[11px] text-text-muted">
+                        {baselineLabel(patient)}
+                      </div>
+                    </td>
+                    <td className="hidden sm:table-cell py-3 pr-4 text-sm text-text-secondary whitespace-nowrap">
+                      {baselineLabel(patient)}
+                    </td>
+                    <td className="hidden md:table-cell py-3 pr-4 font-tabular text-sm text-text-secondary whitespace-nowrap">
                       {formatSessionDate(patient.lastMeasurementAt) ?? "Aucune"}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td className="py-3 pr-3">
                       {patient.lastStatus ? (
-                        <ReviewStatusPill status={patient.lastStatus} />
+                        <ReviewStatusPill status={patient.lastStatus} size="sm" />
                       ) : (
-                        <span className="text-sm text-text-muted">Aucun historique</span>
+                        <span className="text-xs sm:text-sm text-text-muted">Aucun historique</span>
                       )}
                     </td>
-                    <td className="py-3 text-sm">
+                    <td className="py-3 text-sm text-right whitespace-nowrap">
                       <Link
                         href={`/patients/${patient.idPseudo}`}
                         className="font-medium text-primary underline-offset-4 hover:underline"
@@ -199,6 +238,7 @@ export function PatientsList({ patients, unavailable = false, createPatientActio
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
 

@@ -1,3 +1,4 @@
+import { Disclaimer } from "@/components/shared/disclaimer";
 import { PageTitle } from "@/components/shell/page-title";
 import { PatientNav } from "@/components/shared/patient-nav";
 import { NotesComposer, type AddNoteForPatient } from "./notes-composer";
@@ -66,6 +67,7 @@ export function NotesPage({
           <p className="text-xs text-text-secondary">
             Une intention de suivi ne crée pas de demande d’examen. Elle se documente depuis la fiche du patient, liée à une mesure.
           </p>
+          <Disclaimer />
         </div>
       </div>
     </section>

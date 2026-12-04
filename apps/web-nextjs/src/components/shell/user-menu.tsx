@@ -53,7 +53,7 @@ export function UserMenu({ initials, roleLabel, userId, onLogout }: UserMenuProp
         </span>
         <span className="hidden min-w-0 flex-1 flex-col leading-tight lg:flex">
           <span className="truncate text-sm font-semibold text-text-primary">{roleLabel}</span>
-          <span className="truncate text-xs text-text-secondary">{userId}</span>
+          <span className="truncate text-xs text-text-secondary">Session active</span>
         </span>
         <ChevronUp
           className={`hidden h-4 w-4 shrink-0 text-text-muted transition-transform lg:block ${open ? "" : "rotate-180"}`}

@@ -87,7 +87,7 @@ export async function main() {
 
     -- 4. ConfigVersion v7 ACTIVE with canonical defaults
     INSERT INTO "ConfigVersion" ("id", "version", "status", "values", "authorId", "reviewerId", "reason", "publishedAt", "createdAt")
-    VALUES ('cfg-v7-001', 7, 'ACTIVE', '{"thresholdSigma":3.4,"consecutiveAlerts":2,"pressureMinKpa":2.5,"pressureLowKpa":3.0,"pressureHighKpa":8.5,"pressureMaxKpa":9.0,"motionThresholdG":0.08,"cleanTimeMinSec":12.0,"stdFloorPct":5.0}'::jsonb, 'u-admin-001', 'u-nephro-001', 'Canonical clinical thresholds per the canonical specification', NOW(), NOW())
+    VALUES ('cfg-v7-001', 7, 'ACTIVE', '{"thresholdSigma":3.4,"consecutiveAlerts":2,"pressureMinKpa":2.5,"pressureLowKpa":3.0,"pressureHighKpa":8.5,"pressureMaxKpa":9.0,"motionThresholdG":0.08,"cleanTimeMinSec":12.0,"stdFloorPct":5.0,"batteryWarnPct":20,"batteryBlockPct":10,"gainTolerancePct":2.0}'::jsonb, 'u-admin-001', 'u-nephro-001', 'Canonical clinical thresholds per the canonical specification', NOW(), NOW())
     ON CONFLICT ("version") DO UPDATE SET
       "status" = EXCLUDED."status",
       "values" = EXCLUDED."values",

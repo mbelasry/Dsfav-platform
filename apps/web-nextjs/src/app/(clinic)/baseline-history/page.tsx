@@ -24,12 +24,17 @@ async function BaselineHistoryData({ searchParams }: { searchParams: Promise<{ i
   let unavailable = false;
   let selected = idPseudo;
   try {
-    patients = (await getPatients()).map((patient) => ({
+    const rawPatients = await getPatients();
+    patients = rawPatients.map((patient) => ({
       idPseudo: patient.idPseudo,
       fistula: fistulaLabel(patient.fistulaType),
       side: armSideLabel(patient.armSide),
     }));
-    selected = selected ?? patients[0]?.idPseudo;
+    selected =
+      selected ??
+      rawPatients.find((patient) => patient.baselineLocked)?.idPseudo ??
+      rawPatients.find((patient) => patient.lastMeasurementAt !== null)?.idPseudo ??
+      patients[0]?.idPseudo;
     if (selected) rows = await getPatientBaselineVersions(selected);
   } catch {
     unavailable = true;

@@ -105,7 +105,7 @@ export default function LoginPage() {
                 <span className="w-6 h-6 rounded-full bg-cyan/15 text-cyan text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
-                <span className="text-sm font-medium text-white/90">Mesurer en 25 secondes</span>
+                <span className="text-sm font-medium text-white/90">Mesurer en 15 secondes</span>
               </div>
               <div className="flex items-start gap-3.5">
                 <span className="w-6 h-6 rounded-full bg-cyan/15 text-cyan text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">

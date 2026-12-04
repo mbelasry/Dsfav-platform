@@ -18,7 +18,7 @@ export function PageTitle({ first, rest, actions, subtitle, className = "" }: Pa
         </h1>
         {subtitle ? <p className="text-sm text-text-secondary mt-1">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex items-center gap-3">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
     </div>
   );
 }

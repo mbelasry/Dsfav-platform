@@ -1,7 +1,64 @@
 import type { ClinicalStatus } from "@/components/ui/status-pill";
+import type { ThrillAnalysis } from "@/components/charts/thrill-longitudinal-panel";
 import type { AiOpinion } from "@/features/ai/types";
 
-export type { ClinicalStatus };
+export type { ClinicalStatus, ThrillAnalysis };
+
+export interface ExternalFavRecordingItem {
+  id: number;
+  device_id: string;
+  session_id: number;
+  fs_hz: number;
+  bandpass_low_hz: number;
+  bandpass_high_hz: number;
+  sample_count: number;
+  rms_g: number;
+  peak_g: number;
+  recorded_at: string;
+  imported: boolean;
+  assignedPatients?: string[];
+}
+
+export interface ExternalFavRecordingsResponse {
+  connected: boolean;
+  endpointHost: string | null;
+  errorMessage?: string | null;
+  recordings: ExternalFavRecordingItem[];
+  disclaimer: string;
+}
+
+export interface ApiMeasurementResult {
+  measurementId: string;
+  recordedAt?: string;
+  status: ClinicalStatus;
+  rejectReason: string;
+  quality_gate: {
+    passed: boolean;
+    clean_duration_sec: number;
+    artifact_ratio_pct: number;
+    avg_pressure_kpa: number;
+    reject_reason: string;
+    message: string;
+  };
+  features: {
+    rms: number;
+    peak_to_peak: number;
+    dominant_freq_hz: number;
+    stenosis_ratio: number;
+  };
+  stft_preview?: number[][];
+  thrill_analysis?: ThrillAnalysis | null;
+  baseline_comparison: {
+    deviation_score: number;
+    is_unusual_evolution: boolean;
+    status: ClinicalStatus;
+    alert_label: string;
+    clinical_explanation: string;
+    disclaimer: string;
+  };
+  aiOpinion?: AiOpinion | null;
+  disclaimer: string;
+}
 
 export type FistulaType = "radio-céphalique" | "brachio-céphalique" | "brachio-basilique";
 export type FistulaSide = "gauche" | "droite";
@@ -71,6 +128,7 @@ export interface CaptureResult {
   baselinePeakFreqHz?: number;
   baselineStenosisRatio?: number;
   stftPreview?: number[][] | null;
+  thrillAnalysis?: ThrillAnalysis | null;
   demo?: boolean;
 }
 

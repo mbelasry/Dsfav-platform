@@ -4,3 +4,4 @@ export * from "./reference-bar-chart";
 export * from "./spectrogram-chart";
 export * from "./pressure-strip";
 export * from "./chart-primitives";
+export * from "./thrill-longitudinal-panel";

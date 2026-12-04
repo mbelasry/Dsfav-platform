@@ -24,13 +24,17 @@ async function NotesData({ searchParams }: { searchParams: Promise<{ idPseudo?: 
   let unavailable = false;
   let selectedPatient = idPseudo;
   try {
-    patients = (await getPatients()).map((patient) => ({
+    const rawPatients = await getPatients();
+    patients = rawPatients.map((patient) => ({
       idPseudo: patient.idPseudo,
       fistula: fistulaLabel(patient.fistulaType),
       side: armSideLabel(patient.armSide),
     }));
-    if (!selectedPatient && patients.length > 0) {
-      selectedPatient = patients[0]?.idPseudo;
+    if (!selectedPatient && rawPatients.length > 0) {
+      selectedPatient =
+        rawPatients.find((patient) => patient.baselineLocked)?.idPseudo ??
+        rawPatients.find((patient) => patient.lastMeasurementAt !== null)?.idPseudo ??
+        rawPatients[0]?.idPseudo;
     }
     if (selectedPatient) {
       rows = await getPatientNotesAndFollowUps(selectedPatient);

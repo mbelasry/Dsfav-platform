@@ -9,13 +9,29 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { formatSessionDate } from "../model/format";
+import { formatDecimal, formatSessionDate } from "../model/format";
 import type { SessionView } from "../model/types";
 import { ReviewStatusPill } from "./review-status-pill";
 
 export interface SessionsCardProps {
   sessions: SessionView[];
   className?: string;
+}
+
+function sessionMetricsSummary(session: SessionView): string | null {
+  const parts: string[] = [];
+  if (session.deviceSerial) parts.push(session.deviceSerial);
+  if (session.rmsG !== null) {
+    parts.push(`${formatDecimal(session.rmsG, session.rmsG > 0 && session.rmsG < 0.01 ? 4 : 3)} g`);
+  }
+  const freq = session.spectralCentroidHz ?? session.peakFreqHz;
+  if (freq !== null) {
+    parts.push(`${formatDecimal(freq, 0)} Hz`);
+  }
+  if (session.deviationScore !== null) {
+    parts.push(`${formatDecimal(session.deviationScore, 2)} σ`);
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
@@ -36,17 +52,27 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
       ) : (
         <>
           <ol className="divide-y divide-hairline">
-            {visibleRows.map((session) => (
-              <li
-                key={session.measurementId}
-                className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5 first:pt-0 last:pb-0"
-              >
-                <span className="font-tabular text-xs sm:text-sm text-text-primary shrink-0">
-                  {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
-                </span>
-                <ReviewStatusPill status={session.status} size="sm" />
-              </li>
-            ))}
+            {visibleRows.map((session) => {
+              const summary = sessionMetricsSummary(session);
+              return (
+                <li
+                  key={session.measurementId}
+                  className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <div className="font-tabular text-xs sm:text-sm text-text-primary">
+                      {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
+                    </div>
+                    {summary ? (
+                      <div className="font-tabular text-[11px] text-text-muted truncate">
+                        {summary}
+                      </div>
+                    ) : null}
+                  </div>
+                  <ReviewStatusPill status={session.status} size="sm" />
+                </li>
+              );
+            })}
           </ol>
 
           {total > 6 ? (
@@ -66,17 +92,27 @@ export function SessionsCard({ sessions, className = "" }: SessionsCardProps) {
                 </DialogDescription>
                 <div className="overflow-y-auto mt-4 pr-1 max-h-[50vh]">
                   <ol className="divide-y divide-hairline">
-                    {rows.map((session) => (
-                      <li
-                        key={session.measurementId}
-                        className="flex items-center justify-between gap-3 py-2 text-sm"
-                      >
-                        <span className="font-tabular text-text-primary shrink-0">
-                          {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
-                        </span>
-                        <ReviewStatusPill status={session.status} size="sm" />
-                      </li>
-                    ))}
+                    {rows.map((session) => {
+                      const summary = sessionMetricsSummary(session);
+                      return (
+                        <li
+                          key={session.measurementId}
+                          className="flex items-center justify-between gap-3 py-2 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-tabular text-text-primary">
+                              {formatSessionDate(session.recordedAt) ?? "Date inconnue"}
+                            </div>
+                            {summary ? (
+                              <div className="font-tabular text-xs text-text-muted truncate">
+                                {summary}
+                              </div>
+                            ) : null}
+                          </div>
+                          <ReviewStatusPill status={session.status} size="sm" />
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
                 <div className="mt-4 pt-3 border-t border-hairline flex justify-end">

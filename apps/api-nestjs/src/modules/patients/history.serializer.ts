@@ -15,6 +15,8 @@ export interface HistoryMeasurementRow {
   highLowEnergyRatio: number | null;
   baselineDeviationScore: number | null;
   spectrogramJson?: unknown;
+  thrillAnalysis?: unknown;
+  device?: { serialNumber: string } | null;
 }
 
 function alertLabel(status: string): string {
@@ -35,6 +37,7 @@ export function serializeHistory(rows: HistoryMeasurementRow[]) {
       return {
         measurementId: row.id,
         recordedAt: row.recordedAt.toISOString(),
+        ...(row.device?.serialNumber ? { deviceSerial: row.device.serialNumber } : {}),
         status: row.status,
         rejectReason: row.rejectReason,
         quality_gate: {
@@ -52,6 +55,7 @@ export function serializeHistory(rows: HistoryMeasurementRow[]) {
           stenosis_ratio: row.highLowEnergyRatio ?? 0,
         },
         stft_preview: Array.isArray(row.spectrogramJson) ? row.spectrogramJson : [],
+        ...(row.thrillAnalysis ? { thrill_analysis: row.thrillAnalysis } : {}),
         baseline_comparison: {
           deviation_score: row.baselineDeviationScore ?? 0,
           is_unusual_evolution: row.status === 'UNUSUAL_EVOLUTION',

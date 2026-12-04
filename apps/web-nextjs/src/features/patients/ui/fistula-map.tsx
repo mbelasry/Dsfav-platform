@@ -85,14 +85,25 @@ function buildDetail(zone: ZoneId, baseline: BaselineFeatures | null, latest: Se
     const rms = latest.rmsG;
     return {
       title: "Veine de drainage · énergie RMS",
-      value: rms === null ? "—" : formatDecimal(rms, 3),
+      value: rms === null ? "—" : formatDecimal(rms, rms > 0 && rms < 0.01 ? 4 : 3),
       unit: rms === null ? undefined : "g",
       compare:
         baseline && rms !== null && baseline.rmsG > 0 ? pct(rms, baseline.rmsG) : "Référence en cours",
-      note: "Énergie du thrill dans la bande 15 à 450 Hz, mesurée sur le trajet veineux.",
+      note: latest.thrillAnalysis
+        ? "Énergie du thrill dans la bande 50 à 400 Hz, mesurée sur le trajet veineux."
+        : "Énergie du thrill dans la bande 15 à 450 Hz, mesurée sur le trajet veineux.",
     };
   }
   if (zone === "sensor") {
+    if (latest.thrillAnalysis) {
+      return {
+        title: "Site du capteur · fenêtre vibratoire",
+        value: formatDecimal(latest.thrillAnalysis.duration_s, 1),
+        unit: "s",
+        compare: `Fe ${latest.thrillAnalysis.fs_hz} Hz · Bande 50–400 Hz`,
+        note: "Acquisition vibratoire continue sur le trajet veineux (signal centré passe-bande).",
+      };
+    }
     const kpa = latest.avgPressureKpa;
     return {
       title: "Site du capteur · appui moyen",

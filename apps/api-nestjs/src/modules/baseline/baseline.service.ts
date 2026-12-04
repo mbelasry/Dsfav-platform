@@ -50,6 +50,15 @@ export class BaselineService {
       });
     }
 
+    const sinceFilter = since
+      ? {
+          OR: [
+            { recordedAt: { gt: since } },
+            { idempotencyKey: { startsWith: 'fav-rec-' }, createdAt: { gt: since } },
+          ],
+        }
+      : {};
+
     if (patient.baselineLocked) {
       const previous = await this.prisma.measurement.findMany({
         where: {
@@ -57,7 +66,7 @@ export class BaselineService {
           id: { not: measurementId },
           state: MeasurementState.ANALYSED,
           status: { in: ACCEPTED },
-          ...(since ? { recordedAt: { gt: since } } : {}),
+          ...sinceFilter,
         },
         orderBy: [{ recordedAt: 'desc' }, { createdAt: 'desc' }],
         select: { status: true },
@@ -83,7 +92,7 @@ export class BaselineService {
         rmsValue: { not: null },
         highLowEnergyRatio: { not: null },
         dominantFreqHz: { not: null },
-        ...(since ? { recordedAt: { gt: since } } : {}),
+        ...sinceFilter,
       },
     });
     const progress = baselineProgress(acceptedCount, false, dspStatus);
@@ -99,7 +108,7 @@ export class BaselineService {
           rmsValue: { not: null },
           highLowEnergyRatio: { not: null },
           dominantFreqHz: { not: null },
-          ...(since ? { recordedAt: { gt: since } } : {}),
+          ...sinceFilter,
         },
         orderBy: [{ recordedAt: 'asc' }, { createdAt: 'asc' }],
         take: 3,

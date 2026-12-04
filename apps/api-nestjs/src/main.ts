@@ -13,6 +13,10 @@ async function bootstrap() {
 
   const { AppModule } = await import('./app.module.js');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.enableCors({
+    origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000',
+    credentials: true,
+  });
   app.useBodyParser('json', { limit: '16mb' });
   app.use((err: any, _req: any, res: any, next: any) => {
     if (err?.status === 413 || err?.type === 'entity.too.large') {

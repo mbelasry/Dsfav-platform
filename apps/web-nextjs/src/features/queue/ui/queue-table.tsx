@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatTime } from "@/features/patients/model/format";
+import { formatDecimal, formatTime } from "@/features/patients/model/format";
 import { formatDeviceName } from "@/features/devices/model/format";
 import type { ApiQueueItem, ClinicalStatus } from "../model/types";
 import { QueueStatusPill } from "./queue-status-pill";
@@ -28,9 +28,16 @@ export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilt
   }
 
   const rows = [...queue].sort(
-    (left, right) => new Date(left.recordedAt).getTime() - new Date(right.recordedAt).getTime(),
+    (left, right) => new Date(right.recordedAt).getTime() - new Date(left.recordedAt).getTime(),
   );
   const visibleRows = statusFilter === "ALL" ? rows : rows.filter((item) => item.status === statusFilter);
+  const hasMeasurements = visibleRows.some(
+    (item) =>
+      typeof item.rmsMs2 === "number" ||
+      typeof item.rmsG === "number" ||
+      typeof item.centroideHz === "number" ||
+      typeof item.dominantFreqHz === "number",
+  );
 
   return (
     <div className="space-y-4">
@@ -42,7 +49,7 @@ export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilt
           id="queue-status-filter"
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as ClinicalStatus | "ALL")}
-          className="min-h-11 rounded-full border border-hairline bg-surface px-4 text-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="h-10 rounded-full border border-hairline bg-surface px-4 text-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <option value="ALL">Tous les statuts</option>
           <option value="NORMAL">Mesure correcte</option>
@@ -66,12 +73,32 @@ export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilt
                 <th scope="col" className="pb-3 pr-4 font-medium">Heure</th>
                 <th scope="col" className="pb-3 pr-4 font-medium">Patient</th>
                 <th scope="col" className="pb-3 pr-4 font-medium">Statut</th>
+                {hasMeasurements ? (
+                  <th scope="col" className="pb-3 pr-4 font-medium">Mesures clés</th>
+                ) : null}
                 <th scope="col" className="pb-3 pr-4 font-medium">Appareil</th>
                 <th scope="col" className="pb-3 font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
-              {visibleRows.map((item) => (
+              {visibleRows.map((item) => {
+                const rmsText =
+                  typeof item.rmsMs2 === "number"
+                    ? `${formatDecimal(item.rmsMs2, 4)} m/s²`
+                    : typeof item.rmsG === "number"
+                      ? `${formatDecimal(item.rmsG, item.rmsG > 0 && item.rmsG < 0.01 ? 4 : 3)} g`
+                      : null;
+                const hzValue =
+                  typeof item.centroideHz === "number" ? item.centroideHz : item.dominantFreqHz;
+                const hzText =
+                  typeof hzValue === "number" ? `${Math.round(hzValue)} Hz` : null;
+                const devText =
+                  typeof item.deviationScore === "number"
+                    ? `${formatDecimal(item.deviationScore, 1)} σ`
+                    : null;
+                const summaryLine = [rmsText, hzText, devText].filter(Boolean).join(" · ");
+
+                return (
                 <tr key={item.measurementId}>
                   <td className="py-3 pr-4 font-tabular text-sm text-text-secondary">
                     {formatTime(item.recordedAt) ?? "—"}
@@ -82,8 +109,13 @@ export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilt
                   <td className="py-3 pr-4">
                     <QueueStatusPill status={item.status} />
                   </td>
+                  {hasMeasurements ? (
+                    <td className="py-3 pr-4 font-tabular text-xs text-text-secondary whitespace-nowrap">
+                      {summaryLine || "—"}
+                    </td>
+                  ) : null}
                   <td className="py-3 pr-4 font-mono text-xs text-text-secondary" title={item.deviceId}>
-                    {formatDeviceName(item.deviceId)}
+                    {item.deviceSerial ?? formatDeviceName(item.deviceId)}
                   </td>
                   <td className="py-3 text-sm">
                     {item.idPseudo ? (
@@ -98,7 +130,8 @@ export function QueueTable({ queue, statusFilter: controlledFilter, onStatusFilt
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

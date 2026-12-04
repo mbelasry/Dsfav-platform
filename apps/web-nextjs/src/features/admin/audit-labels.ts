@@ -16,6 +16,8 @@ const ACTIONS: Record<string, { label: string; category: AuditCategory }> = {
   DEVICE_CALIBRATED: { label: "Appareil étalonné", category: "devices" },
   DEVICE_VIEWED: { label: "Appareil consulté", category: "devices" },
   MEASUREMENT_ABANDONED: { label: "Mesure abandonnée", category: "measures" },
+  EXTERNAL_FAV_IMPORTED: { label: "Import capteur FAV", category: "measures" },
+  TXT_MEASUREMENT_IMPORTED: { label: "Import fichier .txt", category: "measures" },
   THRESHOLD_PROPOSAL_APPROVED: { label: "Proposition de seuil approuvée", category: "settings" },
 };
 
@@ -52,6 +54,13 @@ const DETAIL_LABELS: Record<string, string> = {
   calibrationGain: "Gain",
   reason: "Motif",
   baselineLocked: "Référence verrouillée",
+  rmsMean: "RMS moyen (g)",
+  ratioMean: "Ratio spectral",
+  fpeakMean: "Pic spectral (Hz)",
+  idPseudo: "Patient",
+  recordingId: "Enregistrement",
+  deviceSerial: "Capteur",
+  patientId: "Dossier",
 };
 
 function detailValue(key: string, value: unknown): string {
