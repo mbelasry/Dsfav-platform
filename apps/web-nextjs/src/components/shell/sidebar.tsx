@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ClipboardList, History, GraduationCap, ShieldCheck, Users } from "lucide-react";
+import { Activity, ClipboardList, History, GraduationCap, ShieldCheck, Users } from "lucide-react";
 import { getRoleLabel, isRouteAllowedForRole, type UserRole } from "@/libs/auth/session";
 import { UserMenu } from "./user-menu";
 
@@ -89,6 +89,12 @@ const AUTRES_ITEMS: NavItemConfig[] = [
     label: "Historique du banc",
     roles: ["NEPHROLOGIST", "INTERN"],
     icon: (active) => <GraduationCap className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
+  },
+  {
+    href: "/sensor-live",
+    label: "Capteur en direct",
+    roles: ["NURSE", "NEPHROLOGIST", "ADMIN"],
+    icon: (active) => <Activity className="w-5 h-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />,
   },
   {
     href: "/devices",

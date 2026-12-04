@@ -1,25 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { Disclaimer } from "@/components/shared/disclaimer";
 import { Card } from "@/components/ui/card";
 import { MetricCard } from "@/components/ui/metric-card";
+import { PillButton } from "@/components/ui/pill-button";
 import { formatSessionDate } from "../model/format";
-import type { ApiPatientSummary } from "../model/types";
+import type { ApiPatientSummary, CreatePatientState } from "../model/types";
 import { ReviewStatusPill } from "./review-status-pill";
+
+const INITIAL_CREATE_STATE: CreatePatientState = { error: null, success: null };
+
+type CreatePatientAction = (
+  previousState: CreatePatientState,
+  formData: FormData,
+) => Promise<CreatePatientState>;
 
 export interface PatientsListProps {
   patients: ApiPatientSummary[];
   unavailable?: boolean;
+  createPatientAction: CreatePatientAction;
 }
 
 function baselineLabel(patient: ApiPatientSummary): string {
   return patient.baselineLocked ? "Active" : "En construction";
 }
 
-export function PatientsList({ patients, unavailable = false }: PatientsListProps) {
+export function PatientsList({ patients, unavailable = false, createPatientAction }: PatientsListProps) {
   const [query, setQuery] = useState("");
+  const [createState, createFormAction, isCreating] = useActionState(
+    createPatientAction,
+    INITIAL_CREATE_STATE,
+  );
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -42,6 +55,65 @@ export function PatientsList({ patients, unavailable = false }: PatientsListProp
         <MetricCard label="En construction" value={building} />
         <MetricCard label="À revoir" value={toReview} />
       </div>
+
+      <Card className="space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-text-primary">Ajouter un patient</h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Créez un dossier avec un code pseudonyme. N’indiquez aucune identité personnelle.
+          </p>
+        </div>
+        <form action={createFormAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+          <label className="block text-xs font-medium text-text-secondary">
+            Code pseudonyme
+            <input
+              name="idPseudo"
+              type="text"
+              required
+              minLength={1}
+              maxLength={64}
+              pattern="[A-Za-z0-9-]+"
+              placeholder="PT-CAS-9277"
+              autoCapitalize="characters"
+              className="mt-1 w-full rounded-full border border-hairline bg-well px-4 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+          <label className="block text-xs font-medium text-text-secondary">
+            Type de fistule
+            <select
+              name="fistulaType"
+              required
+              defaultValue="RADIO_CEPHALIC"
+              className="mt-1 w-full rounded-full border border-hairline bg-well px-4 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <option value="RADIO_CEPHALIC">Radio-céphalique</option>
+              <option value="BRACHIO_CEPHALIC">Brachio-céphalique</option>
+              <option value="BRACHIO_BASILIC">Brachio-basilique</option>
+            </select>
+          </label>
+          <label className="block text-xs font-medium text-text-secondary">
+            Côté
+            <select
+              name="armSide"
+              required
+              defaultValue="LEFT"
+              className="mt-1 w-full rounded-full border border-hairline bg-well px-4 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <option value="LEFT">Gauche</option>
+              <option value="RIGHT">Droite</option>
+            </select>
+          </label>
+          <PillButton type="submit" isLoading={isCreating}>
+            Créer le dossier
+          </PillButton>
+        </form>
+        {createState.error ? (
+          <p role="alert" className="text-sm text-critical-text">{createState.error}</p>
+        ) : null}
+        {createState.success ? (
+          <p role="status" className="text-sm text-text-primary">{createState.success}</p>
+        ) : null}
+      </Card>
 
       <Card className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -70,9 +142,9 @@ export function PatientsList({ patients, unavailable = false }: PatientsListProp
           </div>
         ) : patients.length === 0 ? (
           <div className="space-y-2 rounded-[20px] bg-well p-5">
-            <p className="text-sm text-text-primary">Un patient est créé à sa première mesure.</p>
+            <p className="text-sm text-text-primary">Aucun dossier patient pour le moment.</p>
             <Link href="/capture" className="text-sm font-medium text-primary underline underline-offset-4">
-              Aller à l’acquisition
+              Vous pouvez aussi créer un dossier pendant une acquisition
             </Link>
           </div>
         ) : visible.length === 0 ? (

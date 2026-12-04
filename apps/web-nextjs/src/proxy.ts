@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
   "/patients",
   "/training-bench",
   "/devices",
+  "/sensor-live",
   "/settings",
   "/notes",
   "/baseline-history",

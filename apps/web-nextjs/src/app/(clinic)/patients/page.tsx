@@ -5,6 +5,7 @@ import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { getPatients } from "@/features/patients/data/patients-api";
 import type { ApiPatientSummary } from "@/features/patients/model/types";
 import { PatientsList } from "@/features/patients/ui/patients-list";
+import { createPatientAction } from "./actions";
 
 export default function PatientsPage() {
   return (
@@ -36,7 +37,11 @@ async function PatientsData() {
           ? "Liste indisponible"
           : `${patients.length} code${patients.length > 1 ? "s" : ""} pseudonymisé${patients.length > 1 ? "s" : ""}`}
       </p>
-      <PatientsList patients={patients} unavailable={unavailable} />
+      <PatientsList
+        patients={patients}
+        unavailable={unavailable}
+        createPatientAction={createPatientAction}
+      />
     </div>
   );
 }

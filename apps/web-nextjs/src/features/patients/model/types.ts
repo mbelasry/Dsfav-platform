@@ -112,6 +112,11 @@ export interface RebaselineInput {
   reason: string;
 }
 
+export interface CreatePatientState {
+  error: string | null;
+  success: string | null;
+}
+
 export type FollowUpAction = (input: FollowUpInput) => Promise<void>;
 export type AddNoteAction = (input: AddNoteInput) => Promise<void>;
 export type RebaselineAction = (input: RebaselineInput) => Promise<void>;

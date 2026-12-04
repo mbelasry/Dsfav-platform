@@ -8,6 +8,7 @@ export const ROLE_ROUTE_POLICY: Readonly<Record<string, readonly AuthorizationRo
   '/training-bench': ['INTERN'],
   '/bench-history': ['NEPHROLOGIST', 'INTERN'],
   '/devices': ['NURSE', 'NEPHROLOGIST', 'ADMIN'],
+  '/sensor-live': ['NURSE', 'NEPHROLOGIST', 'ADMIN'],
   '/settings/clinical': ['NEPHROLOGIST', 'ADMIN'],
   '/baseline-history': ['NEPHROLOGIST'],
   '/admin/audit': ['NEPHROLOGIST', 'ADMIN'],
